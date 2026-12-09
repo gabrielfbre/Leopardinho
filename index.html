@@ -2382,7 +2382,14 @@ function drawWeather(){const fx=FX(),fk=fx===2?1:fx===1?.6:.35;
 }
 // 1.36: fundo e chão pintados em aquarela (img/fundo/<estilo>_morros e _chao), repetidos em espelho para não aparecer emenda
 const AQF={};function aqF(k){let im=AQF[k];if(!im){im=new Image();im.src='img/fundo/'+k+'.webp?v=1';AQF[k]=im;FL.im['fundo/'+k]=im;}return im.complete&&im.width?im:null;}
-function aqFaixa(k,p,y,h,fog){const im=aqF(k);if(!im)return false;const src=flImg('fundo/'+k,fog),w=Math.round(im.width*h/im.height),off=((cam*p)%(2*w)+2*w)%(2*w);
+// tarde e noite: o fundo escurecido fica numa tela só por faixa (morros, chão), repintada quando o tom muda. A cópia que o flImg guarda é pequena demais para um fundo inteiro (ficava borrado à noite)
+const AQT={};
+function aqTom(k,im){const a=env.ta;if(a<.02)return im;const q=Math.round(a*20),key=k+'|'+q+'|'+(env.tc[0]>>4)+','+(env.tc[1]>>4)+','+(env.tc[2]>>4),f=k.slice(k.lastIndexOf('_')+1);let t=AQT[f];
+  if(!t)t=AQT[f]={c:document.createElement('canvas'),key:''};
+  if(t.key!==key){const z=Math.min(1,Math.sqrt(800000/(im.width*im.height))),w=Math.round(im.width*z),h=Math.round(im.height*z),c=t.c;if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+    const g=c.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(im,0,0,w,h);g.globalCompositeOperation='source-atop';g.fillStyle='rgba('+(env.tc[0]|0)+','+(env.tc[1]|0)+','+(env.tc[2]|0)+','+(q/20)+')';g.fillRect(0,0,w,h);t.key=key;}
+  return t.c;}
+function aqFaixa(k,p,y,h){const im=aqF(k);if(!im)return false;const src=aqTom(k,im),w=Math.round(im.width*h/im.height),off=((cam*p)%(2*w)+2*w)%(2*w);
   for(let x=-off,i=0;x<VW;x+=w,i++){if(x+w<0)continue;if(i%2){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(src,0,0,w+1,h);ctx.restore();}else ctx.drawImage(src,x,y,w+1,h);}
   return true;}
 function drawHills(){
@@ -2661,11 +2668,12 @@ function drawMounds(){
   for(const h of hills){ if(h.x1<cam-10||h.x0>cam+VW+10) continue;
     const pts=[],xa=Math.max(h.x0,cam-10),xb=Math.min(h.x1,cam+VW+10);for(let x=xa;x<xb;x+=6) pts.push([x-cam,GY-gAt(x)]);
     pts.push([xb-cam,GY-gAt(xb)]);
-    {const im=aqF(TH.style+'_chao');if(im){const AQC={selva:['#c2c88f','#a27c5a'],praia:['#f1dfbe','#c5a47f'],savana:['#e2c27c','#b9794e'],neve:['#f4f8fc','#a9bccf'],mistica:['#b9a8d8','#6c5488'],doces:['#f6b8cc','#d9b48c']}[TH.style]||[C(TH.grass),C(TH.dirt)];
-      const hh=Math.max(120,(VH-GY-6)/.58),sc=hh/im.height;if(!im._pat)im._pat=ctx.createPattern(im,'repeat');
+    {const im=aqF(TH.style+'_chao');if(im){const AQC={selva:[194,200,143],praia:[241,223,190],savana:[226,194,124],neve:[244,248,252],mistica:[185,168,216],doces:[246,184,204]}[TH.style]||TH.grass;
+      const hh=Math.max(120,(VH-GY-6)/.58);
+      // a terra do morrinho é a mesma faixa do chão, subida (mesmo espelhamento e mesmo tom de tarde/noite: antes o morrinho ficava claro à noite e com emenda)
       ctx.save();ctx.beginPath();ctx.moveTo(pts[0][0],GY+12);pts.forEach(q=>ctx.lineTo(q[0],q[1]+4));ctx.lineTo(pts[pts.length-1][0],GY+12);ctx.closePath();ctx.clip();
-      im._pat.setTransform(new DOMMatrix([sc,0,0,sc,-((cam%(im.width*sc))),GY+6-.42*hh+hh*.55]));ctx.fillStyle=im._pat;ctx.fillRect(0,0,VW,GY+12);ctx.restore();
-      ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=AQC[0];ctx.lineWidth=12;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]+2):ctx.moveTo(q[0],q[1]+2));ctx.stroke();
+      aqFaixa(TH.style+'_chao',1,GY+6-.87*hh,hh);ctx.restore();
+      ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=C(AQC);ctx.lineWidth=12;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]+2):ctx.moveTo(q[0],q[1]+2));ctx.stroke();
       ctx.strokeStyle='rgba(110,80,50,.45)';ctx.lineWidth=1.6;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]-4):ctx.moveTo(q[0],q[1]-4));ctx.stroke();continue;}}
     ctx.fillStyle=C(TH.dirt);ctx.beginPath();ctx.moveTo(pts[0][0],GY+12);pts.forEach(q=>ctx.lineTo(q[0],q[1]+8));ctx.lineTo(pts[pts.length-1][0],GY+12);ctx.closePath();ctx.fill();
     ctx.fillStyle=C(TH.dirt2);for(let k=0;k<4;k++){const xx=h.x0+h.ru*.8+((h.x1-h.x0-h.ru*1.6)*(k+.5)/4)-cam,yy=GY-h.h*.4+(k%2)*10;ctx.beginPath();ctx.ellipse(xx,yy,9,5,0,0,TAU);ctx.fill();}
@@ -4096,7 +4104,7 @@ const VAR_TRAV=[[182,537],[194,528],[304,501],[314,503],[322,518],[339,559],[358
 const VAR_CON=[[[400,330],[350,280],[355,235],[395,225],[420,255],[445,225],[485,235],[490,280],[440,330],[420,350],[400,330]],
   [[590,190],[608,240],[660,242],[618,272],[634,322],[590,292],[546,322],[562,272],[520,242],[572,240],[590,190]],
   [[860,330],[835,300],[860,280],[885,300],[860,330],null,[820,262],null,[850,245],null,[885,247],null,[912,265]],
-  [[730,190],[765,240],[730,300],[695,240],[730,190],[730,300],null,[695,240],[765,240]]];
+  [[730,206],[765,256],[730,316],[695,256],[730,206],[730,316],null,[695,256],[765,256]]]; // 1.36: pipa 16 px mais baixa, para não encostar na lua (que desceu para caber inteira no celular)
 function jardimEstado(){if(!save.jardim)save.jardim=[{e:0,t:0},{e:0,t:0},{e:0,t:0}];return save.jardim;}
 const CANTEIRO=[[250,560,510,660],[585,850,510,660],[865,1130,510,660]],JARDIM_T=25000; // cada fase da plantinha leva 25 s (regar adianta)
 const SALA_CHEGA={arte:834,banheiro:880,tv:796,brinquedos:712}; // onde o Leo para ao entrar (pixels da arte): um vão livre, sem pisar em móvel, bicho ou brinquedo
