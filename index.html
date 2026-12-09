@@ -2841,8 +2841,11 @@ function drawItem(it){
    img/leo.webp: 14 quadros de 508x410 (4 por linha), 3 px por unidade do jogo, pés em (261,367.5).
    Ordem: parado, correndo 1-8, pulando subindo, pulando descendo, piscando, tropeçando, bolinha.
    As outras skins são recoloridas na hora a partir do Leo, quadro por quadro, e guardadas. */
-const LEOI={R:3,W:508,H:410,AX:261,AY:367.5,cols:4,img:null,caches:{},ids:new Set(SKINS.map(s=>s.id))};
+const LEOI={R:3,W:508,H:410,AX:261,AY:367.5,cols:4,img:null,imgC:null,caches:{},ids:new Set(SKINS.map(s=>s.id))};
 (function(){const im=new Image();im.onload=()=>{LEOI.img=im;try{leoPrep(skinOf(save.sel));}catch(e){}};im.src='img/leo.webp?v=5';})();
+// Casinha: o mesmo Leo pintado em aquarela (Gemini), na mesma grade e nas mesmas posições, para combinar com os fundos dos cômodos
+(function(){const im=new Image();im.onload=()=>{LEOI.imgC=im;};im.src='img/casinha/leo_aquarela.webp?v=1';})();
+const leoCasa=()=>mode==='casa'&&!!LEOI.imgC;
 function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
   if(d>1e-6){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}return[h,s,l];}
 function rgbOf(h,s,l){h/=360;if(s<1e-6)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,
@@ -2855,7 +2858,7 @@ function mapCor(src,ref,alvo){const[h,s,l]=src,[,rs,rl]=ref,[th,ts,tl]=alvo;
 // recolore um quadro do Leo para a skin sk (mesmas regras do Recolor.cs)
 function leoPaint(sk,q,fz){
   const R=LEOI,w=Math.round(R.W*fz),h=Math.round(R.H*fz),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
-  c.imageSmoothingQuality='high';c.drawImage(R.img,(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
+  c.imageSmoothingQuality='high';c.drawImage(leoCasa()?R.imgC:R.img,(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
   if(sk.id==='leo') return cv;
   const k=R.R*fz/4,a0=sk.eye&&q<11?c.getImageData(0,0,w,h).data.slice():null;
   leoRecolor(c,w,h,sk,k,fz);if(a0)leoOlhos(c,w,h,a0,k,sk);return cv;
@@ -2998,7 +3001,7 @@ function leoOlhos(c,w,h,a0,k,sk){const ec=hexRgb(sk.eye);
 const leoFz=sc=>sc>2.2?1:sc<.5?.25:.5;
 function leoFrame(sk,q,fz){if(!LEOI.img||!sk.id||!LEOI.ids.has(sk.id))return null;fz=fz||.5;
   // um cache por tamanho: os leopardinhos do fundo não expulsam os quadros do leopardo principal (isso causava travadas periódicas)
-  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=sk.id+'|'+q;let f=C.get(key);
+  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=(leoCasa()?'c|':'')+sk.id+'|'+q;let f=C.get(key);
   if(f){C.delete(key);C.set(key,f);return f;}
   f=leoPaint(sk,q,fz);C.set(key,f);
   while(C.size>lim) C.delete(C.keys().next().value);
@@ -3376,7 +3379,9 @@ function aveVoa(x,y,hh,flip,ph,rot){const f=Math.sin(ph),q=Math.floor((((ph%TAU)
 function vDraw(k,x,by,hh,flip,rot,sy){const im=VIVO.im[k];if(!im||!im.width)return;const w=hh*im.width/im.height;
   ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,sy||1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
 const SARA={};['acena','pula','bochecha','em_pe','abraco','retrato','boneca','coelho','carinho3','ursinho','leopardo_pel','dalmata','passo1','passo2','passo3','passo4'].forEach(k=>{const im=new Image();im.src='img/sara/'+k+'.webp?v='+(k==='retrato'?3:k==='leopardo_pel'?2:1);SARA[k]=im;});
-function sDraw(k,x,by,hh,flip,rot){const im=SARA[k];if(!im||!im.width)return;const w=hh*im.width/im.height;ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
+// Casinha: Sara pintada em aquarela (Gemini) para combinar com os fundos; nas fases continua a arte de sempre
+const SARA_C={};Object.keys(SARA).forEach(k=>{const im=new Image();im.src='img/casinha/sara/'+k+'.webp?v=1';SARA_C[k]=im;});
+function sDraw(k,x,by,hh,flip,rot){const ic=mode==='casa'&&SARA_C[k],im=ic&&ic.width?ic:SARA[k];if(!im||!im.width)return;const w=hh*im.width/im.height;ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
 let sara=null,saraT=14+Math.random()*10;
 let sur=[],aves=[],amigoRun=null,toca=null,tocaT=9,macVis=[],macT=7,poeiraT=0,ambT=4;
 const borb={st:0,t:10,x:0,y:0,ph:0};
@@ -3596,7 +3601,7 @@ const FIGS=[
  {id:'caixamusica',n:'Caixinha de música',img:'casinha/deco/caixa'},{id:'xilofone',n:'Xilofone',img:'casinha/deco/xilofone'},{id:'avental',n:'Avental da Sara',img:'casinha/deco/avental'},{id:'cuco',n:'Relógio cuco',img:'casinha/deco/cuco'},{id:'biscoitos',n:'Pote de biscoitos',img:'casinha/deco/pote'},
  {id:'cozinha',n:'Cozinha da casinha',img:'casinha/bolo/forno2'},{id:'bolo',n:'Bolo de aniversário',img:'casinha/colorir3'},{id:'laranjas',n:'Gatinhos laranjas',img:'casinha/pet_laranjas'},{id:'desenhos',n:'Desenhos da Sara',img:'casinha/desenho1'},{id:'mochila',n:'Mochila da Sara',img:'casinha/mochila_sara'},
  {id:'roda',n:'Rodinha do porquinho',img:'casinha/deco/roda'},{id:'chaleira',n:'Chaleira apitando',img:'casinha/deco/chaleira'},{id:'festa',n:'Festa de docinhos',img:'casinha/bolo/macaron'},
- {id:'banheiro',n:'Banheiro da casinha',img:'casinha/bichos/pato'},{id:'dentes',n:'Dentinhos limpos',img:'casinha/escova'},{id:'tv',n:'Sala da TV',img:'casinha/bichos/radio'},{id:'pipoca',n:'Pipoca!',pip:1},{id:'aventuras',n:'As aventuras do Leopardinho',img:'casinha/tv/floresta',tvc:1},{id:'aquario',n:'Peixinhos do aquário',img:'casinha/deco/aquario_grande'},{id:'comoda',n:'Gatinha na gaveta',img:'casinha/deco/comoda1'},{id:'esconde',n:'Achei a Sara!',img:'sara/bochecha'},{id:'presente',n:'Presente do dia',img:'casinha/deco/presente'},{id:'foto',n:'Fotógrafo da casinha',img:'sara/retrato'},{id:'banda',n:'A bandinha',img:'casinha/deco/tambor'},{id:'brinquedos',n:'Quarto de brinquedos',img:'casinha/deco/piano'},{id:'historia',n:'Historinha da estrela',img:'ui/livro'},{id:'blocos',n:'Torre de blocos',blocos:1},{id:'trem',n:'Trenzinho',img:'casinha/bichos/trem_loco'},{id:'jardim',n:'Jardim',img:'casinha/jardim/regador'},{id:'colheita',n:'Colheita de frutas',img:'casinha/jardim/mor3'},{id:'varanda',n:'Varanda das estrelas',img:'casinha/bichos/coruja'},{id:'pedido',n:'Estrela cadente',cad:1},
+ {id:'banheiro',n:'Banheiro da casinha',img:'casinha/bichos/pato'},{id:'dentes',n:'Dentinhos limpos',img:'casinha/escova'},{id:'tv',n:'Sala da TV',img:'casinha/bichos/radio'},{id:'pipoca',n:'Pipoca!',pip:1},{id:'aventuras',n:'As aventuras do Leopardinho',img:'casinha/tv/floresta',tvc:1},{id:'aquario',n:'Peixinhos do aquário',img:'casinha/deco/aquario_grande'},{id:'comoda',n:'Gatinha na gaveta',img:'casinha/deco/comoda1'},{id:'esconde',n:'Achei a Sara!',img:'sara/bochecha'},{id:'presente',n:'Presente do dia',img:'casinha/deco/presente'},{id:'foto',n:'Fotógrafo da casinha',img:'sara/retrato'},{id:'banda',n:'A bandinha',img:'casinha/deco/tambor'},{id:'brinquedos',n:'Quarto de brinquedos',img:'casinha/deco/piano'},{id:'historia',n:'Historinha da estrela',img:'ui/livro'},{id:'blocos',n:'Torre de blocos',blocos:1},{id:'trem',n:'Pião colorido',img:'casinha/bichos/piao'},{id:'jardim',n:'Jardim',img:'casinha/jardim/regador'},{id:'colheita',n:'Colheita de frutas',img:'casinha/jardim/mor3'},{id:'varanda',n:'Varanda das estrelas',img:'casinha/bichos/coruja'},{id:'pedido',n:'Estrela cadente',cad:1},
 ];
 // 1.33: prêmio do álbum: a cada 8 figurinhas novas, +3 dourados (progressão lenta de propósito)
 const ALB_META=8,ALB_PREMIO=3;
@@ -3989,9 +3994,9 @@ function decoToque(g,x,y){const J=g.jan;if(!J)return false;const den=(p,w,base)=
     {const p=dP(g,DECO_POS.cuco),im=DECO.cuco;if(im.width){const w=p.h*im.width/im.height;if(x>p.x-w/2&&x<p.x+w/2&&y>p.y&&y<p.y+p.h*.74){cucoToca(true);return true;}}}}
   return false;}
 /* ---------- 1.33: cômodos novos (banheiro, sala da TV, brinquedos, jardim e varanda). Posições na arte 1400x781 ---------- */
-const NS={tv:0,pip:[],pipT:0,trem:0,apito:0,blocos:0,cai:0,esc:0,constel:-1,conT:0,cad:null,cadT:8,teles:0,tv2:0,gotas:[],abaj:0,lan:0,lanP:[],usou:{},bj:null,reg:null,dente:0};
+const NS={tv:0,pip:[],pipT:0,piao:null,cav:0,blocos:0,cai:0,esc:0,constel:-1,conT:0,cad:null,cadT:8,teles:0,tv2:0,gotas:[],abaj:0,lan:0,lanP:[],usou:{},bj:null,reg:null,dente:0};
 const PLANTAS=['morango','maca','laranja'];
-const BICHO_IM={};['trem_loco','trem_azul','trem_verde','trem_amarelo','coruja','esquilo','gatinho','passaro1','passaro2','pisco','borboleta','pato','aquario','barco','bolhas','cachorro','ourico','girassol','radio','bloco0','bloco1','bloco2','bloco3','bloco4','bloco5','bloco6','bloco7','bloco8','esquilo_corre0','esquilo_corre1','ourico_a0','ourico_a1','ourico_a2','ourico_a3'].forEach(k=>{const im=new Image();im.src='img/casinha/bichos/'+k+'.webp?v='+(k.startsWith('trem')?2:1);BICHO_IM[k]=im;});
+const BICHO_IM={};['cavalo','piao','coruja','esquilo','gatinho','passaro1','passaro2','pisco','borboleta','pato','aquario','barco','bolhas','cachorro','ourico','girassol','radio','bloco0','bloco1','bloco2','bloco3','bloco4','bloco5','bloco6','bloco7','bloco8','esquilo_corre0','esquilo_corre1','ourico_a0','ourico_a1','ourico_a2','ourico_a3'].forEach(k=>{const im=new Image();im.src='img/casinha/bichos/'+k+'.webp?v=1';BICHO_IM[k]=im;});
 const HIST_IM=[1,2,3,4].map(n=>{const im=new Image();im.src='img/casinha/historia/p'+n+'.webp?v=1';return im;});
 const VAR_DIA=new Image();VAR_DIA.src='img/casinha/sala_varanda_dia.webp?v=1';
 {const im=new Image();im.src='img/sara/deitada.webp?v=1';SARA.deitada=im;const c=new Image();c.src='img/casinha/deco/cobertor_varanda.webp?v=1';SARA.cobVar=c;}
@@ -4067,11 +4072,7 @@ function dica(x,y,s,i){const ph=T*2.2+(i||0)*1.3,yy=y+Math.sin(ph)*2*s,r=7.5*s,a
   ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(x-r*.2,yy-r*.22,r*.15,r*.09,-.6,0,TAU);ctx.fill();ctx.restore();}
 function dicaSe(g,id,ix,iy,i){if(NS.usou[id])return;const p=aP(g,ix,iy);dica(p[0],p[1],g.s,i);}
 // o que fica na frente do Leo nos cômodos novos (escova de dentes)
-function tremVagao(g,v){const im=v.im;if(!im.width)return;const s2=(.85+.15*Math.sin(v.a))*g.s,h=(v.loco?40:27)*s2,w=h*im.width/im.height,dir=-Math.sin(v.a)<0?1:-1,bob=Math.abs(Math.sin(NS.trem*9+v.a*3))*1.2*s2;
-  ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(v.x,v.y,w*.42,3.5*s2,0,0,TAU);ctx.fill();
-  ctx.save();ctx.translate(v.x,v.y-bob);ctx.scale(dir,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
-  if(v.loco&&Math.random()<.06+NS.apito*.2)casa.bub.push({x:v.x+dir*w*.18,y:v.y-h,r:3+Math.random()*3,vy:30,t:1});}
-function salaNovaFrente(g,sala){const dt=1/60;if(sala==='brinquedos'&&NS.tremF){for(const v of NS.tremF)tremVagao(g,v);NS.tremF=null;}
+function salaNovaFrente(g,sala){const dt=1/60;
   if(sala==='banheiro'&&NS.esc>0&&!casa.alvo){NS.esc-=dt;const f=casa.face,hx=casa.x+f*40*g.s,hy=g.fy-58*g.s,es=CASA.escova;
     if(es&&es.width){const w=46*g.s,h=w*es.height/es.width;ctx.save();ctx.translate(hx+f*(2*g.s+Math.sin(T*22)*3*g.s),hy+2*g.s);if(f>0)ctx.scale(-1,1);ctx.drawImage(es,-w*.57,-h*.27,w,h);ctx.restore();} // escova de dentes: cerdas na boca, cabo para fora
     if(Math.random()<.12)casa.bub.push({x:hx+f*(Math.random()*8-14)*g.s,y:hy-4*g.s,r:1.2+Math.random()*2,vy:18+Math.random()*15,t:.7}); // poucas bolhas, ao lado da boca (as cerdas aparecem)
@@ -4385,16 +4386,22 @@ function salaNovaDraw(g,sala){const J=g.jan;if(!J)return;const k=J.k0,dt=1/60;
       dicaSe(g,'radio',940,598,5);dicaSe(g,'cachorro',640,560,6);}
     if(NS.tv){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.08+.03*Math.sin(T*5);ctx.fillStyle='#9BD3F7';ctx.beginPath();ctx.ellipse(a[0]+w/2,b[1]+h*1.6,w*2.2,h*1.6,0,0,TAU);ctx.fill();ctx.restore();}
     pipocaDraw(g,dt);}
-  if(sala==='brinquedos'){ // trenzinho em volta do tapete e torre de blocos
-    const c=aP(g,700,640),rx=300*k,ry=62*k;NS.trem+=dt*(.6+NS.apito*.8);NS.apito=Math.max(0,NS.apito-dt*.5);
-    ctx.strokeStyle='rgba(120,80,40,.55)';ctx.lineWidth=4*g.s;ctx.beginPath();ctx.ellipse(c[0],c[1],rx,ry,0,0,TAU);ctx.stroke();ctx.setLineDash([3*g.s,6*g.s]);ctx.lineWidth=7*g.s;ctx.strokeStyle='rgba(120,80,40,.35)';ctx.stroke();ctx.setLineDash([]);
-    const carros=['trem_loco','trem_azul','trem_verde','trem_amarelo'];
-    const lista=carros.map((cc,i)=>{const a2=NS.trem-i*.36;return {x:c[0]+Math.cos(a2)*rx,y:c[1]+Math.sin(a2)*ry,a:a2,im:BICHO_IM[cc],loco:!i};}).sort((p,q)=>p.y-q.y);
-    let bd=0;const yb=aP(g,0,572)[1]; // instrumentos da banda atrás de todos os vagões (ficam além do trilho de trás)
-    NS.tremF=[]; // 1.34: vagões mais na frente que as patas do Leo são desenhados depois dele (salaNovaFrente): passam na frente, não por baixo
-    for(const v of lista){if(!bd&&v.y>yb){bandaDraw(g);bd=1;}if(v.y>g.fy&&!casa.drag){NS.tremF.push(v);continue;}tremVagao(g,v);}
-    if(!bd)bandaDraw(g);
-    const tb=aP(g,1040,700);NS.blocos=3;dicaSe(g,'blocos',1040,560,8);dicaSe(g,'trem',700,560,9);dicaSe(g,'pelucia',330,330,10);dicaSe(g,'bau',1040,470,11);dicaSe(g,'cavalo',1150,560,12);
+  if(sala==='brinquedos'){ // 1.34: cavalinho de balanço (balança ao toque) e pião que gira no tapete (o trenzinho saiu)
+    bandaDraw(g);
+    {const im=BICHO_IM.cavalo; // cavalinho: rola sobre os balanços (gira em volta do centro da curva, que anda junto)
+      NS.cav=Math.max(0,NS.cav-dt);const th=NS.cav>0?Math.sin((2.6-NS.cav)*6.5)*.16*Math.min(1,NS.cav/1.2):0,R=120*k,p=aP(g,1146,673);
+      ctx.fillStyle='rgba(60,35,15,.13)';ctx.beginPath();ctx.ellipse(p[0]+R*th,p[1],78*k,6*k,0,0,TAU);ctx.fill();
+      if(im.width){const w=164*k,h=w*im.height/im.width;ctx.save();ctx.translate(p[0]+R*th,p[1]-R);ctx.rotate(th);ctx.drawImage(im,-w/2,R-h,w,h);ctx.restore();}}
+    {const P=NS.piao||(NS.piao={v:.55,f:0,ph:0,gi:0}),im=BICHO_IM.piao; // pião: gira, passeia pelo tapete, vai perdendo força e tomba
+      P.v=Math.max(0,P.v-dt*.075);P.ph+=dt*P.v*.9;P.gi+=dt*(4+P.v*30);
+      if(P.v<.12)P.f=Math.min(1,P.f+dt*1.6);else P.f=Math.max(0,P.f-dt*4);
+      const ax=700+Math.sin(P.ph)*190,ay=646+Math.cos(P.ph*1.3)*10,p=aP(g,ax,ay),h=66*k;P.x=ax;P.y=ay;
+      const bal=(P.v>.12?Math.sin(T*7)*(.05+(.3-Math.min(.3,P.v))*.4):0)+P.f*1.2*(P.lado||1);
+      ctx.fillStyle='rgba(60,35,15,.15)';ctx.beginPath();ctx.ellipse(p[0]+P.f*h*.35*(P.lado||1),p[1],h*(.22+P.f*.25),3*k,0,0,TAU);ctx.fill();
+      if(im.width){const w=h*im.width/im.height;ctx.save();ctx.translate(p[0],p[1]-P.f*h*.12);ctx.rotate(bal);ctx.scale(P.v>.12?1+.05*Math.sin(P.gi):1,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
+        if(P.v>.2){ctx.save();ctx.strokeStyle='rgba(255,255,255,'+Math.min(.7,P.v*.8)+')';ctx.lineWidth=2*k;ctx.lineCap='round';for(let i=0;i<2;i++){const a0=P.gi*1.3+i*Math.PI;ctx.beginPath();ctx.ellipse(p[0],p[1]-h*.42,w*.62,h*.12,0,a0,a0+1.1);ctx.stroke();}ctx.restore();}}
+      dicaSe(g,'piao',ax,ay-70,9);}
+    const tb=aP(g,1040,700);NS.blocos=3;dicaSe(g,'blocos',1040,560,8);dicaSe(g,'pelucia',330,330,10);dicaSe(g,'bau',1040,470,11);dicaSe(g,'cavalo',1150,560,12);
     if(NS.bauT>0){NS.bauT=Math.max(0,NS.bauT-dt);const u=1-NS.bauT/1.4,p0=aP(g,1040,450),r=13*g.s,bx=p0[0]-Math.sin(u*Math.PI)*40*k,by=p0[1]-Math.sin(u*Math.PI)*115*k;
       ctx.save();ctx.globalAlpha=Math.min(1,NS.bauT*5);ctx.translate(bx,by);ctx.rotate(u*9);['#ef6f6c','#ffd166','#6ec6ff'].forEach((cor,i)=>{ctx.fillStyle=cor;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,i*TAU/3,(i+1)*TAU/3);ctx.closePath();ctx.fill();});
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r*.28,0,TAU);ctx.fill();ctx.strokeStyle='rgba(90,60,30,.6)';ctx.lineWidth=1.5*g.s;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();ctx.restore();}
@@ -4508,12 +4515,12 @@ function salaNovaToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,sala
     if(em(1040,340,1190,500)){NS.usou.tv=1;if(!NS.tv){NS.tv=1;NS.tvT=0;}tone(660,.08,{type:'square',vol:.03});tvZoomAbre();casaFeliz(.03);return true;}
     if(aquarioToque(x,y))return true;
     if(em(455,490,560,565)){NS.usou.pipoca=1;pipocaVoa();figurinha('pipoca');falar('Pipoca! Póc, póc, póc!');casaFeliz(.03);return true;}}
-  if(sala==='brinquedos'){const c=aP(g,700,640),d=((x-c[0])/(300*k))**2+((y-c[1])/(62*k))**2;
+  if(sala==='brinquedos'){
+    if(em(1130,500,1240,680)||em(1072,590,1240,680)){ /* 1.34: antes da torre de blocos (a área dela pegava o toque no cavalinho) */NS.usou.cavalo=1;if(NS.cav<1)NS.cav=2.6;[0,.16,.4,.56].forEach((d,i)=>tone(i%2?520:420,.06,{delay:d,type:'square',vol:.035}));for(let i=0;i<4;i++)casa.coracoes.push({x:x+(Math.random()-.5)*50*g.s,y:y,vy:50+Math.random()*40,t:1.2});falar('Upa, upa, cavalinho!');casaFeliz(.03);return true;}
     const tb=aP(g,1040,700);if(Math.abs(x-tb[0])<70*g.s&&y>tb[1]-120*g.s&&y<tb[1]+20*g.s){NS.usou.blocos=1;blocosInicia();return true;}
-    if(em(1130,490,1240,670)||em(1065,590,1240,670)){NS.usou.cavalo=1;[0,.16,.4,.56].forEach((d,i)=>tone(i%2?520:420,.06,{delay:d,type:'square',vol:.035}));for(let i=0;i<4;i++)casa.coracoes.push({x:x+(Math.random()-.5)*50*g.s,y:y,vy:50+Math.random()*40,t:1.2});falar('Upa, upa, cavalinho!');casaFeliz(.03);return true;}
     if(em(925,410,1125,590)){NS.usou.bau=1;if(!(NS.bauT>0)){NS.bauT=1.4;tone(500,.1,{type:'triangle',vol:.05,to:1000});tone(700,.12,{delay:1.25,type:'triangle',vol:.04,to:350});falar(['Uma bola colorida!','Olha o que tem no baú!'][ri(2)]);casaFeliz(.03);}return true;}
     if(em(175,360,510,630)){NS.usou.pelucia=1;[784,988,1175].forEach((f,i)=>tone(f,.09,{delay:i*.07,type:'triangle',vol:.05}));for(let i=0;i<5;i++)casa.coracoes.push({x:x+(Math.random()-.5)*60*g.s,y:y,vy:50+Math.random()*40,t:1.2});falar(['Abraço de ursinho!','O coelhinho é fofinho!','Olha o leopardinho de pelúcia!','O unicórnio da Sara!'][ri(4)]);casaFeliz(.03);return true;}
-    if(d<1.5&&d>.55){NS.usou.trem=1;NS.apito=1.5;figurinha('trem');[880,1046,880].forEach((f,i)=>tone(f,.18,{delay:i*.2,type:'triangle',vol:.07}));casaFeliz(.03);return true;}}
+    {const P=NS.piao;if(P&&P.x!=null&&em(P.x-45,P.y-80,P.x+45,P.y+18)){NS.usou.piao=1;P.v=1;P.f=0;P.lado=Math.random()<.5?-1:1;figurinha('trem');tone(300,.5,{type:'triangle',vol:.05,to:900});tone(900,.35,{delay:.45,type:'sine',vol:.035,to:700});falar(['Roda, pião!','Olha o pião girando!','Gira, gira, piãozinho!'][ri(3)]);casaFeliz(.03);return true;}}}
   if(sala==='jardim'){const J2=NS.jar;
     if(J2){for(const b of J2.p){if(b.v===0&&em(b.x-50,b.y-60,b.x+50,b.y+10)){b.v=.001;tone(1800,.08,{type:'sine',vol:.05,to:2600});tone(2200,.08,{delay:.1,type:'sine',vol:.05,to:3000});falar('O passarinho voou!');casaFeliz(.02);return true;}}
       if(J2.bx!=null&&Math.hypot(x-J2.bx,y-J2.by)<40*g.s){J2.bo=3;falar('Uma borboleta!');casaFeliz(.02);return true;}
@@ -4545,7 +4552,7 @@ $('comodosSai').onclick=()=>{sfx.tap();show('comodos',false);};
 {const im=new Image();im.src='img/casinha/cozinha.webp?v=2';CASA.cozinha=im;}
 const PLAQ={im:new Image()};PLAQ.im.src='img/ui/plaquinha.webp';
 const SALAS=[{id:'quarto',t:'🛏️ Quarto'},{id:'arte',t:'🎨 Ateliê'},{id:'cozinha',t:'🧁 Cozinha'},{id:'banheiro',t:'🛁 Banheiro'},{id:'tv',t:'📺 Sala da TV'},{id:'brinquedos',t:'🧸 Brinquedos'},{id:'jardim',t:'🌱 Jardim'},{id:'varanda',t:'🌙 Varanda'}];
-const SALA_V={brinquedos:2,banheiro:2,tv:2}; // versão das artes dos cômodos (aumentar a cada troca)
+const SALA_V={brinquedos:3,banheiro:2,tv:2}; // versão das artes dos cômodos (aumentar a cada troca)
 const SALA_IM={};['banheiro','tv','brinquedos','jardim','varanda'].forEach(k=>{const im=new Image();im.src='img/casinha/sala_'+k+'.webp?v='+(SALA_V[k]||1);SALA_IM[k]=im;});
 const MASSAS={chocolate:{n:'🍫 Chocolate',c:'#7B4A2A',m:'#5E3720'},morango:{n:'🍓 Morango',c:'#F49AB2',m:'#D9728F'},baunilha:{n:'🍰 Baunilha',c:'#F4D58E',m:'#D9B467'},
   cenoura:{n:'🥕 Cenoura',c:'#F0A04B',m:'#D27F2C'},redvelvet:{n:'❤️ Red velvet',c:'#C8384A',m:'#9E2433'},arco:{n:'🌈 Arco-íris',c:'#FFB0C8',m:'#E98AA8',arco:['#FF6B8A','#FFA94D','#FFE066','#69DB7C','#4DABF7','#B197FC']}};
@@ -5077,11 +5084,11 @@ const PETS=[{k:'cachorro',sala:'quarto',h:84,fx:.3,som:'au',fig:'cachorro',base:
   {k:'laranja1',sala:'cozinha',h:56,fx:.25,som:'miau2',fig:'laranjas',anda:'laranja1_anda'},{k:'laranja2',sala:'cozinha',h:50,fx:.8,som:'miau2',fig:'laranjas'}];
 // poses de lado (olhando para a direita): 4 quadros de andar, sentado e deitado; todas na mesma escala da folha
 const PET_POSES=['anda1','anda2','anda3','anda4','senta','deita'];
-const PET_SPR={};['cachorro','gato','gatinho','porquinho','laranja1','laranja2'].forEach(k=>{PET_SPR[k]={};PET_POSES.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'.webp?v=1';PET_SPR[k][q]=im;});});
+const PET_SPR={};['cachorro','gato','gatinho','porquinho','laranja1','laranja2'].forEach(k=>{PET_SPR[k]={};PET_POSES.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'.webp?v=2';PET_SPR[k][q]=im;});});
 // carinho: o bichinho fecha um olhinho (o gato deitado já pisca na própria arte; o porquinho, todo preto, só ganha coraçõezinhos)
-[['cachorro',['senta','deita']],['gato',['senta']],['gatinho',['senta','deita']],['laranja1',['senta','deita']],['laranja2',['senta','deita']]].forEach(([k,qs])=>qs.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'_pisca.webp?v=1';PET_SPR[k][q+'_pisca']=im;}));
+[['cachorro',['senta','deita']],['gato',['senta']],['gatinho',['senta','deita']],['laranja1',['senta','deita']],['laranja2',['senta','deita']]].forEach(([k,qs])=>qs.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'_pisca.webp?v=2';PET_SPR[k][q+'_pisca']=im;}));
 // dormindo: deitado com os olhinhos fechados (o porquinho já dorme de olhos fechados na arte)
-['cachorro','gato','gatinho','laranja1','laranja2'].forEach(k=>{const im=new Image();im.src='img/casinha/pets/'+k+'_dorme.webp?v=1';PET_SPR[k].dorme=im;});
+['cachorro','gato','gatinho','laranja1','laranja2'].forEach(k=>{const im=new Image();im.src='img/casinha/pets/'+k+'_dorme.webp?v=2';PET_SPR[k].dorme=im;});
 function petDorme(p){return p.alvo==null&&p.st==='deita'&&!(p.cari>0)&&(casa.acao==='dormir'&&p.sala==='quarto'||p.esp>9||p.cama);}
 // altura de referência dos quadros de andar (a folha do Gemini veio com tamanhos diferentes); o porquinho não senta: fica parado em pé
 const PET_ALT={gatinho:220,porquinho:178};
