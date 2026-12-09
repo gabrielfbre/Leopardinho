@@ -3094,7 +3094,7 @@ function leoQuadro(p){if(p.still)return 0;if(p.stumble>0)return 12;if(p.air)retu
 const FL={ok:false,im:{},tint:new Map(),last:new Map(),bud:3,nomes:['arvore_redonda', 'arvore_pinheiro', 'arvore_cipos', 'arbusto_pequeno', 'arbusto_flores', 'arbusto_frutinhas', 'arbusto_grande', 'planta_costela', 'planta_pequena', 'planta_rosa', 'tufo_1', 'tufo_2', 'tufo_3', 'tufo_4', 'tufo_5', 'tufo_6', 'flor_amarela', 'flor_rosa', 'flor_branca', 'flor_lilas', 'taboa_1', 'taboa_2', 'galho_pendurado','galho_tronco','cipo','macaco_1','macaco_2','folhas_frente_1', 'folhas_frente_2', 'folhas_frente_3', 'tronco', 'pedra', 'toco', 'cogumelo']};
 (function(){let n=0;FL.nomes.forEach(k=>{const im=new Image();im.onload=()=>{if(++n===FL.nomes.length)FL.ok=true;};im.src='img/floresta/'+k+'.webp?v=a1';FL.im[k]=im;});})();
 const useFL=()=>FL.ok&&TH.style==='selva';
-['buraco','poca','poca2'].forEach(k=>{const im=new Image();im.src='img/extras/'+k+'.webp?v=1';FL.im['chao/'+k]=im;});
+['buraco','poca','poca2'].forEach(k=>{const im=new Image();im.src='img/extras/'+k+'.webp?v=a1';FL.im['chao/'+k]=im;});
 // peças ilustradas das outras fases: carregadas só quando a fase aparece
 const ART={
   praia:{arv:['palmeira_curva','palmeira_dupla','palmeira_reta','palmeira_baixa'],arb:['guarda_sol_vermelho','guarda_sol_azul','arbusto_praia','capim','arbusto_praia','capim'],chao:['concha','estrela','pedrinhas','caranguejo','baldinho'],obs:{castelo:'castelo'}},
@@ -3120,7 +3120,7 @@ function artObs(k){const st=TH.style,a=ART[st],ok=f=>{const im=FL.im[f]||OBS_IM[
   return null;}
 // frutas ilustradas (todas as fases)
 const FRU={ok:false,im:{},nomes:['morango','banana','cereja','laranja','melancia','uva','ouro','abacaxi']};
-(function(){let n=0;FRU.nomes.forEach(k=>{const im=new Image();im.onload=()=>{if(++n===FRU.nomes.length)FRU.ok=true;};im.src='img/frutas/'+k+'.webp?v=1';FRU.im[k]=im;});})();
+(function(){let n=0;FRU.nomes.forEach(k=>{const im=new Image();im.onload=()=>{if(++n===FRU.nomes.length)FRU.ok=true;};im.src='img/frutas/'+k+'.webp?v=a1';FRU.im[k]=im;});})();
 // versão escurecida no pôr do sol e à noite (mesmo tom que tc() aplica aos desenhos feitos por código)
 function flImg(k,fog){const im=FL.im[k],a=env.ta;fog=fog||0;const fq=Math.round(fog*(1-a)*10),lk=k+'|'+fog;if(a<.02&&!fq)return im;
   const q=Math.round(a*20),key=k+'|'+q+'|'+fq+'|'+(env.tc[0]>>4)+','+(env.tc[1]>>4)+','+(env.tc[2]>>4);let c=FL.tint.get(key);
@@ -3397,7 +3397,7 @@ function drawCheckpoints(){
 }
 // portal de chegada ilustrado, um por fase (25/11). Por imagem: centro do pé dos postes, largura do pé e fim do cordão (frações da imagem)
 const CHEG={floresta:[.391,.209,.533],praia:[.348,.301,.447],savana:[.352,.163,.449],neve:[.363,.271,.557],mistica:[.374,.222,.61],doces:[.355,.284,.511]},CHEG_IM={};
-Object.keys(CHEG).forEach(k=>{const im=new Image();im.src='img/vivo/chegada_'+k+'.webp?v=1';CHEG_IM[k]=im;});
+Object.keys(CHEG).forEach(k=>{const im=new Image();im.src='img/vivo/chegada_'+k+'.webp?v=a1';CHEG_IM[k]=im;});
 function drawFinish(){
   const x=race.finish-cam; if(x<-150||x>VW+150) return;
   const fk=TH.style==='selva'?'floresta':TH.style,fim=CHEG_IM[fk],fp=CHEG[fk];
@@ -3444,13 +3444,13 @@ function drawFinish(){
 }
 /* ---------- surpresas, bichos que reagem, obstáculos que se mexem, voz e figurinhas ---------- */
 const VIVO={ok:0,im:{}};
-['mola','bau','bau_aberto','passaro','passaro_voa','sapo','abelha','ourico','pedra_bola','pinguim'].forEach((k,_,a)=>{const im=new Image();im.onload=()=>{if(++VIVO.ok===a.length)VIVO.ok=true;};im.src='img/vivo/'+k+'.webp?v=1';VIVO.im[k]=im;});
+['mola','bau','bau_aberto','passaro','passaro_voa','sapo','abelha','ourico','pedra_bola','pinguim'].forEach((k,_,a)=>{const im=new Image();im.onload=()=>{if(++VIVO.ok===a.length)VIVO.ok=true;};im.src='img/vivo/'+k+'.webp?v=a1';VIVO.im[k]=im;});
 {const im=new Image();im.src='img/casinha/nuvem.webp?v=1';VIVO.im.nuvem=im;}
 const vivoOk=()=>VIVO.ok===true;
 // passarinho voando: 4 quadros batendo as asas (asas em cima, no meio, embaixo, no meio); se não carregaram, usa a imagem única
-['passaro_voa1','passaro_voa2','passaro_voa3','passaro_voa4','ourico_a0','ourico_a1','ourico_a2','ourico_a3'].forEach(k=>{const im=new Image();im.src='img/vivo/'+k+'.webp?v=1';VIVO.im[k]=im;});
+['passaro_voa1','passaro_voa2','passaro_voa3','passaro_voa4','ourico_a0','ourico_a1','ourico_a2','ourico_a3'].forEach(k=>{const im=new Image();im.src='img/vivo/'+k+'.webp?v=a1';VIVO.im[k]=im;});
 // 1.33: caranguejo andando de lado (4 quadros com as perninhas alternando)
-const CARANG=[0,1,2,3].map(i=>{const im=new Image();im.src='img/praia/caranguejo_a'+i+'.webp?v=1';return im;});
+const CARANG=[0,1,2,3].map(i=>{const im=new Image();im.src='img/praia/caranguejo_a'+i+'.webp?v=a1';return im;});
 function carangIm(p){const f=CARANG[Math.floor(p)%4];return f&&f.width?f:FL.im['praia/caranguejo'];}
 function aveVoa(x,y,hh,flip,ph,rot){const f=Math.sin(ph),q=Math.floor((((ph%TAU)+TAU)%TAU)/TAU*4)%4,k='passaro_voa'+(q+1);
   if(VIVO.im[k]&&VIVO.im[k].width){vDraw(k,x,y+hh*.62+(q===2?-2:q===0?2:0),hh*1.3,flip,(rot||0));return;}
@@ -3728,7 +3728,7 @@ function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const
           if(f.arco){x.drawImage(im,4,96-h,w,h);x.drawImage(im,116-w,96-h,w,h);}else if(f.fruta){x.drawImage(im,48-w/2,96-h,w,h);drawFruit(x,f.fruta,93,62,1.05,0);}else if(f.tvc){const W=96,H=64,X=12,Y=14;x.fillStyle='#8a5a33';x.strokeStyle='#5b3a1e';x.lineWidth=2.5;rr(x,X-6,Y-6,W+12,H+12,9);x.fill();x.stroke();x.save();rr(x,X,Y,W,H,5);x.clip();const ss=Math.max(W/im.width,H/im.height);x.drawImage(im,X+W/2-im.width*ss/2,Y+H/2-im.height*ss/2,im.width*ss,im.height*ss);x.restore();x.strokeStyle='#5b3a1e';x.beginPath();x.moveTo(44,90);x.lineTo(36,98);x.moveTo(76,90);x.lineTo(84,98);x.stroke();}
           else x.drawImage(im,60-w/2,96-h,w,h);
           if(!has){x.globalCompositeOperation='source-atop';x.fillStyle='#d8cbb6';x.fillRect(0,0,120,100);x.globalCompositeOperation='source-over';}};
-        im.src='img/'+f.img+'.webp?v='+({'casinha/escova':4,'casinha/sala_banheiro':5,'casinha/sala_tv':5}[f.img]||3);}
+        im.src='img/'+f.img+'.webp?v='+({'casinha/escova':4,'casinha/sala_banheiro':5,'casinha/sala_tv':5}[f.img]||4);}
       if(!has&&!f.img){x.globalCompositeOperation='source-atop';x.fillStyle='#d8cbb6';x.fillRect(0,0,120,100);x.globalCompositeOperation='source-over';}};
     pinta();}
   albPag(0);$('albumCount').textContent=n+' de '+FIGS.length;{const f=ALB_META-n%ALB_META;$('albPremio').textContent=n>=FIGS.length?'Álbum completo!':'Faltam '+f+' para ganhar +'+ALB_PREMIO+' dourados';}
