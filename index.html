@@ -778,6 +778,10 @@
   #salaBar.on.duas{display:grid;grid-template-rows:repeat(var(--sbR,4),auto);grid-auto-flow:column}
   #salaBar.duas .sb span{display:none}
   #salaBar .sb::before{content:'';position:absolute;inset:-5px;border-radius:50%}
+  /* 1.34: recolhida mostra só o cômodo atual (não tapa a chaleira, a boneca e o chão); tocar nele abre os outros */
+  #salaBar.fechada .sb:not(.on){display:none}
+  #salaBar.fechada .sb.on::after{content:'⋯';position:absolute;right:-6px;bottom:-6px;width:20px;height:20px;border-radius:50%;background:#FFE27A;color:#6E4624;font:900 15px/16px sans-serif;text-align:center;box-shadow:0 0 0 2px #6E4624}
+  #salaBar:not(.fechada) .sb.on::after{content:'×';position:absolute;right:-6px;bottom:-6px;width:20px;height:20px;border-radius:50%;background:#FFE27A;color:#6E4624;font:900 16px/19px sans-serif;text-align:center;box-shadow:0 0 0 2px #6E4624}
   #casaBar .cb[hidden]{display:none}
   .fotosP{max-width:min(760px,94vw)}#fotosGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;max-height:58vh;overflow:auto;padding:10px 6px}#fotosGrid[hidden],#fotosSai[hidden]{display:none}
   .fotoM{border:0;padding:6px 6px 16px;background:#fff;box-shadow:0 3px 8px rgba(60,30,10,.3);cursor:pointer;border-radius:3px}.fotoM img{display:block;width:100%;border-radius:2px}
@@ -812,7 +816,7 @@
   </div>
 </div>
 
-<div id="salaBar"></div>
+<div id="salaBar" class="fechada"></div>
 <div id="casaSetas"><button class="cs" data-d="-1" aria-label="Andar para a esquerda">◀</button><button class="cs" data-d="1" aria-label="Andar para a direita">▶</button></div>
 <div id="casaBar"><button class="cb" data-a="comer"><img src="img/casinha/tigela.webp?v=1" alt=""><span>Comer</span></button><button class="cb" data-a="banho" hidden><img src="img/casinha/banheira.webp?v=1" alt=""><span>Banho</span></button><button class="cb" data-a="historia"><img src="img/ui/livro.webp" alt=""><span>Historinha</span></button><button class="cb" data-a="dormir"><img src="img/casinha/caminha.webp?v=1" alt=""><span>Dormir</span></button><button class="cb" data-a="bola"><img src="img/casinha/bola.webp?v=1" alt=""><span>Bola</span></button></div>
 <button id="rollBtn" aria-label="Rolar">⤵️<small>rolar</small></button>
@@ -3804,8 +3808,11 @@ function salaBarMonta(){const bar=$('salaBar');if(!bar)return;const atual=casa.s
     const F=SALA_FOCO[r.id];if(F){const z=4,fx=F[0]/1400,fy=F[1]/781,zh=z*781/1400;b.style.backgroundSize=z*100+'% auto';b.style.backgroundPosition=((z*fx-.5)/(z-1)*100).toFixed(1)+'% '+((zh*fy-.5)/(zh-1)*100).toFixed(1)+'%';}
     else{b.style.backgroundSize='88% auto';b.style.backgroundPosition='50% 60%';}b.setAttribute('aria-label',r.t.replace(/^\S+\s/,''));
     const sp=document.createElement('span');sp.textContent=r.t.replace(/^\S+\s/,'');b.appendChild(sp);
-    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();if(r.id===(casa.sala||'quarto'))return;if(casa.acao==='dormir'||casa.sv)return;sfx.tap();casaTrocaSala(r.id);});bar.appendChild(b);}
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioInit();if(r.id===(casa.sala||'quarto')){salaBarAbre(bar.classList.contains('fechada'));sfx.tap();return;}if(casa.acao==='dormir'||casa.sv)return;sfx.tap();salaBarAbre(false);casaTrocaSala(r.id);});bar.appendChild(b);}
   for(const b of bar.children){b.classList.toggle('on',b.dataset.s===atual);b.classList.toggle('lock',!salaLivre(b.dataset.s));}salaBarPos();}
+// 1.34: abre (mostra todos os cômodos) ou recolhe a barra; aberta, recolhe sozinha depois de alguns segundos sem escolher
+let salaBarT=0;
+function salaBarAbre(abre){const bar=$('salaBar');if(!bar)return;clearTimeout(salaBarT);bar.classList.toggle('fechada',!abre);if(abre)salaBarT=setTimeout(()=>salaBarAbre(false),6000);}
 function salaBarPos(){const bar=$('salaBar');if(!bar||!bar.classList.contains('on'))return;let t=10;for(const el of $('hud').children){const r=el.getBoundingClientRect();if(r.height&&r.left<innerWidth*.4)t=Math.max(t,r.bottom);}
   {const nx=$('next').getBoundingClientRect();if(nx.height)t=Math.max(t,nx.bottom+36);} // barrinha de coração (desenhada no canvas abaixo do #next)
   const st=$('casaSetas'),b0=st&&st.classList.contains('on')?st.getBoundingClientRect().top:innerHeight-10,livre=b0-t-20,n=bar.children.length||8;
