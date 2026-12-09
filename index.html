@@ -6017,6 +6017,9 @@ $('next').addEventListener('click',()=>{audioInit();sfx.tap();if(state!=='play'&
 let cfgBack='menu', vfxT=0;
 /* modo desenvolvedor: 7 toques em "versão" e código de 6 dígitos */
 /*DEV-INICIO (sai da versão da loja)*/
+// só abre no computador (arquivo local ou servidor local); no site publicado o modo desenvolvedor fica desligado
+const DEV_LOCAL=location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(location.hostname);
+if(!DEV_LOCAL&&save.dev){save.dev=false;persist();}
 const DEV_H=1796751912;
 const devHash=t=>{let x=5381;for(const ch of 'leo-dev:'+t) x=(((x<<5)+x)+ch.charCodeAt(0))>>>0;return x;};
 let verTaps=0,verT=0,pinTxt='',resetArm=0;
@@ -6031,7 +6034,7 @@ function pinPaint(){$('pinDots').innerHTML='';for(let k=0;k<6;k++){const i=docum
       pinTxt='';}
     else pinTxt+=k;
     pinPaint();});});
-$('ver').addEventListener('click',()=>{const n=performance.now();verTaps=n-verT<900?verTaps+1:1;verT=n;
+$('ver').addEventListener('click',()=>{if(!DEV_LOCAL)return;const n=performance.now();verTaps=n-verT<900?verTaps+1:1;verT=n;
   if(verTaps>=7){verTaps=0;if(save.dev){devShow();return;}pinTxt='';pinPaint();show('pinBox',true);}});
 $('pinCancel').addEventListener('click',()=>{sfx.tap();show('pinBox',false);});
 /*DEV-FIM*/
@@ -6062,12 +6065,10 @@ function portaoNova(){PORTAO.a=3+ri(7);PORTAO.b=3+ri(7);PORTAO.txt='';$('portaoR
 $('portaoSai').addEventListener('click',()=>{sfx.tap();PORTAO.ok=null;show('portao',false);});
 
 /* ---------- versão grátis x completa (Etapa 5) ----------
-   O bloqueio só vale no app da loja: no site, LOJA=false e tudo fica liberado até o lançamento.
+   O bloqueio vale no app da loja e no site (que é só a versão grátis; para comprar, o site manda para a Google Play).
    A compra de verdade (Google Play Billing) chega pelo app Android: window.LeoLoja = {preco(), comprar(), restaurar()},
    cada um devolvendo uma Promise (preço em texto; true/false se a versão completa está liberada). */
-let LOJA=true;/*WEB-INICIO*/LOJA=false;/*WEB-FIM*/
-/*DEV-INICIO*/if(/[?&]loja\b/.test(location.search))LOJA=true; // testar no navegador como se fosse o app da loja
-/*DEV-FIM*/
+const LOJA=true; // desde o lançamento: o site também é a versão grátis; a completa só no app da loja
 const completa=()=>!LOJA||!!save.completa;
 const FASES_GRATIS=['floresta','praia'];
 const faseLivre=id=>completa()||FASES_GRATIS.includes(id);
@@ -6109,19 +6110,21 @@ const COMPRA={preco:'',ocupado:false,
       .catch(()=>{COMPRA.ocupado=false;msg.textContent='Não deu certo agora. Tente de novo mais tarde.';});return;}
     /*DEV-INICIO*/if(save.dev){liberaCompleta();msg.textContent='(Modo desenvolvedor) Compra simulada.';return;}
     /*DEV-FIM*/
-    msg.textContent='A compra fica disponível no app da Google Play.';}};
+    msg.textContent='A compra fica disponível no app da Google Play.';
+    /*WEB-INICIO*/msg.innerHTML='A versão completa está no app da Google Play: <a href="https://play.google.com/store/apps/details?id=br.leopardinho.app" target="_blank" rel="noopener">baixar o app</a>.';/*WEB-FIM*/}};
 $('cmpAdulto').addEventListener('click',()=>{sfx.tap();show('completa',false);portaoPais(compraPais);});
 $('cmpVolta').addEventListener('click',()=>{sfx.tap();show('completa',false);});
 $('cmpFecha').addEventListener('click',()=>{sfx.tap();show('completa',false);});
 $('cmpCompra').addEventListener('click',()=>{sfx.tap();COMPRA.faz('comprar');});
 $('cmpRest').addEventListener('click',()=>{sfx.tap();COMPRA.faz('restaurar');});
 // 1.33: código do revisor do Google (vai só nas instruções do Play Console); no arquivo fica só o hash
-const REV_H='669094387492cd91dba6b4a450913445b108e7f52ba82c95d0a6a4ccfd390cfd';
+// o código é longo e aleatório (16 caracteres) para não dar para adivinhar testando o hash; só funciona no app da loja
+const REV_H='3bfdc29ca2a024b9b28f6d913d05c8cc60085049b3cb02b21509ab7e2cbd9cb8';
 async function codRevisor(txt){const n=String(txt||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!n||!(window.crypto&&crypto.subtle))return false;
+  if(!window.LeoLoja||!n||!(window.crypto&&crypto.subtle))return false;
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('leo-revisor:'+n));
     return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===REV_H;}catch(e){return false;}}
-function codFecha(){$('cmpCod').hidden=true;$('cmpCodLink').hidden=false;$('cmpCodIn').value='';}
+function codFecha(){$('cmpCod').hidden=true;$('cmpCodLink').hidden=!window.LeoLoja;$('cmpCodIn').value='';}
 $('cmpCodLink').addEventListener('click',()=>{sfx.tap();$('cmpCodLink').hidden=true;$('cmpCod').hidden=false;$('cmpMsg').textContent='';$('cmpCodIn').focus();});
 async function codUsa(){{const r=travaResta('cod');if(r){$('cmpMsg').textContent=travaTxt(r);return;}}const ok=await codRevisor($('cmpCodIn').value);
   if(ok){travaOk('cod');liberaCompleta();codFecha();$('cmpMsg').textContent='Versão completa liberada.';}else{const r=travaErro('cod');$('cmpMsg').textContent=r?travaTxt(r):'Código inválido.';}}
