@@ -2763,7 +2763,7 @@ function pocaAq(x,y,w,o){const id=(o.id||1)+11,cy=y+6,rx=w/2+6,ry=8.5,neve=TH.st
 function drawObstacle(o){
   const x=o.x-cam, w=o.w, h=o.h, y=GY-(o.g||0)-(o.hy||0);
   if(o.k==='buraco'||o.k==='poca'){const im=bpF(o.k+'_'+TH.style);if(im){ // arte da fase: largura proporcional ao buraco, achatada um pouco
-      const bur=o.k==='buraco',W=bur?w/.7:w*1.35,H=W*im.height/im.width*(bur?.72:.62),cy=y+(bur?9:6);
+      const bur=o.k==='buraco',W=bur?w/.7:w*1.35,H=W*im.height/im.width*(bur?.62:.55),cy=y+7-H/2; // inteiro em cima do chão: a beirada de baixo encosta na linha dos pés, sem invadir a terra da frente
       ctx.drawImage(flImg('extras/'+o.k+'_'+TH.style),x-W/2,cy-H/2,W,H);
       if(!bur){const rp=(T*1.2+o.x*.01)%1;ctx.strokeStyle='rgba(255,255,255,'+(.55*(1-rp))+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x+w*.12,cy,4+rp*12,1.3+rp*3,0,0,TAU);ctx.stroke();}
       return;}}
