@@ -2837,8 +2837,11 @@ function drawItem(it){
    img/leo.webp: 14 quadros de 508x410 (4 por linha), 3 px por unidade do jogo, pés em (261,367.5).
    Ordem: parado, correndo 1-8, pulando subindo, pulando descendo, piscando, tropeçando, bolinha.
    As outras skins são recoloridas na hora a partir do Leo, quadro por quadro, e guardadas. */
-const LEOI={R:3,W:508,H:410,AX:261,AY:367.5,cols:4,img:null,caches:{},ids:new Set(SKINS.map(s=>s.id))};
+const LEOI={R:3,W:508,H:410,AX:261,AY:367.5,cols:4,img:null,imgC:null,caches:{},ids:new Set(SKINS.map(s=>s.id))};
 (function(){const im=new Image();im.onload=()=>{LEOI.img=im;try{leoPrep(skinOf(save.sel));}catch(e){}};im.src='img/leo.webp?v=5';})();
+// Casinha: o mesmo Leo pintado em aquarela (Gemini), na mesma grade e nas mesmas posições, para combinar com os fundos dos cômodos
+(function(){const im=new Image();im.onload=()=>{LEOI.imgC=im;};im.src='img/casinha/leo_aquarela.webp?v=1';})();
+const leoCasa=()=>mode==='casa'&&!!LEOI.imgC;
 function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
   if(d>1e-6){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}return[h,s,l];}
 function rgbOf(h,s,l){h/=360;if(s<1e-6)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,
@@ -2851,7 +2854,7 @@ function mapCor(src,ref,alvo){const[h,s,l]=src,[,rs,rl]=ref,[th,ts,tl]=alvo;
 // recolore um quadro do Leo para a skin sk (mesmas regras do Recolor.cs)
 function leoPaint(sk,q,fz){
   const R=LEOI,w=Math.round(R.W*fz),h=Math.round(R.H*fz),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
-  c.imageSmoothingQuality='high';c.drawImage(R.img,(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
+  c.imageSmoothingQuality='high';c.drawImage(leoCasa()?R.imgC:R.img,(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
   if(sk.id==='leo') return cv;
   const k=R.R*fz/4,a0=sk.eye&&q<11?c.getImageData(0,0,w,h).data.slice():null;
   leoRecolor(c,w,h,sk,k,fz);if(a0)leoOlhos(c,w,h,a0,k,sk);return cv;
@@ -2994,7 +2997,7 @@ function leoOlhos(c,w,h,a0,k,sk){const ec=hexRgb(sk.eye);
 const leoFz=sc=>sc>2.2?1:sc<.5?.25:.5;
 function leoFrame(sk,q,fz){if(!LEOI.img||!sk.id||!LEOI.ids.has(sk.id))return null;fz=fz||.5;
   // um cache por tamanho: os leopardinhos do fundo não expulsam os quadros do leopardo principal (isso causava travadas periódicas)
-  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=sk.id+'|'+q;let f=C.get(key);
+  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=(leoCasa()?'c|':'')+sk.id+'|'+q;let f=C.get(key);
   if(f){C.delete(key);C.set(key,f);return f;}
   f=leoPaint(sk,q,fz);C.set(key,f);
   while(C.size>lim) C.delete(C.keys().next().value);
@@ -3372,7 +3375,9 @@ function aveVoa(x,y,hh,flip,ph,rot){const f=Math.sin(ph),q=Math.floor((((ph%TAU)
 function vDraw(k,x,by,hh,flip,rot,sy){const im=VIVO.im[k];if(!im||!im.width)return;const w=hh*im.width/im.height;
   ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,sy||1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
 const SARA={};['acena','pula','bochecha','em_pe','abraco','retrato','boneca','coelho','carinho3','ursinho','leopardo_pel','dalmata','passo1','passo2','passo3','passo4'].forEach(k=>{const im=new Image();im.src='img/sara/'+k+'.webp?v='+(k==='retrato'?3:k==='leopardo_pel'?2:1);SARA[k]=im;});
-function sDraw(k,x,by,hh,flip,rot){const im=SARA[k];if(!im||!im.width)return;const w=hh*im.width/im.height;ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
+// Casinha: Sara pintada em aquarela (Gemini) para combinar com os fundos; nas fases continua a arte de sempre
+const SARA_C={};Object.keys(SARA).forEach(k=>{const im=new Image();im.src='img/casinha/sara/'+k+'.webp?v=1';SARA_C[k]=im;});
+function sDraw(k,x,by,hh,flip,rot){const ic=mode==='casa'&&SARA_C[k],im=ic&&ic.width?ic:SARA[k];if(!im||!im.width)return;const w=hh*im.width/im.height;ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
 let sara=null,saraT=14+Math.random()*10;
 let sur=[],aves=[],amigoRun=null,toca=null,tocaT=9,macVis=[],macT=7,poeiraT=0,ambT=4;
 const borb={st:0,t:10,x:0,y:0,ph:0};
@@ -5068,11 +5073,11 @@ const PETS=[{k:'cachorro',sala:'quarto',h:84,fx:.3,som:'au',fig:'cachorro',base:
   {k:'laranja1',sala:'cozinha',h:56,fx:.25,som:'miau2',fig:'laranjas',anda:'laranja1_anda'},{k:'laranja2',sala:'cozinha',h:50,fx:.8,som:'miau2',fig:'laranjas'}];
 // poses de lado (olhando para a direita): 4 quadros de andar, sentado e deitado; todas na mesma escala da folha
 const PET_POSES=['anda1','anda2','anda3','anda4','senta','deita'];
-const PET_SPR={};['cachorro','gato','gatinho','porquinho','laranja1','laranja2'].forEach(k=>{PET_SPR[k]={};PET_POSES.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'.webp?v=1';PET_SPR[k][q]=im;});});
+const PET_SPR={};['cachorro','gato','gatinho','porquinho','laranja1','laranja2'].forEach(k=>{PET_SPR[k]={};PET_POSES.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'.webp?v=2';PET_SPR[k][q]=im;});});
 // carinho: o bichinho fecha um olhinho (o gato deitado já pisca na própria arte; o porquinho, todo preto, só ganha coraçõezinhos)
-[['cachorro',['senta','deita']],['gato',['senta']],['gatinho',['senta','deita']],['laranja1',['senta','deita']],['laranja2',['senta','deita']]].forEach(([k,qs])=>qs.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'_pisca.webp?v=1';PET_SPR[k][q+'_pisca']=im;}));
+[['cachorro',['senta','deita']],['gato',['senta']],['gatinho',['senta','deita']],['laranja1',['senta','deita']],['laranja2',['senta','deita']]].forEach(([k,qs])=>qs.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'_pisca.webp?v=2';PET_SPR[k][q+'_pisca']=im;}));
 // dormindo: deitado com os olhinhos fechados (o porquinho já dorme de olhos fechados na arte)
-['cachorro','gato','gatinho','laranja1','laranja2'].forEach(k=>{const im=new Image();im.src='img/casinha/pets/'+k+'_dorme.webp?v=1';PET_SPR[k].dorme=im;});
+['cachorro','gato','gatinho','laranja1','laranja2'].forEach(k=>{const im=new Image();im.src='img/casinha/pets/'+k+'_dorme.webp?v=2';PET_SPR[k].dorme=im;});
 function petDorme(p){return p.alvo==null&&p.st==='deita'&&!(p.cari>0)&&(casa.acao==='dormir'&&p.sala==='quarto'||p.esp>9||p.cama);}
 // altura de referência dos quadros de andar (a folha do Gemini veio com tamanhos diferentes); o porquinho não senta: fica parado em pé
 const PET_ALT={gatinho:220,porquinho:178};
