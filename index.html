@@ -2392,7 +2392,7 @@ function drawWeather(){const fx=FX(),fk=fx===2?1:fx===1?.6:.35;
   ctx.globalAlpha=1;
 }
 // 1.36: fundo e chão pintados em aquarela (img/fundo/<estilo>_morros e _chao), repetidos em espelho para não aparecer emenda
-const AQF={};function aqF(k){let im=AQF[k];if(!im){im=new Image();im.src='img/fundo/'+k+'.webp?v=4';AQF[k]=im;FL.im['fundo/'+k]=im;}return im.complete&&im.width?im:null;}
+const AQF={};function aqF(k){let im=AQF[k];if(!im){im=new Image();im.src='img/fundo/'+k+'.webp?v=5';AQF[k]=im;FL.im['fundo/'+k]=im;}return im.complete&&im.width?im:null;}
 function aqFaixa(k,p,y,h,fog){const im=aqF(k);if(!im)return false;const src=flImg('fundo/'+k,fog),w=Math.round(im.width*h/im.height),off=((cam*p)%(2*w)+2*w)%(2*w);
   for(let x=-off,i=0;x<VW;x+=w,i++){if(x+w<0)continue;if(i%2){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(src,0,0,w+1,h);ctx.restore();}else ctx.drawImage(src,x,y,w+1,h);}
   return true;}
