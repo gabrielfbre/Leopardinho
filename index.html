@@ -2351,7 +2351,7 @@ function drawBirds(){
 }
 function drawRunners(){
   for(const r of runners){const sx=r.wx-cam*.75;ctx.globalAlpha=.9;
-    drawLeopard(ctx,sx,GY-4,.36,r.sk,{phase:r.ph,air:false,vy:0,stumble:0,blink:0,t:T,flip:r.v<0});ctx.globalAlpha=1;}
+    drawLeopard(ctx,sx,PLT.m-10,.36,r.sk,{phase:r.ph,air:false,vy:0,stumble:0,blink:0,t:T,flip:r.v<0});ctx.globalAlpha=1;}
 }
 function drawMonkey(bx,by,i){
   const sw=Math.sin(T*1.8+i)*.45, len=34;
@@ -2466,16 +2466,24 @@ function drawFarTrees(){
     ctx.fillStyle=C(TH.farL2); ctx.beginPath();ctx.arc(x-r*.25,GY-h-r*.3,r*.5,0,TAU);ctx.fill();
   }
 }
+// 1.36: com o chão em aquarela, árvores e moitas do fundo ficam plantadas na faixa de chão de trás
+// (antes o pé delas sumia na areia/terra e parecia cortado). A faixa é pintada duas vezes:
+// inteira antes das árvores e, depois das moitas, só a parte da frente (abaixo de PLT.m).
+const PLT={t:0,m:0,on:false};
+function chaoPlantio(){const st=TH.style;PLT.on=!!aqF(st+'_chao');if(!PLT.on){PLT.t=PLT.m=GY+6;return;}
+  const h=Math.max(120,(VH-GY-6)/.58);PLT.t=GY+6-.24*h;PLT.m=GY+6-.12*h;
+  aqFaixa(st+'_chao',1,GY+6-.42*h,h+2);}
 function drawTrees(){
+  chaoPlantio();
   const st=TH.style, p=.48, off=cam*p, sp=st==='praia'?230:170, i0=Math.floor(off/sp)-2, i1=Math.ceil((off+VW)/sp)+2;
   for(let i=i0;i<=i1;i++){
     const x=i*sp+rnd(i,21)*90-off, kind=rnd(i,22), h=190+rnd(i,23)*130, tw=20+rnd(i,24)*14;
     if(st==='selva'&&useFL()){const k=kind<.3?'arvore_pinheiro':kind<.64?'arvore_redonda':'arvore_cipos',hh=h*(k==='arvore_pinheiro'?.9:1.0);
-      flDrawSw(k,x,GY+6,hh,k!=='arvore_cipos'&&rnd(i,29)>.5,.3,Math.sin(T*1.1+i*1.7)*.022);
-      if(k!=='arvore_pinheiro'&&rnd(i,77)<.3) drawMonkey(x+hh*.22*(rnd(i,78)>.5?1:-1),GY-hh*.52,i);
+      flDrawSw(k,x,PLT.t,hh,k!=='arvore_cipos'&&rnd(i,29)>.5,.3,Math.sin(T*1.1+i*1.7)*.022);
+      if(k!=='arvore_pinheiro'&&rnd(i,77)<.3) drawMonkey(x+hh*.22*(rnd(i,78)>.5?1:-1),PLT.t-6-hh*.52,i);
       continue;}
     if(st!=='selva'&&artPronto(st)){const a=ART[st],k=a.arv[Math.floor(kind*a.arv.length)],hh=h*(k==='palmeira_baixa'||k==='acacia_pequena'?.62:k==='baoba'?.75:k==='cogumelo_gigante'?.7:.95);
-      flDrawSw(st+'/'+k,x,GY+6,hh,rnd(i,29)>.5,.3,Math.sin(T*1.1+i*1.7)*.022);continue;}
+      flDrawSw(st+'/'+k,x,PLT.t,hh,rnd(i,29)>.5,.3,Math.sin(T*1.1+i*1.7)*.022);continue;}
     if(st==='neve'){
       ctx.fillStyle=C(TH.trunk);ctx.fillRect(x-tw*.4,GY-h*.3,tw*.8,h*.3+4);
       pine(x,GY-h*.18,h*.95,150+rnd(i,25)*40,C(kind>.5?TH.leaf:TH.leafD),C(TH.leafL));continue;}
@@ -2550,7 +2558,7 @@ function drawBushes(){
     const q=rnd(i,51); if(q<0.3) continue;
     const x=i*sp+rnd(i,52)*70-off, s=0.7+rnd(i,53)*0.7;
     if(st!=='selva'&&artPronto(st)){const a=ART[st],k=a.arb[Math.floor(rnd(i,54)*a.arb.length)],hh=(k.startsWith('guarda')?84:k==='monte_neve'||k==='rosquinha'?34:k==='capim_alto'?62:k==='bengala'?58:46)*s;
-      flDraw(st+'/'+k,x+30*s,GY-2,hh,rnd(i,55)>.5,.22);continue;}
+      flDraw(st+'/'+k,x+30*s,PLT.m-8,hh,rnd(i,55)>.5,.22);continue;}
     if(st==='savana'){ // capim alto
       for(let k=0;k<9;k++){const bx=x+k*7*s, hh=(30+rnd(i,60+k)*34)*s, sw=Math.sin(T*1.5+i+k*.5)*4;
         ctx.strokeStyle=k%2?C(TH.bushD):C(TH.bush);ctx.lineWidth=3.2;ctx.lineCap='round';
@@ -2582,7 +2590,7 @@ function drawBushes(){
 }
 function drawGround(){
   const st=TH.style;
-  if(aqF(st+'_chao')){const h=Math.max(120,(VH-GY-6)/.58);ctx.fillStyle=C(TH.dirt2);ctx.fillRect(0,GY,VW,VH-GY);aqFaixa(st+'_chao',1,GY+6-.42*h,h+2);return;} // a borda grama/terra (42% da faixa) fica logo abaixo dos pés
+  if(aqF(st+'_chao')){const h=Math.max(120,(VH-GY-6)/.58);ctx.fillStyle=C(TH.dirt2);ctx.fillRect(0,GY,VW,VH-GY);ctx.save();ctx.beginPath();ctx.rect(0,PLT.m+3,VW,VH);ctx.clip();aqFaixa(st+'_chao',1,GY+6-.42*h,h+2);ctx.restore();return;} // a borda grama/terra (42% da faixa) fica logo abaixo dos pés
   ctx.fillStyle=C(TH.dirt); ctx.fillRect(0,GY,VW,VH-GY);
   ctx.fillStyle=C(TH.dirt2); ctx.fillRect(0,GY+58,VW,VH-GY-58);
   ctx.fillStyle=C(TH.dirt3); ctx.fillRect(0,GY+150,VW,Math.max(0,VH-GY-150));
