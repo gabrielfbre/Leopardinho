@@ -1271,7 +1271,7 @@ window.ICO={svg,I,MAP,walk,RE};
 // imagens prontas para desenhar no canvas
 const cache={};
 window.icoImg=function(n){if(cache[n]) return cache[n]; const im=new Image();
-  if(AQ_IC[n]){im.src='img/'+AQ_IC[n]+'.webp?v=a1';return cache[n]=im;}
+  if(AQ_IC[n]){im.src='img/'+AQ_IC[n]+'.webp?v=a2';return cache[n]=im;}
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96"><g stroke="'+O+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+I[n]+'</g></svg>');
   return cache[n]=im;};
 window.icoOf=e=>MAP[e]||MAP[e.replace('️','')];
@@ -1812,6 +1812,7 @@ const FCOL={morango:'#FF4D67',ouro:'#FFD54A',laranja:'#FF9F1C',banana:'#FFE14D',
 function derrubaFrutas(lx){const n=Math.min(3,save.total),nc=Math.min(2,lvGot);if(!n)return;
   save.total-=n;lvGot-=nc;updateHud();pop(lx+30,leo.y+150,'Caiu fruta!','#FFD0D0',24);
   for(let i=0;i<n;i++){const x=lx+90+i*55;fruits.push({x,h:leo.y+170+i*12,kind:'morango',val:1,cnt:i<nc,rain:true,fall:true,vf:260,th:gAt(x)+135+i*10,ph:Math.random()*TAU});}}
+const FBX=56; // 1.36: altura das frutas baixas (era 42; com o chão em aquarela pareciam enterradas)
 function addFruit(x,h,o){
   const r=Math.random(); let kind='morango',val=1;
   if(r>1-(0.06+0.025*up('faro'))){kind='ouro';val=1}
@@ -1840,14 +1841,14 @@ function spawnChunk(){
   if(!firstChunk&&Math.random()<(hardish()?.16:.12)){ // ladeira: sobe, plano, desce
     const hh=45+Math.random()*(hardish()?50:35), ru=170+Math.random()*60, pl=240+Math.random()*300, x0=x+60, x1=x0+ru*2+pl;
     hills.push({x0,x1,h:hh,ru}); if(hills.length>8) hills.shift();
-    for(let fx=x0+40;fx<x1-20;fx+=56) addFruit(fx,42);
+    for(let fx=x0+40;fx<x1-20;fx+=56) addFruit(fx,FBX);
     if(hardish()&&pl>360&&Math.random()<.7){const k2=EXTRA.concat(['pedra','toco'])[ri(6)],o2=OBS[k2],ox2=x0+ru+pl/2;
       obstacles.push({id:++obsId,x:ox2,g:hh,k:k2,w:o2.w,h:o2.h,flat:false,hit:false,passed:false});}
     spawnX=x1+140*gs; return;
   }
   if(!firstChunk&&mode!=='chuva'&&Math.random()<.11){spawnSurpresa(x);return;}
   if(firstChunk||r<cut[0]){
-    const n=5+ri(3); for(let i=0;i<n;i++) addFruit(x+i*52,42);
+    const n=5+ri(3); for(let i=0;i<n;i++) addFruit(x+i*52,FBX);
     if(!firstChunk&&Math.random()<.35){const nb=2+ri(3);for(let k=0;k<nb;k++)aves.push({x:x+n*52+60+k*24+Math.random()*10,h:0,voa:0,ph:Math.random()*6,k:Math.random(),flip:Math.random()<.35});}
     spawnX+=n*52+150; firstChunk=false;
   }else if(r<cut[1]){
@@ -1857,7 +1858,7 @@ function spawnChunk(){
     // poder especial
     const kinds=corrida?['estrela']:['ima','estrela','chuva'];
     items.push({x:x+60,h:96,kind:kinds[ri(kinds.length)],ph:Math.random()*TAU});
-    for(let i=0;i<3;i++) addFruit(x+150+i*52,42);
+    for(let i=0;i<3;i++) addFruit(x+150+i*52,FBX);
     spawnX+=150+3*52+150;
   }else{
     const k=(corrida&&hardish()&&Math.random()<.4)?'buraco':pickObs(), o=OBS[k], ox=x+150, w0=k==='buraco'?holeW():o.w;
@@ -3181,7 +3182,7 @@ function artObs(k){const st=TH.style,a=ART[st],ok=f=>{const im=FL.im[f]||OBS_IM[
   return null;}
 // frutas ilustradas (todas as fases)
 const FRU={ok:false,im:{},nomes:['morango','banana','cereja','laranja','melancia','uva','ouro','abacaxi']};
-(function(){let n=0;FRU.nomes.forEach(k=>{const im=new Image();im.onload=()=>{if(++n===FRU.nomes.length)FRU.ok=true;};im.src='img/frutas/'+k+'.webp?v=a1';FRU.im[k]=im;});})();
+(function(){let n=0;FRU.nomes.forEach(k=>{const im=new Image();im.onload=()=>{if(++n===FRU.nomes.length)FRU.ok=true;};im.src='img/frutas/'+k+'.webp?v=a2';FRU.im[k]=im;});})();
 // versão escurecida no pôr do sol e à noite (mesmo tom que tc() aplica aos desenhos feitos por código)
 function flImg(k,fog){const im=FL.im[k],a=env.ta;fog=fog||0;const fq=Math.round(fog*(1-a)*10),lk=k+'|'+fog;if(a<.02&&!fq)return im;
   const q=Math.round(a*20),key=k+'|'+q+'|'+fq+'|'+(env.tc[0]>>4)+','+(env.tc[1]>>4)+','+(env.tc[2]>>4);let c=FL.tint.get(key);
@@ -3541,19 +3542,19 @@ function spawnSurpresa(x){
     {const base=Math.min(120,GY*.4),amp=Math.max(60,Math.min(150,GY-base-80));for(let i=0;i<7;i++) addFruit(mx+70+i*50,base+Math.sin((i+.5)/7*PI)*amp,{nc:true});} // arco cabe na tela // o trampolim lança sozinho: não conta para estrelas
     spawnX=mx+540;
   }else if(q<.46){ // baú no caminho
-    sur.push({k:'bau',x:x+170,open:0}); for(let i=0;i<3;i++) addFruit(x+20+i*48,42); spawnX=x+170+280;
+    sur.push({k:'bau',x:x+170,open:0}); for(let i=0;i<3;i++) addFruit(x+20+i*48,FBX); spawnX=x+170+280;
   }else if(q<.7){ // arco-íris de frutas
     const R=230,cx=x+40+R; sur.push({k:'arco',x:cx,R});
-    for(let i=0;i<=8;i++){const a=PI-i/8*PI,f=addFruit(cx+Math.cos(a)*R,44+Math.sin(a)*R*.8); if(i===4&&Math.random()<.5) f.kind='ouro';}
+    for(let i=0;i<=8;i++){const a=PI-i/8*PI,f=addFruit(cx+Math.cos(a)*R,FBX+2+Math.sin(a)*R*.8); if(i===4&&Math.random()<.5) f.kind='ouro';}
     spawnX=cx+R+170;
   }else if(q<.84&&!corr&&!amigoRun){ // um bichinho corre junto por um trecho
     amigoRun={sk:RIVALS[ri(RIVALS.length)],t:9,dx:-280,ph:0,falou:0};
-    for(let i=0;i<6;i++) addFruit(x+i*52,42); spawnX=x+6*52+150;
+    for(let i=0;i<6;i++) addFruit(x+i*52,FBX); spawnX=x+6*52+150;
   }else{ // troncos flutuantes para subir
     const ps=[[x+110,130],[x+350,205],[x+590,130]];
     {const meio=Math.max(112,Math.min(205,GY-gAt(ps[1][0])-(hudFim||70)-70));ps[1][1]=meio;ps[0][1]=ps[2][1]=Math.min(130,meio-16);} // 1.35 (M5): em tela baixa o tronco do meio desce, para as frutas de cima dele não ficarem atrás da barra
     for(const [cx,h] of ps){sur.push({k:'plat',x:cx,h,w:150}); for(let i=0;i<3;i++) addFruit(cx-45+i*45,h+45);}
-    for(let i=0;i<4;i++) addFruit(x+170+i*120,42);
+    for(let i=0;i<4;i++) addFruit(x+170+i*120,FBX);
     spawnX=x+590+280;
   }
   sur=sur.filter(s=>s.x>cam-500);
@@ -6048,7 +6049,7 @@ let GSRC='';
   x.fillStyle='#FFF3B0';[[-7,3],[0,0],[7,2],[-2,8],[4,8]].forEach(d=>{x.beginPath();x.arc(d[0],d[1],1.2,0,TAU);x.fill()});
   x.fillStyle='#3FAE49';for(let k=0;k<5;k++){x.save();x.translate(0,-10);x.rotate(-PI/2+(k-2)*.62);x.beginPath();x.ellipse(6,0,6.5,3,0,0,TAU);x.fill();x.restore();}
   x.fillStyle='#fff';star(x,11,-9,4.2);GSRC=c.toDataURL();
-  GSRC='img/frutas/ouro.webp?v=a1'; // 1.36: moranguinho dourado em aquarela
+  GSRC='img/frutas/ouro.webp?v=a2'; // 1.36: moranguinho dourado em aquarela
   document.querySelectorAll('img.gs').forEach(i=>i.src=GSRC);})();
 const GS=()=>'<img class="gs" alt="dourado" src="'+GSRC+'">';
 const nextCtx=$('nextCv').getContext('2d');
