@@ -844,6 +844,14 @@
   /* M4: álbum sem nomes quebrados no meio da palavra; no celular deitado, 3x2 figurinhas maiores por página */
   #album .fig b{-webkit-hyphens:manual;hyphens:manual}
   @media (max-height:520px){#album .pg{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}#album .fig b{font-size:clamp(9px,1.4vw,12px);letter-spacing:0;line-height:1.1}}
+  /* ===== 1.36: botões e plaquinhas do jogo em aquarela ===== */
+  img.ic.aq{object-fit:contain}
+  .rbtn,#openHelp.rbtn,body.apertado #openHelp.rbtn,#rollBtn{background:url(img/ui/botao.webp?v=a1) center/100% 100% no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 3px 0 rgba(80,48,20,.55)) drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+  .rbtn:active,#rollBtn:active{box-shadow:none;filter:drop-shadow(0 1px 0 rgba(80,48,20,.55))}
+  .rbtn .ic,#rollBtn .ic{width:68%;height:68%;filter:contrast(1.2) saturate(1.35) drop-shadow(0 0 .6px #5b3a1e) drop-shadow(0 0 .6px #5b3a1e)}
+  #escBtn.on{box-shadow:none;filter:drop-shadow(0 0 6px #FFE27A) drop-shadow(0 0 10px #FFE27A)}
+  .pill,.next{background:url(img/ui/plaquinha_hud.webp?v=a1) center/100% 100% no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 2px 0 rgba(80,48,20,.45))}
+  .pill .ic{width:1.25em;height:1.25em}
 </style>
 </head>
 <body>
@@ -1238,7 +1246,9 @@ const MAP={'⏸️':'pausa','🍓':'morango','⭐':'estrela','🌟':'estrela','�
  '🐾':'pata','⚡':'raio','📖':'livro','🙂':'feliz','💪':'forte','🔥':'fogo','🔒':'cadeado','🔓':'aberto','🏆':'trofeu','🎁':'presente','🧲':'ima','🛡️':'escudo','🎉':'festa',
  '🏅':'medalha','🥇':'medalha','👑':'coroa','🎀':'laco','👤':'pessoa','🔊':'som','🎵':'musica','📲':'celular','📱':'celular','⤵️':'rolar','🌳':'arvore','🏖️':'praia','❄️':'neve',
  '🦒':'savana','🔮':'mistica','🍭':'doces','🔁':'repetir','⏰':'relogio','🎒':'mochila','➕':'mais','✨':'brilho','💫':'brilho','📒':'album','🎈':'balao','🏡':'casa','🗣':'voz','⏫':'cima','⏬':'baixo','⬆':'seta','👆':'dedo','👉':'dedo_lado','🗑':'lixo','🛠':'ferramenta','🥈':'prata','🥉':'bronze','🐦':'passaro','💨':'vento','📏':'regua','🍀':'trevo','🌧':'nuvem_chuva','⚠':'aviso','🚪':'porta','💻':'computador','🚧':'obra'};
-const svg=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g stroke="'+O+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+I[n]+'</g></svg>';
+// 1.36: ícones principais pintados em aquarela (os outros continuam em SVG)
+const AQ_IC={pausa:'ui/ic_pausa',engrenagem:'ui/ic_engrenagem',casa:'ui/ic_casa',livro:'ui/ic_livro',camera:'ui/ic_camera',fotos:'ui/ic_fotos',esconde:'ui/ic_lupa',rolar:'ui/ic_rolar',morango:'frutas/morango'};
+const svg=n=>AQ_IC[n]?'<img class="ic aq" src="img/'+AQ_IC[n]+'.webp?v=a1" alt="" aria-hidden="true">':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g stroke="'+O+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+I[n]+'</g></svg>';
 const keys=Object.keys(MAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const RE=new RegExp('('+keys.join('|')+')️?','gu');
 const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,TITLE:1,svg:1,OPTION:1};
@@ -1261,6 +1271,7 @@ window.ICO={svg,I,MAP,walk,RE};
 // imagens prontas para desenhar no canvas
 const cache={};
 window.icoImg=function(n){if(cache[n]) return cache[n]; const im=new Image();
+  if(AQ_IC[n]){im.src='img/'+AQ_IC[n]+'.webp?v=a1';return cache[n]=im;}
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96"><g stroke="'+O+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+I[n]+'</g></svg>');
   return cache[n]=im;};
 window.icoOf=e=>MAP[e]||MAP[e.replace('️','')];
@@ -2381,7 +2392,7 @@ function drawWeather(){const fx=FX(),fk=fx===2?1:fx===1?.6:.35;
   ctx.globalAlpha=1;
 }
 // 1.36: fundo e chão pintados em aquarela (img/fundo/<estilo>_morros e _chao), repetidos em espelho para não aparecer emenda
-const AQF={};function aqF(k){let im=AQF[k];if(!im){im=new Image();im.src='img/fundo/'+k+'.webp?v=1';AQF[k]=im;FL.im['fundo/'+k]=im;}return im.complete&&im.width?im:null;}
+const AQF={};function aqF(k){let im=AQF[k];if(!im){im=new Image();im.src='img/fundo/'+k+'.webp?v=2';AQF[k]=im;FL.im['fundo/'+k]=im;}return im.complete&&im.width?im:null;}
 function aqFaixa(k,p,y,h,fog){const im=aqF(k);if(!im)return false;const src=flImg('fundo/'+k,fog),w=Math.round(im.width*h/im.height),off=((cam*p)%(2*w)+2*w)%(2*w);
   for(let x=-off,i=0;x<VW;x+=w,i++){if(x+w<0)continue;if(i%2){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(src,0,0,w+1,h);ctx.restore();}else ctx.drawImage(src,x,y,w+1,h);}
   return true;}
@@ -5981,6 +5992,7 @@ let GSRC='';
   x.fillStyle='#FFF3B0';[[-7,3],[0,0],[7,2],[-2,8],[4,8]].forEach(d=>{x.beginPath();x.arc(d[0],d[1],1.2,0,TAU);x.fill()});
   x.fillStyle='#3FAE49';for(let k=0;k<5;k++){x.save();x.translate(0,-10);x.rotate(-PI/2+(k-2)*.62);x.beginPath();x.ellipse(6,0,6.5,3,0,0,TAU);x.fill();x.restore();}
   x.fillStyle='#fff';star(x,11,-9,4.2);GSRC=c.toDataURL();
+  GSRC='img/frutas/ouro.webp?v=a1'; // 1.36: moranguinho dourado em aquarela
   document.querySelectorAll('img.gs').forEach(i=>i.src=GSRC);})();
 const GS=()=>'<img class="gs" alt="dourado" src="'+GSRC+'">';
 const nextCtx=$('nextCv').getContext('2d');
