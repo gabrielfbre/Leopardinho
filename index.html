@@ -2762,6 +2762,11 @@ function pocaAq(x,y,w,o){const id=(o.id||1)+11,cy=y+6,rx=w/2+6,ry=8.5,neve=TH.st
   const rp=(T*1.2+o.x*.01)%1;ctx.strokeStyle='rgba(255,255,255,'+(.6*(1-rp))+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x+w*.12,cy+1,4+rp*12,1.3+rp*3,0,0,TAU);ctx.stroke();}
 function drawObstacle(o){
   const x=o.x-cam, w=o.w, h=o.h, y=GY-(o.g||0)-(o.hy||0);
+  if(o.k==='buraco'||o.k==='poca'){const im=bpF(o.k+'_'+TH.style);if(im){ // arte da fase: largura proporcional ao buraco, achatada um pouco
+      const bur=o.k==='buraco',W=bur?w/.7:w*1.35,H=W*im.height/im.width*(bur?.72:.62),cy=y+(bur?9:6);
+      ctx.drawImage(flImg('extras/'+o.k+'_'+TH.style),x-W/2,cy-H/2,W,H);
+      if(!bur){const rp=(T*1.2+o.x*.01)%1;ctx.strokeStyle='rgba(255,255,255,'+(.55*(1-rp))+')';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x+w*.12,cy,4+rp*12,1.3+rp*3,0,0,TAU);ctx.stroke();}
+      return;}}
   if(aqF(TH.style+'_chao')&&(o.k==='buraco'||o.k==='poca')){(o.k==='buraco'?buracoAq:pocaAq)(x,y,w,o);return;}
   if(o.k==='buraco'&&FL.im['chao/buraco'].width){const im=FL.im['chao/buraco'],W=w/.78+8,H=Math.min(W*im.height/im.width,27);ctx.drawImage(flImg('chao/buraco'),x-W/2,y-5,W,H);return;}
   if(o.k==='poca'){const k=o.id%3?'chao/poca2':'chao/poca',im=FL.im[k];if(im.width){const W=w*(k==='chao/poca'?1.25:1.05),H=Math.min(W*im.height/im.width,20);ctx.drawImage(flImg(k),x-W/2,y-3,W,H);
@@ -3141,6 +3146,8 @@ const FL={ok:false,im:{},tint:new Map(),last:new Map(),bud:3,nomes:['arvore_redo
 (function(){let n=0;FL.nomes.forEach(k=>{const im=new Image();im.onload=()=>{if(++n===FL.nomes.length)FL.ok=true;};im.src='img/floresta/'+k+'.webp?v=a1';FL.im[k]=im;});})();
 const useFL=()=>FL.ok&&TH.style==='selva';
 ['buraco','poca','poca2'].forEach(k=>{const im=new Image();im.src='img/extras/'+k+'.webp?v=a1';FL.im['chao/'+k]=im;});
+// 1.36: um buraco e uma poça desenhados para cada fase (img/extras/buraco_<estilo>, poca_<estilo>)
+const BPF={};function bpF(k){let im=BPF[k];if(!im){im=new Image();im.src='img/extras/'+k+'.webp?v=a1';BPF[k]=im;FL.im['extras/'+k]=im;}return im.complete&&im.naturalWidth?im:null;}
 // peças ilustradas das outras fases: carregadas só quando a fase aparece
 const ART={
   praia:{arv:['palmeira_curva','palmeira_dupla','palmeira_reta','palmeira_baixa'],arb:['guarda_sol_vermelho','guarda_sol_azul','arbusto_praia','capim','arbusto_praia','capim'],chao:['concha','estrela','pedrinhas','caranguejo','baldinho'],obs:{castelo:'castelo'}},
