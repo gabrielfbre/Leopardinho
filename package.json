@@ -1,0 +1,11 @@
+{
+  "name": "leopardinho",
+  "private": true,
+  "description": "Só para a verificação automática (testes/verifica.js). O jogo não precisa de build.",
+  "scripts": {
+    "verifica": "node testes/verifica.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
