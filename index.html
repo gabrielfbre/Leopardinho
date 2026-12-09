@@ -1013,7 +1013,7 @@
       </div>
     </div>
     <!--DEV-FIM-->
-    <div class="ver" id="ver">versão 1.35</div>
+    <div class="ver" id="ver">versão 1.36</div>
     <div class="cred">Fonte Fredoka: Copyright 2016 The Fredoka Project Authors, licenciada sob a SIL Open Font License 1.1 (texto completo em fonts/OFL.txt).</div>
   </div></div>
 </div>
@@ -4658,7 +4658,7 @@ $('comodosSai').onclick=()=>{sfx.tap();show('comodos',false);};
 {const im=new Image();im.src='img/casinha/cozinha.webp?v=2';CASA.cozinha=im;}
 const PLAQ={im:new Image()};PLAQ.im.src='img/ui/plaquinha.webp';
 const SALAS=[{id:'quarto',t:'🛏️ Quarto'},{id:'arte',t:'🎨 Ateliê'},{id:'cozinha',t:'🧁 Cozinha'},{id:'banheiro',t:'🛁 Banheiro'},{id:'tv',t:'📺 Sala da TV'},{id:'brinquedos',t:'🧸 Brinquedos'},{id:'jardim',t:'🌱 Jardim'},{id:'varanda',t:'🌙 Varanda'}];
-const SALA_V={brinquedos:3,banheiro:3,tv:3}; // versão das artes dos cômodos (aumentar a cada troca)
+const SALA_V={brinquedos:3,banheiro:3,tv:3,varanda:2}; // versão das artes dos cômodos (aumentar a cada troca)
 const SALA_IM={};['banheiro','tv','brinquedos','jardim','varanda'].forEach(k=>{const im=new Image();im.src='img/casinha/sala_'+k+'.webp?v='+(SALA_V[k]||1);SALA_IM[k]=im;});
 const MASSAS={chocolate:{n:'🍫 Chocolate',c:'#7B4A2A',m:'#5E3720'},morango:{n:'🍓 Morango',c:'#F49AB2',m:'#D9728F'},baunilha:{n:'🍰 Baunilha',c:'#F4D58E',m:'#D9B467'},
   cenoura:{n:'🥕 Cenoura',c:'#F0A04B',m:'#D27F2C'},redvelvet:{n:'❤️ Red velvet',c:'#C8384A',m:'#9E2433'},arco:{n:'🌈 Arco-íris',c:'#FFB0C8',m:'#E98AA8',arco:['#FF6B8A','#FFA94D','#FFE066','#69DB7C','#4DABF7','#B197FC']}};
