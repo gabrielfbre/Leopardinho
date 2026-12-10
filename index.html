@@ -971,6 +971,14 @@
   #boloBtns button.cor.on{box-shadow:0 0 0 3px #FFF3C4,0 0 0 5px #5b3a1e,0 0 10px 3px rgba(255,226,122,.9);transform:scale(1.12) rotate(-6deg)}
   #boloBtns button.ok{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat!important;box-shadow:none!important;color:#4a3520!important;text-shadow:0 1px 0 rgba(255,250,225,.75);transform:none!important;aspect-ratio:720/342;height:auto!important;min-height:0!important;width:86%!important;margin:4px auto 0;padding:0 0 .1em .3em}
   #boloTit{font-family:inherit;color:#7a3e16;text-shadow:0 1px 0 #fff6e0}
+  /* 1.38: pódio da Corrida */
+  .podio{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:2px auto 6px}
+  .podio .pd{display:flex;flex-direction:column;align-items:center;width:clamp(78px,15vw,112px)}
+  .podio .pd img{height:clamp(44px,11vh,78px);width:auto;max-width:100%;object-fit:contain;margin-bottom:-2px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  .podio .pd b{display:flex;align-items:center;justify-content:center;width:100%;background:linear-gradient(#E9C98F,#C99A62);border:2.5px solid #5b3a1e;border-bottom:0;border-radius:8px 8px 0 0;color:#5b3a1e;font-size:18px;text-shadow:0 1px 0 #FFF3D6}
+  .podio .pd1 b{height:clamp(34px,8vh,54px);background:linear-gradient(#FFE27A,#F2B81E)}.podio .pd2 b{height:clamp(24px,5.5vh,38px);background:linear-gradient(#EEF2F6,#B9C3CE)}.podio .pd3 b{height:clamp(16px,3.8vh,26px)}
+  .podio .pd span{font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);order:-1;margin-bottom:1px}
+  .podio .pd.eu span{color:#FFE066;font-weight:900}
 </style>
 </head>
 <body>
@@ -2367,6 +2375,10 @@ function updateRace(dt,lx){
       }else if(de>6&&de<60){ if(o.k==='galho') r.duck=.75; else {r.vy=o.flat?600:(o.h>150?930:o.h>70?760:680);r.air=true;break;} }}}
     if(r.duck>0) r.duck-=dt;
   }
+  // 1.38: os rivais falam quando passam o Leo ou ficam para trás (um de cada vez, sem encher a tela)
+  race.falaT=(race.falaT||0)-dt;
+  if(race.go&&!race.done)for(const r of race.racers){const frente=r.x>lx;if(r.frente===undefined){r.frente=frente;continue;}
+    if(frente!==r.frente){r.frente=frente;if(race.falaT<=0&&Math.abs(r.x-lx)<VW*.6){race.falaT=3.2;const F=RIVAL_FALA[r.a.img]||['Corre!','Espera!'];pop(r.x,175,F[frente?0:1],'#fff',20);}}}
   if(!race.done&&lx>=race.finish){
     race.done=true; race.doneT=1.1;
     race.place=1+race.racers.filter(r=>r.x>=race.finish).length;
@@ -2394,10 +2406,18 @@ function finishLevel(){
   else if(canNext) showResult('⭐','Fase completa! 🎉',info,true);
   else showResult('🙂','Fase completa!',info+'<br><b class="tip">Pegue 60% das frutas (★★) para liberar a próxima fase!</b>',false);
 }
+const RIVAL_FALA={coelho:['Sou rapidinho!','Ei, me espera!'],raposa:['Vou te pegar!','Ah, você é rápido!'],elefante:['Tum, tum, tum!','Ufa, que corrida!'],macaco:['Uh uh, ah ah!','Volta aqui!'],zebra:['Listras ao vento!','Que velocidade!'],gatinho:['Miau, passei!','Miau, espera!']};
+// 1.38: pódio no fim da corrida, com o Leo e os bichinhos nos três primeiros lugares
+function podioHtml(p){const ord=race.racers.map(r=>({n:r.a.name,img:'img/bichos/'+r.a.img+'_pe.webp',x:r.x}));
+  const fila=ord.filter(o=>o.x>=race.finish).sort((a,b)=>b.x-a.x).concat(ord.filter(o=>o.x<race.finish).sort((a,b)=>b.x-a.x));
+  let leoSrc='';try{const f=leoFrame(skinOf(save.sel),0,.5);if(f)leoSrc=f.toDataURL();}catch(e){}
+  fila.splice(p-1,0,{n:'Você',img:leoSrc,eu:1});const top=fila.slice(0,3),ordem=[1,0,2];
+  return '<div class="podio">'+ordem.map(i=>{const o=top[i];if(!o)return '';return '<div class="pd pd'+(i+1)+(o.eu?' eu':'')+'"><img src="'+o.img+'" alt=""><b>'+(i+1)+'º</b><span>'+o.n+'</span></div>';}).join('')+'</div>';}
 function finishRace(){
   const p=race.place, fr=[40,25,15,10][p-1], gb=[5,3,2,1][p-1];
   save.total+=fr; save.gold+=gb; if(p===1) save.trof++; persist(); updateHud(true);
-  showResult(['🏆','🥈','🥉','🏅'][p-1], p+'º lugar!', (p===1?'Você ganhou! ':p===2?'Muito bem! ':'Boa corrida! ')+'+'+fr+' 🍓 +'+gb+' '+GS()+bau(), p<=2);
+  let pod='';try{pod=podioHtml(p);}catch(e){}
+  showResult(['🏆','🥈','🥉','🏅'][p-1], p+'º lugar!', pod+(p===1?'Você ganhou! ':p===2?'Muito bem! ':'Boa corrida! ')+'+'+fr+' 🍓 +'+gb+' '+GS()+bau(), p<=2);
 }
 function updateRain(dt){
   if(rain.wait){leo.phase+=dt*2;return;} // pausado até a criança tocar ou apertar uma seta
