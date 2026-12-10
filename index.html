@@ -3765,7 +3765,7 @@ function sDraw(k,x,by,hh,flip,rot){const ic=mode==='casa'&&SARA_C[k],im=ic&&ic.w
 let sara=null,saraT=14+Math.random()*10;
 let cena=null,cenaT=12,cenaI=0,sur=[],aves=[],amigoRun=null,toca=null,tocaT=9,macVis=[],macT=7,poeiraT=0,ambT=4;
 const borb={st:0,t:10,x:0,y:0,ph:0};
-const MOVEIS=['sapo','abelha','ourico','rolante','pedracai','cogumola'],MOVEIS_G=MOVEIS.slice(0,5);
+const SAPO_FACIL=55;const MOVEIS=['sapo','abelha','ourico','rolante','pedracai','cogumola'],MOVEIS_G=MOVEIS.slice(0,5);
 // 1.38: um obstáculo que se mexe com a cara de cada fase. Usa o jeito de andar de um que já existe (o.k) e desenha a arte própria (o.v)
 const MV_VAR={pinha:'pedracai',coco:'rolante',capim:'rolante',bolaneve:'rolante',jujuba:'sapo',cogumola:'cogumola'};
 const FASE_MOVEL={selva:'pinha',praia:'coco',savana:'capim',neve:'bolaneve',mistica:'cogumola',doces:'jujuba'};
@@ -3967,7 +3967,7 @@ function vivoUpdate(dt,lx){
       if(o.hy>0||o.hv>0){o.hv-=1500*dt;o.hy=Math.max(0,(o.hy||0)+o.hv*dt);if(o.hy===0)o.hv=0;}
       if(o.k==='ourico'&&o.x-lx<VW&&!q){o.x-=55*dt;o.ph=(o.ph||0)+dt*11;}
       else if(o.k==='rolante'&&o.x-lx<VW+60){const vr=hardish()?140:90;o.x-=vr*dt;o.rot=(o.rot||0)-vr*dt/24;}}
-    else if(o.k==='sapo'){o.t=(o.t===undefined?Math.random()*1.6:o.t)+dt;const c=o.t%1.7;o.y=c>1.05?Math.sin((c-1.05)/.65*PI)*100:0;
+    else if(o.k==='sapo'){o.t=(o.t===undefined?Math.random()*1.6:o.t)+dt;const c=o.t%1.7;o.y=c>1.05?Math.sin((c-1.05)/.65*PI)*(hardish()?100:SAPO_FACIL):0; // 1.38 (R3): no Fácil pula mais baixo, sempre dá para passar com 1 pulo
       if(c>1.05&&c-dt<=1.05&&o.x-lx<VW) sfx.sapo();}
     else if(o.k==='abelha') o.y=58+Math.sin(T*2.1+o.x*.013)*46;
     else if(o.k==='pedracai'){if(o.fy===undefined)o.fy=460;
