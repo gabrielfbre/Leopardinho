@@ -4117,11 +4117,11 @@ function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const
   document.querySelector('#album .albDica').textContent=n>=FIGS.length?'Parabéns! Você achou todas as figurinhas!':'Para ganhar outras, procure surpresas e bichinhos nas fases e brinque na Casinha!';$('openAlbum').classList.remove('novo');}
 
 /* ---------- modo Balão: segurar para subir, soltar para descer; sem perder vida ---------- */
-const bal={y:150,vy:0,hold:false,time:40,over:false,spawn:.5,aveT:2.5,aves:[],nuvs:[],bump:0};
+const bal={y:150,vy:0,hold:false,time:40,over:false,spawn:.5,aveT:2.5,aves:[],nuvs:[],bump:0,arg:[],argT:5,seq:0,alvo:null};
 const CASA={};['cama_frente','cama_dorme','quarto','tigela','banheira','caminha','bola','escova','cobertor','balao','nuvem','cama','cobertor2'].forEach(k=>{const im=new Image();im.src='img/casinha/'+k+'.webp?v='+(k==='escova'?3:2);CASA[k]=im;});
 const semPulo=()=>mode==='chuva'||mode==='balao'||mode==='casa';
 const balH=()=>Math.min(175,Math.max(120,GY*.5));
-function startBalao(){Object.assign(bal,{y:GY*.45,vy:0,hold:false,time:40,over:false,spawn:.6,aveT:3,aves:[],nuvs:[],bump:0});speed=150;px=Math.round(VW*.3);spawnX=Infinity;}
+function startBalao(){Object.assign(bal,{y:GY*.45,vy:0,hold:false,time:40,over:false,spawn:.6,aveT:3,aves:[],nuvs:[],bump:0,arg:[],argT:4,seq:0,alvo:null,nArg:0});speed=150;px=Math.round(VW*.3);spawnX=Infinity;}
 function updateBalao(dt){
   if(bal.over)return;
   speed+=(170-speed)*Math.min(1,dt*2);cam+=speed*dt;runDist+=speed*dt;
@@ -4147,9 +4147,30 @@ function updateBalao(dt){
   for(let i=fruits.length-1;i>=0;i--){const f=fruits[i];
     if(Math.abs(f.x-lx)<H*.2+20&&Math.abs(f.h-cy)<H*.14+22){collect(f);fruits.splice(i,1);continue;}
     if(f.x<cam-60)fruits.splice(i,1);}
+  // 1.38: argolas de arco-íris no céu. Passar por dentro vale +3; três seguidas, +5 de bônus
+  bal.argT-=dt;if(bal.argT<=0&&bal.time>8){const hc=cyMin+H*.35+Math.random()*Math.max(10,cyMax-cyMin-H*.1);bal.arg.push({x:cam+VW+80,h:hc,ok:0,miss:0,t:0});bal.argT=3.6+Math.random()*2.4;}
+  {const bc=bal.y+H*.55;for(const a of bal.arg){a.t+=dt;if(a.ok||a.miss)continue;if(a.x<lx){const den=Math.abs(a.h-bc)<H*.34;
+      if(den){a.ok=1;bal.seq++;bal.nArg=(bal.nArg||0)+1;runGot+=3;save.total+=3;sfx.yay();pop(lx,GY-bc-H*.6,'Argola! +3','#FFE066',26);
+        if(bal.seq%3===0){runGot+=5;save.total+=5;pop(lx,GY-bc-H*.6-30,'3 seguidas! +5','#FF8FC1',28);confetti();}}
+      else{a.miss=1;bal.seq=0;}}}
+    bal.arg=bal.arg.filter(a=>a.x>cam-120);}
+  // 1.38: no fim, uma ilhinha com alvo para pousar: quanto mais baixo o balão chegar, mais estrelas
+  if(!bal.alvo&&bal.time<7){bal.alvo={x:cam+px+speed*bal.time};pop(lx,GY*.3,'Pouse no alvo!','#fff',26);falar('Pouse no alvo!');}
   bal.time-=dt;
-  if(bal.time<=0){bal.over=true;persist();sfx.yay();figurinha('balao');falar('Que passeio lindo!');showResult('🍓','Que passeio!','Você pegou '+frutas(runGot)+'!'+bau(),true);}
+  if(bal.time<=0){bal.over=true;const alt=bal.y-lo,est=alt<28?3:alt<90?2:1,bon=[0,2,5,10][est];runGot+=bon;save.total+=bon;
+    persist();sfx.yay();figurinha('balao');falar(est===3?'Pouso perfeito!':'Que passeio lindo!');
+    showResult('🎈',est===3?'Pouso perfeito!':'Que passeio!','Pouso '+'★'.repeat(est)+'☆'.repeat(3-est)+' (+'+bon+')  •  '+(bal.nArg||0)+' argolas  •  '+frutas(runGot)+bau(),true);}
 }
+// argola de arco-íris: metade de trás antes do balão, metade da frente depois (o balão passa por dentro)
+function drawArgolas(frente){const H=balH();for(const a of bal.arg){const x=a.x-cam,y=GY-a.h,ry=H*.44,rx=ry*.4,cols=['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'];
+    ctx.save();ctx.globalAlpha=a.miss?.45:1;ctx.lineCap='round';
+    cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y,rx-i*3.4+8,ry-i*3.4+8,0,frente?-PI/2:PI/2,frente?PI/2:PI*1.5);ctx.stroke();});
+    if(a.ok&&frente&&a.t<9){ctx.fillStyle='#FFF3B0';for(let i=0;i<5;i++){const u=i/5*TAU+T*3;star(ctx,x+Math.cos(u)*rx*1.4,y+Math.sin(u)*ry*.9,3.5);}}
+    ctx.restore();}}
+function drawAlvo(){const A=bal.alvo;if(!A)return;const x=A.x-cam,y=GY+4;if(x<-200||x>VW+200)return;
+  ctx.save();ctx.fillStyle='#7CC35B';ctx.strokeStyle='#4a7a2c';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,y,88,20,0,PI,TAU);ctx.lineTo(x+88,y+6);ctx.ellipse(x,y+6,88,14,0,0,PI);ctx.closePath();ctx.fill();ctx.stroke();
+  for(const [r,c] of [[66,'#fff'],[50,'#FF6B6B'],[34,'#fff'],[18,'#FF6B6B']]){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y-4,r,r*.22,0,0,TAU);ctx.fill();}
+  ctx.fillStyle='#5b3a1e';ctx.fillRect(x+70,y-46,3,42);ctx.fillStyle='#FFD43B';ctx.beginPath();ctx.moveTo(x+73,y-46);ctx.lineTo(x+98,y-38);ctx.lineTo(x+73,y-30);ctx.fill();ctx.restore();}
 function drawBalaoNuvens(frente){const im=CASA.nuvem;if(!im.width)return;for(const n of bal.nuvs){if(n.frente!==frente)continue;const w=150*n.s,h=w*im.height/im.width;ctx.globalAlpha=frente?.85:1;ctx.drawImage(im,n.x-w/2,n.y,w,h);}ctx.globalAlpha=1;}
 function drawBalao(){
   const im=CASA.balao,x=px,by=GY-bal.y,sk=skinOf(save.sel);
@@ -6282,7 +6303,7 @@ function draw(){FL.bud=2;macVis.length=0;
   }
   // leopardo
   const sk=skinOf(save.sel);
-  if(playing&&mode==='balao'){drawBalaoNuvens(false);drawBalao();drawBalaoNuvens(true);}else{
+  if(playing&&mode==='balao'){drawBalaoNuvens(false);drawAlvo();drawArgolas(false);drawBalao();drawArgolas(true);drawBalaoNuvens(true);}else{
   const sh=clamp(1-leo.y/260,.35,1);
   const gHere=(mode==='chuva'||!playing)?0:gAt(cam+px);
   if(!leo.falling){const sh2=clamp(1-(leo.y-gHere)/260,.35,1);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(px,GY-gHere+3,50*sh2*LS,8*sh2,0,0,TAU);ctx.fill();}
