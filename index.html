@@ -3640,19 +3640,20 @@ const easeS=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 // a primeira surpresa da fase paga é sempre a dela; se ainda não saiu até 22% do caminho, ela sai na próxima chance
 function espDeve(x){return !!ESP_FASE[TH.style]&&mode==='aventura'&&!espFeito&&x<race.finish-1800&&x-race.start>(race.finish-race.start)*.22;}
 // girafa: perfil de cima (onde o Leo pisa), medido a partir da anca (dx=0); H = altura da cabeça
-const GIR={pe:88,ombro:120,cab:215,fim:258,voo:560};
-function girTopo(dx,H){if(dx<0){const u=clamp((dx+70)/70,0,1);return GIR.pe*easeS(u)+30*Math.sin(PI*u);} // pulinho para subir na anca
-  if(dx<GIR.ombro)return GIR.pe+20*dx/GIR.ombro;
-  if(dx<GIR.cab)return GIR.pe+20+(H-GIR.pe-20)*easeS((dx-GIR.ombro)/(GIR.cab-GIR.ombro));
-  return H;}
+// 1.38: girafa em aquarela (img/especial/girafa.webp, desenho original 1480x1473). Caminho do Leo = contorno de cima do desenho
+// (anca, costas, crina do pescoço, topo da cabeça), medido a cada 50 px a partir da anca (x=190); topo da cabeça = 1386 = H no jogo
+const GIRP=[655,707,746,765,776,786,805,836,891,927,950,978,1016,1060,1109,1181,1244,1319,1375,1386,1386,1386,1386],GIR={x0:190,w:1480,h:1473,cab:1386,voo:560};
+const girK=H=>H/GIR.cab,girFim=H=>1100*girK(H);
+function girTopo(dx,H){const k=girK(H);if(dx<0){const u=clamp((dx+70)/70,0,1);return GIRP[0]*k*easeS(u)+30*Math.sin(PI*u);} // pulinho para subir na anca
+  const f=dx/k/50,i=Math.min(GIRP.length-2,Math.floor(f)),u=clamp(f-i,0,1);return (GIRP[i]+(GIRP[i+1]-GIRP[i])*u)*k;}
 function girVoo(u,H,A){return H*(1-u)+A*4*u*(1-u);}
 function girMedidas(){const H=clamp(GY-105,150,235),P=Math.min(GY-95,H+150);let A=H/4;
   const mx=A=>{const u=clamp((4*A-H)/(8*A),0,1);return girVoo(u,H,A);};while(A<700&&mx(A)<P)A+=3;return {H,A};}
 function espSpawn(k,x){
   if(k==='girafa'){const gx=x+180,{H,A}=girMedidas();sur.push({k:'girafa',x:gx,H,A});
-    for(const dx of [55,160,205])addFruit(gx+dx,girTopo(dx,H)+48,{nc:true});
-    for(let i=1;i<=7;i++){const u=i/8.4,f=addFruit(gx+GIR.fim+u*GIR.voo,girVoo(u,H,A)+48,{nc:true});f.kind=i===3?'ouro':f.kind==='ouro'?'morango':f.kind;}
-    spawnX=gx+GIR.fim+GIR.voo+240;}
+    for(const q of [.25,.6,.85]){const dx=q*girFim(H);addFruit(gx+dx,girTopo(dx,H)+48,{nc:true});}
+    for(let i=1;i<=7;i++){const u=i/8.4,f=addFruit(gx+girFim(H)+u*GIR.voo,girVoo(u,H,A)+48,{nc:true});f.kind=i===3?'ouro':f.kind==='ouro'?'morango':f.kind;}
+    spawnX=gx+girFim(H)+GIR.voo+240;}
   else if(k==='treno'){const tx=x+150,D=Math.max(1300,speed*1.6*4);sur.push({k:'treno',x:tx});
     let i=0;for(let fx=tx+110;fx<tx+D;fx+=60,i++){const f=addFruit(fx,FBX,{nc:true});if(f.kind==='ouro')f.kind='morango';if(fx+60>=tx+D)f.kind='ouro';}
     spawnX=tx+D+260;}
@@ -3673,7 +3674,7 @@ function gelY(g,x){const {xs,A,jh,fim}=g;if(x<xs[0])return jh;
 // substitui a física comum enquanto a surpresa leva o Leo; devolve true quando cuidou do movimento
 function espFis(dt,gl){if(!esp)return false;const lx=cam+px;
   if(esp.k==='girafa'){const s=esp.s,dx=lx-s.x,g0=gAt(s.x);let y,noAr=false;
-    if(dx<GIR.fim)y=g0+girTopo(dx,s.H);else{const u=(dx-GIR.fim)/GIR.voo;y=g0+girVoo(u,s.H,s.A);noAr=true;
+    const fim=girFim(s.H);if(dx<fim)y=g0+girTopo(dx,s.H);else{const u=(dx-fim)/GIR.voo;y=g0+girVoo(u,s.H,s.A);noAr=true;
       if(!esp.lanc){esp.lanc=1;sfx.boing();pop(lx+40,leo.y+150,'Uiii!','#FFF59D',32);burst(lx,leo.y+20,'#FFE066',12,true);}
       if(u>.5&&y<=gl||u>=1){esp=null;leo.air=true;leo.vy=-350;leo.jumps=1;starGrace=Math.max(starGrace,.5);return false;}}
     leo.vy=clamp((y-leo.y)/Math.max(dt,.001),-900,900);leo.y=y;leo.air=noAr||dx<0;leo.jumps=1;leo.onPlat=false;return true;}
@@ -3687,8 +3688,8 @@ function espFis(dt,gl){if(!esp)return false;const lx=cam+px;
   return false;}
 function espUpdate(dt,lx,gl){
   for(const s of sur){
-    if(s.k==='girafa'&&!s.used&&!esp){const dx=lx-s.x;if(dx>-60&&dx<GIR.cab&&leo.y-gAt(s.x)<=girTopo(dx,s.H)+40&&(leo.vy<=0||!leo.air)){s.used=1;esp={k:'girafa',s};
-        sfx.jump();pop(s.x+GIR.cab,gAt(s.x)+s.H+90,'Sobe, Leo!','#FFF59D',30);falar('Uma girafa! Sobe, Leo!');figurinha('girafa');}}
+    if(s.k==='girafa'&&!s.used&&!esp){const dx=lx-s.x;if(dx>-60&&dx<girFim(s.H)*.8&&leo.y-gAt(s.x)<=girTopo(dx,s.H)+40&&(leo.vy<=0||!leo.air)){s.used=1;esp={k:'girafa',s};
+        sfx.jump();pop(s.x+girFim(s.H)*.8,gAt(s.x)+s.H+90,'Sobe, Leo!','#FFF59D',30);falar('Uma girafa! Sobe, Leo!');figurinha('girafa');}}
     else if(s.k==='treno'&&!s.used&&!s.parado&&!esp&&Math.abs(lx-s.x)<44&&leo.y-gl<60){s.used=1;esp={k:'treno',t:4};
       sfx.power();pop(lx+40,leo.y+160,'Trenó!','#DFF4FF',34);falar('Uhuu! De trenó!');figurinha('treno');}
     else if(s.k==='bolha'&&!s.used&&!esp&&Math.abs(lx-s.x)<58&&leo.y-gl<150){s.used=1;esp={k:'bolha',t:5.2};leo.vy=Math.max(leo.vy,180);
@@ -3706,45 +3707,10 @@ function espUpdate(dt,lx,gl){
 }
 /* desenhos (por código, no tom das aquarelas: cores suaves e contorno marrom macio) */
 const GIR_MANCHAS=[[22,72,10,8],[46,80,11,8],[72,74,12,9],[98,84,10,8],[34,95,8,5],[86,98,8,5],[60,62,8,5],[118,70,8,6]];
-function girDraw(c,x,by,H){const P=(dx,h)=>[x+dx,by-h],L='rgba(110,70,30,.85)',C='#F2C25B';
-  const nk=u=>{const dx=GIR.ombro+(GIR.cab-GIR.ombro)*u;return [dx,girTopo(dx,H)];}; // ponto de cima do pescoço
-  c.save();c.lineJoin='round';c.lineCap='round';
-  // pernas compridas
-  for(const [dx,lado] of [[18,1],[36,0],[110,1],[128,0]]){const [a,b]=P(dx,56),[e,f]=P(dx+(lado?-3:3),5);
-    c.strokeStyle=L;c.lineWidth=12;c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke();c.strokeStyle=lado?'#E9B54E':C;c.lineWidth=8;c.stroke();
-    c.fillStyle='#6b4a2e';c.beginPath();c.ellipse(e,by-3,6,4,0,0,TAU);c.fill();}
-  // rabo
-  c.strokeStyle=L;c.lineWidth=3;c.beginPath();c.moveTo(...P(2,84));c.quadraticCurveTo(...P(-14,74),...P(-12,52));c.stroke();c.fillStyle='#6b4a2e';c.beginPath();c.ellipse(x-12,by-49,3.5,6,0,0,TAU);c.fill();
-  // corpo, pescoço e cabeça num contorno só (o de cima é o caminho do Leo)
-  const p=new Path2D();p.moveTo(...P(-4,70));p.quadraticCurveTo(...P(-4,GIR.pe-1),...P(6,GIR.pe-1));
-  for(let dx=10;dx<=GIR.cab;dx+=8)p.lineTo(...P(dx,girTopo(dx,H)-1));
-  p.lineTo(...P(GIR.fim-6,H-1));p.quadraticCurveTo(...P(GIR.fim+6,H-2),...P(GIR.fim+5,H-14));p.quadraticCurveTo(...P(GIR.fim+3,H-27),...P(GIR.fim-12,H-28));
-  p.quadraticCurveTo(...P(GIR.cab+12,H-30),...P(GIR.cab-4,H-36));
-  for(let u=.9;u>=0;u-=.1){const [dx,h]=nk(u),w=22+34*(1-u)*(1-u);p.lineTo(...P(dx+w*.55,h-w));}
-  p.quadraticCurveTo(...P(GIR.ombro+16,52),...P(GIR.ombro,52));p.lineTo(...P(10,52));p.quadraticCurveTo(...P(-4,54),...P(-4,70));p.closePath();
-  c.fillStyle=C;c.fill(p);
-  c.save();c.clip(p);c.fillStyle='rgba(255,240,190,.6)';c.beginPath();c.ellipse(x+70,by-52,72,12,0,0,TAU);c.fill();
-  c.fillStyle='rgba(196,118,48,.85)';for(const [dx,h,rx,ry] of GIR_MANCHAS){c.beginPath();c.ellipse(x+dx,by-h,rx,ry,(dx%3)*.4,0,TAU);c.fill();}
-  for(let u=.08;u<.9;u+=.17){const [dx,h]=nk(u),w=22+34*(1-u)*(1-u);c.beginPath();c.ellipse(x+dx+w*.28,by-h+w*.5,6+8*(1-u),4+5*(1-u),-.8,0,TAU);c.fill();}
-  c.restore();
-  c.strokeStyle=L;c.lineWidth=2.6;c.stroke(p);
-  // crina no alto do pescoço
-  c.strokeStyle='rgba(160,96,40,.95)';c.lineWidth=4.5;c.beginPath();for(let u=.04;u<=.86;u+=.08){const [dx,h]=nk(u);u<.05?c.moveTo(x+dx-5,by-h-3):c.lineTo(x+dx-5,by-h-3);}c.stroke();
-  // chifrinhos, orelha, olho, focinho
-  for(const o of [0,9]){c.strokeStyle=L;c.lineWidth=3.5;c.beginPath();c.moveTo(...P(GIR.cab+6+o,H-3));c.lineTo(...P(GIR.cab+3+o,H+13));c.stroke();c.fillStyle='#8a5a2b';c.beginPath();c.arc(x+GIR.cab+3+o,by-H-14,3.6,0,TAU);c.fill();}
-  c.fillStyle=C;c.strokeStyle=L;c.lineWidth=2;c.beginPath();c.ellipse(x+GIR.cab-4,by-H+4,9,4.5,-.4,0,TAU);c.fill();c.stroke();
-  c.fillStyle='#3b2412';c.beginPath();c.arc(x+GIR.cab+24,by-H+10,3.4,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x+GIR.cab+25,by-H+9,1.2,0,TAU);c.fill();
-  c.fillStyle='#EBAE68';c.beginPath();c.ellipse(x+GIR.fim-3,by-H+15,9,8,0,0,TAU);c.fill();c.fillStyle='#6b4a2e';c.beginPath();c.arc(x+GIR.fim,by-H+12,1.7,0,TAU);c.fill();
-  c.strokeStyle='#6b4a2e';c.lineWidth=1.6;c.beginPath();c.arc(x+GIR.fim-9,by-H+21,4,.2,PI-.6);c.stroke();
-  c.fillStyle='rgba(255,140,150,.45)';c.beginPath();c.arc(x+GIR.cab+30,by-H+19,4,0,TAU);c.fill();
-  c.restore();}
-function trenoDraw(c,x,by,sc){c.save();c.translate(x,by);c.scale(sc||1,sc||1);c.lineJoin='round';c.lineCap='round';
-  c.strokeStyle='#5d6f86';c.lineWidth=4;c.beginPath();c.moveTo(-50,14);c.lineTo(40,14);c.quadraticCurveTo(58,14,58,2);c.quadraticCurveTo(58,-8,48,-6);c.stroke(); // patins com a ponta enrolada
-  c.strokeStyle='#8a5a2b';c.lineWidth=4;for(const dx of [-34,-4,26]){c.beginPath();c.moveTo(dx,13);c.lineTo(dx+2,2);c.stroke();}
-  c.fillStyle='#E4574F';c.strokeStyle='rgba(110,40,30,.9)';c.lineWidth=2.2;rr(c,-52,-6,96,10,5);c.fill();c.stroke();
-  c.fillStyle='rgba(255,255,255,.45)';rr(c,-46,-4,84,3,2);c.fill();
-  c.strokeStyle='#C9A26B';c.lineWidth=2;c.beginPath();c.moveTo(44,-2);c.quadraticCurveTo(70,-10,64,-26);c.stroke(); // cordinha
-  c.restore();}
+const ESPI={};['girafa','treno','gel_rosa','gel_verde','gel_laranja'].forEach(k=>{const im=new Image();im.src='img/especial/'+k+'.webp?v=1';ESPI[k]=im;});
+const espOk=k=>ESPI[k].complete&&ESPI[k].naturalWidth>0;
+function girDraw(c,x,by,H){if(!espOk('girafa'))return;const k=girK(H);c.drawImage(ESPI.girafa,x-GIR.x0*k,by-GIR.h*k+2,GIR.w*k,GIR.h*k);}
+function trenoDraw(c,x,by,sc){if(!espOk('treno'))return;const w=112*(sc||1),h=w*171/563;c.drawImage(ESPI.treno,x-w*.36,by+16-h,w,h);} // assento a ~92% da altura
 function bolhaDraw(c,x,cy,r,t){c.save();const g=c.createRadialGradient(x-r*.3,cy-r*.35,r*.1,x,cy,r);
   g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.62,'rgba(225,205,255,.22)');g.addColorStop(.9,'rgba(255,185,240,.5)');g.addColorStop(1,'rgba(200,170,255,.7)');
   c.fillStyle=g;c.beginPath();c.arc(x,cy,r,0,TAU);c.fill();
@@ -3753,23 +3719,13 @@ function bolhaDraw(c,x,cy,r,t){c.save();const g=c.createRadialGradient(x-r*.3,cy
   c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.ellipse(x-r*.42,cy-r*.45,r*.2,r*.1,-.7,0,TAU);c.fill();c.beginPath();c.arc(x-r*.16,cy-r*.64,r*.06,0,TAU);c.fill();
   c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(x+r*.45,cy+r*.5,r*.12,r*.05,-.7,0,TAU);c.fill();
   c.restore();}
-function gelDraw(c,x,by,cor,sq,t){const w=66,h=46,tw=w*.66;c.save();c.translate(x,by);c.scale(1+(1-sq)*.55,sq);
-  c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(0,2,w*.6,6,0,0,TAU);c.fill();
-  c.fillStyle='#fff';c.strokeStyle='rgba(120,90,70,.6)';c.lineWidth=2;c.beginPath();c.ellipse(0,0,w*.6,7,0,0,TAU);c.fill();c.stroke(); // pratinho
-  const bal=Math.sin(t*5)*1.5,p=new Path2D();p.moveTo(-w/2,-2);p.bezierCurveTo(-w/2,-h*.5,-tw/2-2,-h*.8,-tw/2+bal,-h);
-  p.quadraticCurveTo(bal,-h-7,tw/2+bal,-h);p.bezierCurveTo(tw/2+2,-h*.8,w/2,-h*.5,w/2,-2);p.closePath();
-  c.globalAlpha=.9;c.fillStyle=cor;c.fill(p);c.globalAlpha=1;
-  c.save();c.clip(p);c.fillStyle='rgba(255,255,255,.22)';for(const fx of [-.3,0,.3]){c.beginPath();c.ellipse(fx*w+bal*.5,-h*.5,4,h*.42,0,0,TAU);c.fill();} // gomos da forminha
-  c.fillStyle='rgba(0,0,0,.08)';c.fillRect(-w/2,-h*.22,w,h*.22);c.restore();
-  c.strokeStyle='rgba(120,60,60,.55)';c.lineWidth=2;c.stroke(p);
-  c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.ellipse(-w*.22,-h*.66,4,8,.2,0,TAU);c.fill();
-  c.fillStyle='#E63946';c.beginPath();c.arc(bal,-h-8,6,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(bal-2,-h-10,1.8,0,TAU);c.fill();
-  c.strokeStyle='#4a8a3a';c.lineWidth=1.8;c.beginPath();c.moveTo(bal,-h-13);c.quadraticCurveTo(bal+4,-h-21,bal+10,-h-22);c.stroke(); // cerejinha
-  c.restore();}
+const GELI={'#FF6FA8':'gel_rosa','#7BD88F':'gel_verde','#FFA94D':'gel_laranja'};
+function gelDraw(c,x,by,cor,sq,t){const k=GELI[cor]||'gel_rosa';if(!espOk(k))return;const w=76,h=w*240/236;c.save();c.translate(x,by);c.scale(1+(1-sq)*.55,sq);c.rotate(Math.sin(t*5)*.012);
+  c.fillStyle='rgba(0,0,0,.13)';c.beginPath();c.ellipse(0,1,w*.46,5,0,0,TAU);c.fill();c.drawImage(ESPI[k],-w/2,-h+3,w,h);c.restore();}
 // figurinha do álbum (120x100)
 function espFig(c,k){c.save();
-  if(k==='girafa'){c.translate(60,97);c.scale(.36,.36);girDraw(c,-125,0,200);}
-  else if(k==='treno'){c.fillStyle='#EAF6FF';c.beginPath();c.ellipse(60,86,52,10,0,0,TAU);c.fill();trenoDraw(c,58,72,.95);}
+  if(k==='girafa'){if(espOk('girafa'))c.drawImage(ESPI.girafa,12,3,96,96);}
+  else if(k==='treno'){c.fillStyle='#EAF6FF';c.beginPath();c.ellipse(60,86,52,10,0,0,TAU);c.fill();trenoDraw(c,60,68,.95);}
   else if(k==='bolha'){bolhaDraw(c,60,52,42,0);c.fillStyle='#9B5DE5';for(const [a,b] of [[46,40],[74,62]])star(c,a,b,5);}
   else if(k==='gel'){gelDraw(c,30,92,'#FF6FA8',1,0);gelDraw(c,62,82,'#7BD88F',1,1);gelDraw(c,92,92,'#FFA94D',1,2);}
   c.restore();}
@@ -3883,7 +3839,7 @@ function drawSurpresas(){
 }
 function drawSurpresasFrente(){
   for(const s of sur){const x=s.x-cam;if(x<(s.k==='girafa'?-420:-200)||x>VW+200)continue;const y=GY-gAt(s.x);
-    if(s.k==='girafa'){ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(x+70,y+3,80,7,0,0,TAU);ctx.fill();girDraw(ctx,x,y,s.H);continue;} // 1.38
+    if(s.k==='girafa'){ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(x+430*girK(s.H),y+3,400*girK(s.H),7,0,0,TAU);ctx.fill();girDraw(ctx,x,y,s.H);continue;} // 1.38
     if(s.k==='treno'){if(!s.used||s.parado){ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(x,y+3,52,6,0,0,TAU);ctx.fill();trenoDraw(ctx,x,y-12);
         if(!s.used){ctx.globalAlpha=.6+.4*Math.sin(T*6);ctx.fillStyle='#FFFFFF';star(ctx,x+30,y-40,5);star(ctx,x-28,y-30,3.5);ctx.globalAlpha=1;}}continue;}
     if(s.k==='bolha'){if(!s.used)bolhaDraw(ctx,x,y-74+Math.sin(T*2+s.x*.01)*8,46,T);continue;}
@@ -3962,7 +3918,7 @@ const FIGS=[
  {id:'rolante',n:'Pedra rolando',img:'vivo/pedra_bola'},{id:'torre',n:'Torre de caixas',img:'extras/torre'},{id:'galho',n:'Galho baixo',img:'floresta/galho_pendurado'},
  {id:'f_floresta',n:'Floresta',img:'floresta/arvore_redonda'},{id:'f_praia',n:'Praia',img:'praia/castelo'},{id:'f_savana',n:'Savana',img:'savana/cupinzeiro'},
  {id:'f_neve',n:'Neve',img:'neve/boneco'},{id:'f_mistica',n:'Floresta Mística',img:'mistica/cristal'},{id:'f_doces',n:'Terra dos Doces',img:'doces/cupcake'},
- {id:'girafa',n:'Girafa-escorregador',esp:'girafa'},{id:'treno',n:'Trenó',esp:'treno'},{id:'bolha',n:'Bolha mágica',esp:'bolha'},{id:'gel',n:'Gelatinas',esp:'gel'}, // 1.38
+ {id:'girafa',n:'Girafa amiga',esp:'girafa'},{id:'treno',n:'Trenó',esp:'treno'},{id:'bolha',n:'Bolha mágica',esp:'bolha'},{id:'gel',n:'Gelatinas',esp:'gel'}, // 1.38
  {id:'comer',n:'Hora de comer',img:'casinha/tigela'},{id:'banho',n:'Banho de espuma',img:'casinha/banheira'},{id:'dormir',n:'Soninho',img:'casinha/caminha'},
  {id:'bola',n:'Bola!',img:'casinha/bola'},{id:'balao',n:'Passeio de balão',img:'casinha/balao'},
  {id:'sara',n:'A Sara!',img:'sara/acena'},{id:'coelhinho',n:'Coelhinho da Sara',img:'sara/coelho'},{id:'retrato',n:'Porta-retratos',img:'sara/retrato'},
@@ -6222,7 +6178,7 @@ function draw(){FL.bud=2;macVis.length=0;
   if(pw.ima>0&&playing){ctx.strokeStyle='rgba(255,90,110,.5)';ctx.lineWidth=3;for(let k=0;k<2;k++){const r=(60+((T*90+k*45)%90))*LK;ctx.globalAlpha=1-(r/LK-60)/90;ctx.beginPath();ctx.arc(px,GY-leo.y-45*LK,r,0,TAU);ctx.stroke();}ctx.globalAlpha=1;}
   if(starGrace>0&&state==='play'&&Math.floor(T*14)%2) ctx.globalAlpha=.45;
   if(leo.roll>0&&!leo.air&&state==='play') drawRollBall(ctx,px,GY-leo.y,LS,sk,(1-leo.roll)*22);
-  else{const tr=playing&&esp&&esp.k==='treno',sobe=tr?12:0; // 1.38: no trenó o Leo vai em pé em cima dele
+  else{const tr=playing&&esp&&esp.k==='treno',sobe=tr?21:0; // 1.38: no trenó o Leo vai em pé em cima dele
     if(tr)trenoDraw(ctx,px+4,GY-leo.y-sobe+6);
     drawLeopard(ctx,px,GY-leo.y-sobe,LS,sk,{phase:tr?2.2:leo.phase,air:leo.air||leo.falling>0,vy:leo.falling>0?-900:leo.vy,stumble:leo.stumble||leo.falling,blink:leo.blink,t:T,acc:save.acc,flip:leo.face<0});}
   if(playing&&esp&&esp.k==='bolha'){ctx.globalAlpha=1;bolhaDraw(ctx,px,GY-leo.y-45*LK,76*LK,T);if(esp.t<1.2&&Math.floor(T*8)%2){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,GY-leo.y-45*LK,76*LK+4,0,TAU);ctx.stroke();}}
