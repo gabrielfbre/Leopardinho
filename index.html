@@ -608,7 +608,7 @@
   #album .seta.esq{left:-4%;transform:scaleX(-1)}#album .seta.dir{right:-4%}
   #album .seta[hidden]{display:none}
   #closeAlbum{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:7.4em;aspect-ratio:720/342;padding:0 0 .1em .35em;font-size:18px;margin-top:0}
-  @media (max-height:520px){#album .albDica{display:none}#album .livro{width:min(86vw,calc((100vh - 78px)*1100/703))}#album .alb h2{font-size:22px}#closeAlbum{font-size:14px;margin:2px auto 4px!important}#album .livro{width:min(86vw,calc((100vh - 118px)*1100/703))}}
+  @media (max-height:520px){#album .albDica{display:none}#album .livro{width:min(86vw,calc((100vh - 78px)*1100/703))}#album .alb h2{font-size:22px}#closeAlbum{font-size:14px;margin:2px auto 4px!important}#album .livro{width:min(86vw,calc((100vh - 132px)*1100/703))}} /* 1.38: 132 (era 118): o Voltar ficava 7 px abaixo da tela no celular */
 
   /* 1.33: Meus leopardos (loja) em moldura de madeira com cartõezinhos de papel */
   #shop{--ol:0 2px 0 #5b3a1e,2px 0 0 #5b3a1e,-2px 0 0 #5b3a1e,0 -2px 0 #5b3a1e,1.5px 1.5px 0 #5b3a1e,-1.5px 1.5px 0 #5b3a1e}
@@ -653,6 +653,7 @@
   /* 1.33: código do revisor (Play Console) na tela dos pais */
   .cmpCodLink{background:none;border:0;padding:2px 6px;font-family:inherit;font-size:12px;font-weight:700;color:#8a6a45;text-decoration:underline;cursor:pointer;align-self:center}
   .cmpCod{display:flex;gap:8px;justify-content:center;align-items:center}.cmpCod[hidden]{display:none}
+  .cmpPe{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:14px;row-gap:2px}.cmpPe .msg:empty{display:none}@media (max-height:470px){#completa #cmpCod #cmpCodIn{padding:1px 10px;font-size:13px;height:26px;box-sizing:border-box}#completa #cmpCod #cmpCodOk{padding:3px 16px!important;min-height:0!important;line-height:1.1}} /* 1.38: recado e "Tenho um código" na mesma linha (no celular o link saía da borda do papel) */
   #cmpCodIn{font-family:inherit;font-size:16px;font-weight:700;width:11em;padding:6px 10px;border:3px solid #e0d2bb;border-radius:12px;color:#5b3a1e;text-align:center}
   #cmpCodOk{font-size:16px;padding:7px 18px}
 
@@ -744,7 +745,7 @@
   #rollBtn small{position:absolute;bottom:-16%;left:50%;transform:translateX(-50%);background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;color:#FFF3D6;text-shadow:0 1.5px 0 #5b3a1e,1.5px 0 0 #5b3a1e,-1.5px 0 0 #5b3a1e,0 -1.5px 0 #5b3a1e;padding:.15em .7em .25em}
   #rollBtn:active{box-shadow:0 1px 0 #4a2e14}
   /* tela do fim da fase: botões de madeira e folha */
-  #again{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:8.6em;aspect-ratio:720/342;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .05em .3em}
+  #again{white-space:nowrap;background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:8.6em;aspect-ratio:720/342;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .05em .3em}
   #resHome{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;box-shadow:none;border:0;color:#FFF3D6;text-shadow:0 1.5px 0 #5b3a1e,1.5px 0 0 #5b3a1e,-1.5px 0 0 #5b3a1e,0 -1.5px 0 #5b3a1e;padding:.55em 1.5em .65em}
   /* 1.33: placa do título e poste da dificuldade de cada cenário (o poste é uma peça só: placa em cima, poste e chão embaixo) */
   #menu{--poste:url(img/menu/poste_floresta.webp)}
@@ -867,8 +868,8 @@
   .presGrid button.quer::after{content:'💖';position:absolute;right:-6px;top:-8px;font-size:20px}
   @media (max-height:470px){#presente .panel.presP{padding:3.5vh 6% 4vh!important}#presente h2{font-size:19px}#presTxt{font-size:13px!important}.presGanho{font-size:16px}.presGanho img.gs{width:20px;height:20px}.presGrid button{width:84px;font-size:11.5px}.presGrid button canvas{width:76px;height:62px}}
   #cmpCodIn{border:2px solid #b88d5e;background:#fffaf0;color:#5b3a1e}
-  @media (max-height:470px){#completa .panel.cmp:has(#cmpPais:not([hidden])){padding:4vh 8% 7vh!important}#completa #cmpPais{gap:2px}#completa #cmpPais h2{font-size:20px}#completa #cmpPais ul{font-size:13.5px}#cmpCompra{font-size:15px!important;margin:0}#cmpRest,#cmpFecha,#cmpCodOk{font-size:14px!important;margin:0}#completa .cmp .msg{margin:0;min-height:0}#completa #cmpPais .vitrine canvas{width:58px;height:48px}#cmpCodIn{padding:3px 10px}#completa #cmpPais p{font-size:13px}}
-  @media (max-height:380px),(max-height:470px) and (max-width:700px){#completa .panel.cmp:has(#cmpPais:not([hidden])){padding:4.5vh 6% 7.5vh!important}#completa #cmpPais h2{font-size:17px}#completa #cmpPais ul{font-size:12px;line-height:1.22}#completa #cmpPais .vitrine canvas{width:46px;height:38px}#completa #cmpPais p{font-size:12px;margin:0}#cmpCompra{font-size:13px!important}#cmpRest,#cmpFecha,#cmpCodOk{font-size:13px!important}}
+  @media (max-height:470px){#completa .panel.cmp:has(#cmpPais:not([hidden])){padding:4vh 8% 5.5vh!important}#completa #cmpPais{gap:2px}#completa #cmpPais h2{font-size:20px}#completa #cmpPais ul{font-size:13.5px}#cmpCompra{font-size:15px!important;margin:0}#cmpRest,#cmpFecha,#cmpCodOk{font-size:14px!important;margin:0}#completa .cmp .msg{margin:0;min-height:0}#completa #cmpPais .vitrine canvas{width:58px;height:48px}#cmpCodIn{padding:3px 10px}#completa #cmpPais p{font-size:13px}}
+  @media (max-height:380px),(max-height:470px) and (max-width:700px){#completa .panel.cmp:has(#cmpPais:not([hidden])){padding:4.5vh 6% 6vh!important}#completa #cmpPais h2{font-size:17px}#completa #cmpPais ul{font-size:12px;line-height:1.22}#completa #cmpPais .vitrine canvas{width:46px;height:38px}#completa #cmpPais p{font-size:12px;margin:0}#cmpCompra{font-size:13px!important}#cmpRest,#cmpFecha,#cmpCodOk{font-size:13px!important}}
   /* M2: "versão completa" nos cartões trancados: letra clara com contorno, como nos outros botões de madeira (antes marrom sobre marrom) */
   #shop .ucard.pago .buy{color:#FFF3D6}
   /* M4: álbum sem nomes quebrados no meio da palavra; no celular deitado, 3x2 figurinhas maiores por página */
@@ -884,7 +885,7 @@
   .pill .ic{width:1.25em;height:1.25em}
   /* 1.38: folha nova sem etiqueta (img/ui/folha2.webp) e títulos da compra em plaquinha de madeira */
   #completa #cmpKid h2,#completa #cmpPais h2{background:url(img/menu/m_placa2.webp) center/100% 100% no-repeat;color:#FFF3D6;text-shadow:var(--ol);padding:.7em 1.5em .55em;width:fit-content;margin:0 auto 4px;font-size:clamp(20px,4.2vw,26px)}
-  @media (max-height:470px){#completa #cmpKid h2,#completa #cmpPais h2{font-size:17px;padding:.6em 1.4em .5em}}
+  @media (max-height:470px){#completa #cmpKid h2,#completa #cmpPais h2{font-size:17px;padding:.6em 1.4em .5em}#completa #cmpPais h2{padding:.45em 1.3em .35em;margin-bottom:2px}}
   #helpBox .panel.help h2{background:url(img/menu/m_placa2.webp) center/100% 100% no-repeat;color:#FFF3D6;text-shadow:var(--ol);padding:.65em 1.5em .5em;width:fit-content;align-self:center;margin:0 auto 2px;font-size:clamp(19px,4vw,25px)}
   #paisCompra .big{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:10.6em;aspect-ratio:720/342;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .1em .35em;font-size:15px;margin:0;flex:none}
   #paisSai{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat!important;aspect-ratio:auto!important;width:auto!important;color:#FFF3D6!important;text-shadow:var(--ol)!important;padding:.55em 1.4em .65em!important;font-size:16px!important}
@@ -1172,9 +1173,9 @@
       <p>Pagamento único<span id="cmpPreco"></span>. Sem anúncios e sem assinatura.</p>
       <p class="cmpNota">Leopardos e acessórios continuam sendo ganhos com os moranguinhos dourados do jogo, que não se compram com dinheiro.</p>
       <div class="linha"><button class="big verde" id="cmpCompra">Comprar</button><button class="big azul" id="cmpRest">Restaurar compra</button><button class="big cinza" id="cmpFecha">Agora não</button></div>
-      <p class="msg" id="cmpMsg"></p>
+      <div class="cmpPe"><p class="msg" id="cmpMsg"></p>
       <button type="button" class="cmpCodLink" id="cmpCodLink">Tenho um código</button>
-      <div class="cmpCod" id="cmpCod" hidden><input type="text" id="cmpCodIn" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código"><button type="button" class="big azul" id="cmpCodOk">Usar</button></div>
+      <div class="cmpCod" id="cmpCod" hidden><input type="text" id="cmpCodIn" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código"><button type="button" class="big azul" id="cmpCodOk">Usar</button></div></div>
     </div>
   </div>
 </div>
@@ -3653,7 +3654,8 @@ const girK=H=>H/GIR.cab,girFim=H=>1100*girK(H);
 function girTopo(dx,H){const k=girK(H);if(dx<0){const u=clamp((dx+70)/70,0,1);return GIRP[0]*k*easeS(u)+30*Math.sin(PI*u);} // pulinho para subir na anca
   const f=dx/k/50,i=Math.min(GIRP.length-2,Math.floor(f)),u=clamp(f-i,0,1);return (GIRP[i]+(GIRP[i+1]-GIRP[i])*u)*k;}
 function girVoo(u,H,A){return H*(1-u)+A*4*u*(1-u);}
-function girMedidas(){const H=clamp(GY-105,150,235),P=Math.min(GY-95,H+150);let A=H/4;
+function hudSobreLeo(){let b=0;const x0=(LX-45)*S,x1=(LX+45)*S;for(const el of $('hud').children){const r=el.getBoundingClientRect();if(r.height&&r.right>x0&&r.left<x1)b=Math.max(b,r.bottom);}return b/S;} // 1.38: fundo dos botões/mostradores de cima que ficam acima do Leo (no celular pequeno os corações e frutas ficam bem em cima dele)
+function girMedidas(){const lim=GY-Math.max(hudSobreLeo(),20)-66,H=Math.min(clamp(GY-105,150,235),Math.max(130,lim)),P=Math.min(GY-95,H+150,Math.max(H,lim));let A=H/4;
   const mx=A=>{const u=clamp((4*A-H)/(8*A),0,1);return girVoo(u,H,A);};while(A<700&&mx(A)<P)A+=3;return {H,A};}
 function espSpawn(k,x){
   if(k==='girafa'){const gx=x+180,{H,A}=girMedidas();sur.push({k:'girafa',x:gx,H,A});
@@ -4221,7 +4223,7 @@ function casaArteDraw(g){const J=g.jan;if(!J)return;const k=J.k0;decoArteDraw(g)
   const pulso=.5+.5*Math.sin(T*3);ctx.save();ctx.globalAlpha=.18+.12*pulso;ctx.fillStyle='#fff';
   ctx.beginPath();ctx.moveTo(J.ox+218*k,J.oy+295*k);ctx.lineTo(J.ox+372*k,J.oy+293*k);ctx.lineTo(J.ox+395*k,J.oy+497*k);ctx.lineTo(J.ox+240*k,J.oy+515*k);ctx.closePath();ctx.fill();ctx.restore();
   dica(J.ox+305*k,J.oy+395*k,g.s,0);dica(J.ox+1080*k,J.oy+525*k,g.s,1);
-  if(casa.t<7&&casaDicaOk()){ctx.globalAlpha=.88+.12*Math.sin(T*5);ctx.textAlign='center';ctx.textBaseline='middle';label('👆 Toque no cavalete ou na mesinha!',VW/2,VH*.6,22,'#fff','rgba(74,40,14,.95)');ctx.globalAlpha=1;}}
+  if(casa.t<7&&casaDicaOk()){ctx.globalAlpha=.88+.12*Math.sin(T*5);ctx.textAlign='center';ctx.textBaseline='middle';label(completa()?'👆 Toque no cavalete ou na mesinha!':'👆 Toque nas coisas do Ateliê!',VW/2,VH*.6,22,'#fff','rgba(74,40,14,.95)');ctx.globalAlpha=1;}}
 function casaArteToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,I=(ix,iy)=>[J.ox+ix*k,J.oy+iy*k];
   if(decoToque(g,x,y))return true;
   const e0=I(200,280),e1=I(410,530);if(x>e0[0]&&x<e1[0]&&y>e0[1]&&y<e1[1]){if(!brincaTrava('arte'))arteAbre(null);return true;}
@@ -5289,7 +5291,7 @@ function cozinhaDraw(g){const J=g.jan;if(!J)return;const p=cozinhaPos(g),k=J.k0;
     if(u>=1){casa.fatia=null;casa.hop=1;casa.hv=300;sfx.get(ri(5));for(let i=0;i<5;i++)casa.coracoes.push({x:mx,y:my-20,vy:60+Math.random()*30,t:1});}}
   // forninho brilhando quando dá para fazer bolo
   dica(J.ox+305*k,J.oy+468*k,g.s,0);
-  if(casa.t<7&&casaDicaOk()){ctx.globalAlpha=.88+.12*Math.sin(T*5);ctx.textAlign='center';ctx.textBaseline='middle';label(save.bolo&&save.bolo.fatias>0?'👆 Toque no bolo para dar um pedaço ao Leo!':'👆 Toque no forninho para fazer um bolo!',VW/2,Math.max(70,VH*.1)+48,22,'#fff','rgba(74,40,14,.95)');ctx.globalAlpha=1;}}
+  if(casa.t<7&&casaDicaOk()){ctx.globalAlpha=.88+.12*Math.sin(T*5);ctx.textAlign='center';ctx.textBaseline='middle';label(save.bolo&&save.bolo.fatias>0?'👆 Toque no bolo para dar um pedaço ao Leo!':completa()?'👆 Toque no forninho para fazer um bolo!':'👆 Toque nas coisas da cozinha!',VW/2,Math.max(70,VH*.1)+48,22,'#fff','rgba(74,40,14,.95)');ctx.globalAlpha=1;}}
 function cozinhaToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,I=(ix,iy)=>[J.ox+ix*k,J.oy+iy*k];
   if(decoToque(g,x,y))return true;
   const o0=I(165,350),o1=I(390,630);if(x>o0[0]&&x<o1[0]&&y>o0[1]&&y<o1[1]){if(!brincaTrava('cozinha'))boloAbre();return true;}
