@@ -958,6 +958,10 @@
     #completa #cmpPais .cmpRodape .linha{flex-wrap:nowrap;gap:8px;margin:0}#completa #cmpPais #cmpCompra{font-size:13px!important;width:7.6em}#completa #cmpPais #cmpRest,#completa #cmpPais #cmpFecha{font-size:12.5px!important;padding:.45em 1em .55em!important}
     #completa #cmpPais .cmpPe{flex:none}#completa #cmpPais .cmpCodLink{font-size:12px}.cmpCards img{aspect-ratio:2/1}
     #completa .panel.cmp:has(#cmpPais:not([hidden])){padding:3.4vh 5% 5vh!important}#completa #cmpPais h2{font-size:15px!important;padding:.4em 1.2em .3em!important}}
+  #cmpCompra{flex-direction:column;line-height:1.05}#cmpCompra .cpP{font-size:.82em}
+  /* 1.38 (R6): o botão de comprar é o maior do rodapé e as descrições ficam legíveis */
+  #completa #cmpPais #cmpCompra{width:10.6em;font-size:18.5px!important}.cmpCards figcaption small{font-size:14px}.cmpCards figcaption b{font-size:16px}
+  @media (max-height:470px){#completa #cmpPais #cmpCompra{font-size:16px!important;width:9.6em}.cmpCards figcaption small{font-size:12.5px}.cmpCards figcaption b{font-size:13.5px}.cmpLeos figcaption{font-size:12px}}
   /* ===== 1.38: Ateliê e Cozinha com a cara do jogo (madeira, papel, potinhos de tinta e botões de madeira) ===== */
   #arte{background:rgba(60,35,20,.3);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
   #arte .arteBox{background:url(img/ui/tabua.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;padding:3.2vh 2.6% 3.6vh;filter:drop-shadow(0 8px 10px rgba(30,20,5,.35))}
@@ -3209,6 +3213,8 @@ const leoCasa=()=>mode==='casa'&&!!LEOI.imgC;
 // Os outros continuam recoloridos por código até ganharem a folha deles (img/leo/<id>.webp).
 const LEO_PINT={leo:'img/casinha/leo_aquarela.webp?v=1',abelha:'img/leo/abelha.webp?v=1',azul:'img/leo/azul.webp?v=1',chiclete:'img/leo/chiclete.webp?v=1',choco:'img/leo/choco.webp?v=1',dalmata:'img/leo/dalmata.webp?v=1',doce:'img/leo/doce.webp?v=1',iris:'img/leo/iris.webp?v=1',joaninha:'img/leo/joaninha.webp?v=1',limao:'img/leo/limao.webp?v=1',melancia:'img/leo/melancia.webp?v=1',menta:'img/leo/menta.webp?v=1',neve:'img/leo/neve.webp?v=1',noite:'img/leo/noite.webp?v=1',ouro:'img/leo/ouro.webp?v=1',pessego:'img/leo/pessego.webp?v=1',rosa:'img/leo/rosa.webp?v=1',roxo:'img/leo/roxo.webp?v=1',tigre:'img/leo/tigre.webp?v=1',verde:'img/leo/verde.webp?v=1',fogo:'img/leo/fogo.webp?v=1',pipoca:'img/leo/pipoca.webp?v=1',galax:'img/leo/galax.webp?v=1',estrela:'img/leo/estrela.webp?v=1',zebra:'img/leo/zebra.webp?v=1',oceano:'img/leo/oceano.webp?v=1',porsol:'img/leo/porsol.webp?v=1',aurora:'img/leo/aurora.webp?v=1',bianca:'img/leo/bianca.webp?v=1',sara:'img/leo/sara.webp?v=1',campeao:'img/leo/campeao.webp?v=1',colecionador:'img/leo/colecionador.webp?v=1'},LEO_FOLHA={};
 function leoFolha(id){const src=LEO_PINT[id];if(!src)return null;let im=LEO_FOLHA[id];if(!im){im=LEO_FOLHA[id]=new Image();im.onload=()=>{for(const k in LEOI.caches)for(const key of [...LEOI.caches[k].keys()])if(key.split('|')[1]===id)LEOI.caches[k].delete(key);};im.src=src;}return im.complete&&im.naturalWidth?im:null;}
+// 1.38 (R7): desenha agora e de novo quando a folha pintada do leopardo terminar de carregar (senão fica o desenho antigo)
+function quandoPint(id,fn){fn();if(LEO_PINT[id]&&!leoFolha(id))LEO_FOLHA[id].addEventListener('load',()=>setTimeout(fn,0),{once:true});}
 function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
   if(d>1e-6){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}return[h,s,l];}
 function rgbOf(h,s,l){h/=360;if(s<1e-6)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,
@@ -6640,7 +6646,7 @@ function buildShop(){
   for(const s of list){
     const isL=shopTab==='L', own=isL?save.owned.includes(s.id):save.accOwned.includes(s.id), sel=isL?save.sel===s.id:save.acc===s.id;
     if(s.trofeu&&!own){const el=document.createElement('button');el.className='card trof';const c=document.createElement('canvas');c.width=300;c.height=250;el.appendChild(c);
-      setTimeout(()=>{const x=c.getContext('2d');x.save();x.translate(0,22);drawLeopardFit(x,262,228,s,still({acc:''}),1.7,8);x.restore();},list.indexOf(s)*12);
+      setTimeout(()=>quandoPint(s.id,()=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.translate(0,22);drawLeopardFit(x,262,228,s,still({acc:''}),1.7,8);x.restore();}),list.indexOf(s)*12);
       const b=document.createElement('b');b.textContent=s.name;el.appendChild(b);const sm=document.createElement('small');sm.textContent='🏆 Prêmio';el.appendChild(sm);
       el.addEventListener('click',()=>{audioInit();sfx.bonk();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');$('shopMsg').textContent=s.trofTxt;});
       g.appendChild(el);continue;} // 1.37
@@ -6649,7 +6655,7 @@ function buildShop(){
     const c=document.createElement('canvas');c.width=300;c.height=250;
     {const sk2=isL?s:skinOf(save.sel),pp=still(isL?{acc:save.acc}:{acc:s.id}),i2=list.indexOf(s);
      // desenha os cartões aos poucos: a primeira pintura de cada cor custa alguns ms
-     setTimeout(()=>{const x=c.getContext('2d');x.save();x.translate(0,22);drawLeopardFit(x,262,228,sk2,pp,isL?1.7:1.55,8);x.restore();},i2*12);} // o canto de cima à direita é da folhinha do cartão: o leopardo (e o chapéu) não passam por cima dela
+     setTimeout(()=>quandoPint(sk2.id,()=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.translate(0,22);drawLeopardFit(x,262,228,sk2,pp,isL?1.7:1.55,8);x.restore();}),i2*12);} // o canto de cima à direita é da folhinha do cartão: o leopardo (e o chapéu) não passam por cima dela
     el.appendChild(c);
     const b=document.createElement('b');b.textContent=s.name;el.appendChild(b);
     if(pago){el.insertAdjacentHTML('beforeend','<span class="faixa">Versão completa</span>'+CAD());
@@ -6886,7 +6892,7 @@ function vitrine(){const nL=SKINS.filter(q=>!q.trofeu&&!ITENS_GRATIS.L.includes(
     const c=document.createElement('figcaption');c.innerHTML='<b></b><small></small>';c.firstChild.textContent=n;c.lastChild.textContent=t;f.append(im,c);el.appendChild(f);}};
   cards('cmpFases',CMP_FASES);cards('cmpModos',CMP_MODOS);cards('cmpSalas',CMP_SALAS);
   const lv=$('cmpLeos');if(!lv.dataset.ok){lv.dataset.ok=1;CMP_LEOS.forEach((id,i)=>{const it=SKINS.find(x=>x.id===id);if(!it)return;const f=document.createElement('figure'),cv=document.createElement('canvas');cv.width=300;cv.height=250;
-    setTimeout(()=>drawLeopardFit(cv.getContext('2d'),300,250,it,still({acc:''}),1.7,8),i*15);const c=document.createElement('figcaption');c.textContent=it.name;f.append(cv,c);lv.appendChild(f);});}
+    setTimeout(()=>quandoPint(it.id,()=>{const x=cv.getContext('2d');x.clearRect(0,0,300,250);drawLeopardFit(x,300,250,it,still({acc:''}),1.7,8);}),i*15);const c=document.createElement('figcaption');c.textContent=it.name;f.append(cv,c);lv.appendChild(f);});}
   $('cmpCorpo').scrollTop=0;}
 const CAD=()=>'<i class="cad"><img class="ic" src="img/ui/cadeado.webp" alt=""></i>'; // cadeado no desenho novo (o mesmo da loja e dos cômodos)
 function pintaCadeados(){
@@ -6915,7 +6921,7 @@ function presenteAbre(){const g=$('presGrid');g.innerHTML='';const L=presenteLis
   $('presTxt').textContent='Agora o jogo inteiro é seu. Escolha um leopardo de presente!'+extra;$('presOuro').textContent=PRESENTE_OURO;
   L.forEach((s,i)=>{const b=document.createElement('button');if(qt==='L'&&qid===s.id)b.className='quer';
     const c=document.createElement('canvas');c.width=300;c.height=250;b.appendChild(c);const n=document.createElement('span');n.textContent=s.name;b.appendChild(n);
-    setTimeout(()=>drawLeopardFit(c.getContext('2d'),300,250,s,still({acc:''}),1.7,8),i*14);
+    setTimeout(()=>quandoPint(s.id,()=>{const x=c.getContext('2d');x.clearRect(0,0,300,250);drawLeopardFit(x,300,250,s,still({acc:''}),1.7,8);}),i*14);
     b.addEventListener('click',()=>{if(!save.presentePend)return;audioInit();save.presentePend=0;delete save.presenteQuer;if(!save.owned.includes(s.id))save.owned.push(s.id);persist();
       show('presente',false);showUnlock({t:'skin',o:s},'🎁 Seu presente!');});
     g.appendChild(b);});
@@ -6927,7 +6933,7 @@ setInterval(()=>{if(!save.presentePend||$('presente').classList.contains('on'))r
   if(state==='menu'||state==='shop'||(state==='play'&&mode==='casa'))presenteAbre();},800);
 const COMPRA={preco:'',ocupado:false,
   mostraPreco(){const p=(COMPRA.preco||'').replace(/ /g,'\u00a0'); // espaço fixo: "R$ 9,90" não quebra no meio dentro do botão
-   $('cmpPreco').textContent=p?' de '+p:'';$('cmpCompra').textContent=p?'Comprar por '+p:'Comprar';}, // o preço vem da Google Play (já formatado na moeda do aparelho)
+   $('cmpPreco').textContent=p?' de '+p:'';{const k=$('cmpCompra');k.textContent='Comprar';if(p){const sp=document.createElement('span');sp.className='cpP';sp.textContent='por '+p;k.append(sp);}}}, // o preço vem da Google Play (já formatado na moeda do aparelho)
   faz(acao){const msg=$('cmpMsg');if(COMPRA.ocupado)return;
     if(window.LeoLoja){COMPRA.ocupado=true;msg.textContent='Aguarde...';
       LeoLoja[acao]().then(ok=>{COMPRA.ocupado=false;if(ok){liberaCompleta();msg.textContent='Versão completa liberada. Obrigado!';setTimeout(()=>show('completa',false),1400);}
