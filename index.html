@@ -235,6 +235,10 @@
   .card.pago canvas{filter:none}
   .card.pago b{color:#5b3a1e}
   .card.pago small{color:#b3741e}
+  .card.compra b,.card.trof b{color:#5b3a1e}
+  #menu .carta{container-type:inline-size}
+  .carta .exp{position:absolute;left:50%;top:-5%;transform:translateX(-50%) rotate(-4deg);background:#FFE066;color:#7a4a12;border:1.5px solid #fff;border-radius:99px;padding:.1em .55em;font-family:inherit;font-weight:900;line-height:1.3;font-size:9px;font-size:clamp(8px,12.5cqw,13px);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 rgba(90,50,10,.3);pointer-events:none} /* 1.37: selo da amostra grátis */
+  .amostraTxt{font-size:.62em;color:#FFF3D6}.card.trof small{color:#B7791F;font-size:12px;white-space:nowrap} /* 1.37: leopardo-troféu */
   .card .faixa{position:absolute;left:6px;right:6px;top:6px;background:linear-gradient(#ffd66b,#ffb703);color:#5b3a1e;font-weight:900;font-size:11px;border-radius:9px;padding:2px 4px;box-shadow:0 0 0 2px #5b3a1e;pointer-events:none}
   .card .cad{right:-8px;top:-10px}
   .ucard.pago{opacity:.92}.ucard.pago .buy{color:#b3741e}
@@ -690,7 +694,7 @@
   #completa #cmpKid .linha{align-items:center;gap:14px}
   #cmpCad img{height:64px;width:auto;display:block;margin:0 auto 2px;filter:drop-shadow(0 3px 2px rgba(60,30,10,.25))}
   .cad img.ic{object-fit:contain}
-  #cmpAdulto{background:url(img/ui/folha.webp?v=3) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4A6B1C;text-shadow:none;width:13em;aspect-ratio:648/370;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .25em .65em!important;line-height:1;font-size:15px!important;white-space:nowrap;margin:0 0 8px;flex:none}
+  #cmpAdulto{background:url(img/ui/folha.webp?v=3) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4A6B1C;text-shadow:none;width:14.5em;aspect-ratio:648/370;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .25em .65em!important;line-height:1;font-size:15px!important;white-space:nowrap;margin:0 0 8px;flex:none}
   #cmpVolta{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#FFF3D6;text-shadow:var(--ol);font-size:16px!important;padding:.55em 1.4em .65em!important;margin:0 0 8px}
   @media (max-height:470px){#completa .panel.cmp:has(#cmpKid:not([hidden])){padding:3vh 8% 2vh!important}#completa #cmpKid h2{font-size:18px}#cmpAdulto{font-size:13px!important}#cmpCad img{height:40px;margin-bottom:2px}#completa #cmpKid h2{font-size:20px}#cmpVolta{font-size:14px!important}}
   /* 1.33: "Mais detalhes" vira uma página do caderno: esconde os quadrinhos e rola dentro do papel (não passa do fim da tela) */
@@ -836,6 +840,29 @@
   #cmpCompra{background:url(img/ui/folha.webp?v=3) center/100% 100% no-repeat!important;box-shadow:none;border:0;border-radius:0;color:#4A6B1C;text-shadow:none;width:8.6em;aspect-ratio:648/370;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .15em .4em!important;line-height:1;font-size:20px!important;margin:0 0 6px;flex:none}
   #cmpRest,#cmpFecha,#cmpCodOk{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat!important;box-shadow:none;border:0;border-radius:0;color:#FFF3D6;text-shadow:var(--ol);font-size:16px!important;padding:.55em 1.3em .65em!important;margin:0 0 6px}
   #cmpFecha{filter:saturate(.55) brightness(1.02)}
+  /* 1.37: tela dos pais com fotos do que a compra libera (faixa que anda sozinha) e a conta certa */
+  .cmpGal{width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+  .cmpGal::-webkit-scrollbar{display:none}
+  .cmpGal .trilho{display:flex;gap:8px;width:max-content;padding:2px 4px}
+  .cmpGal figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;flex:none}
+  .cmpGal img,.cmpGal canvas{width:150px;height:61px;object-fit:cover;border-radius:9px;box-shadow:0 0 0 2px #e8d3ad;background:#fff}
+  .cmpGal canvas{width:74px;object-fit:contain}
+  .cmpGal figcaption{font-size:11.5px;font-weight:800;color:#7a5634;line-height:1.1}
+  #completa #cmpPais .cmpNota{font-size:12.5px;font-weight:700;color:#8a6a48;max-width:34em;line-height:1.25}
+  @media (max-height:470px){.cmpGal img{width:118px;height:48px}.cmpGal canvas{width:58px;height:48px}.cmpGal figcaption{font-size:10px}#completa #cmpPais .cmpNota{font-size:11px;margin:0}}
+  /* 1.37: presente da versão completa */
+  #presente{background:rgba(12,60,36,.78);backdrop-filter:blur(3px);z-index:14;--ol:0 2px 0 #5b3a1e,2px 0 0 #5b3a1e,-2px 0 0 #5b3a1e,0 -2px 0 #5b3a1e}
+  #presente .panel.presP{box-sizing:border-box;min-width:0;max-width:820px;width:min(96vw,820px);max-height:100%;overflow-y:auto;scrollbar-width:none;background:url(img/ui/papel.webp) center/calc(100% - 7%) calc(100% - 9%) no-repeat,url(img/ui/tabua.webp) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;padding:4.5vh 8% 5vh!important;filter:drop-shadow(0 8px 10px rgba(30,20,5,.35));gap:4px}
+  #presente h2{background:url(img/menu/m_placa2.webp) center/100% 100% no-repeat;color:#FFF3D6;text-shadow:var(--ol);padding:.6em 1.6em .5em;font-size:clamp(22px,4.6vw,30px);margin:0 auto 2px}
+  .presGanho{font-weight:900;font-size:22px;color:#B7791F;background:#FFF6CF;border:2px solid #F2CC3A;border-radius:99px;padding:2px 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+  .presGanho img.gs{width:26px;height:26px;vertical-align:-6px}
+  .presGrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;margin-top:4px}
+  .presGrid button{position:relative;width:104px;padding:4px 2px 6px;background:#fffaf0;border:2px solid #ecd9b4;border-radius:14px;color:#5b3a1e;font:inherit;font-weight:800;font-size:13px;line-height:1.1;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #d9c29a}
+  .presGrid button canvas{width:96px;height:80px}
+  .presGrid button:active{transform:translateY(2px);box-shadow:0 1px 0 #d9c29a}
+  .presGrid button.quer{border-color:#FF8FB3;background:#FFF0F5;box-shadow:0 0 0 3px #FFD1E3,0 3px 0 #e7a7c0;order:-1}
+  .presGrid button.quer::after{content:'💖';position:absolute;right:-6px;top:-8px;font-size:20px}
+  @media (max-height:470px){#presente .panel.presP{padding:3.5vh 6% 4vh!important}#presente h2{font-size:19px}#presTxt{font-size:13px!important}.presGanho{font-size:16px}.presGanho img.gs{width:20px;height:20px}.presGrid button{width:84px;font-size:11.5px}.presGrid button canvas{width:76px;height:62px}}
   #cmpCodIn{border:2px solid #b88d5e;background:#fffaf0;color:#5b3a1e}
   @media (max-height:470px){#completa .panel.cmp:has(#cmpPais:not([hidden])){padding:4vh 8% 7vh!important}#completa #cmpPais{gap:2px}#completa #cmpPais h2{font-size:20px}#completa #cmpPais ul{font-size:13.5px}#cmpCompra{font-size:15px!important;margin:0}#cmpRest,#cmpFecha,#cmpCodOk{font-size:14px!important;margin:0}#completa .cmp .msg{margin:0;min-height:0}#completa #cmpPais .vitrine canvas{width:58px;height:48px}#cmpCodIn{padding:3px 10px}#completa #cmpPais p{font-size:13px}}
   @media (max-height:380px),(max-height:470px) and (max-width:700px){#completa .panel.cmp:has(#cmpPais:not([hidden])){padding:4.5vh 6% 7.5vh!important}#completa #cmpPais h2{font-size:17px}#completa #cmpPais ul{font-size:12px;line-height:1.22}#completa #cmpPais .vitrine canvas{width:46px;height:38px}#completa #cmpPais p{font-size:12px;margin:0}#cmpCompra{font-size:13px!important}#cmpRest,#cmpFecha,#cmpCodOk{font-size:13px!important}}
@@ -1021,7 +1048,7 @@
       </div>
     </div>
     <!--DEV-FIM-->
-    <div class="ver" id="ver">versão 1.36</div>
+    <div class="ver" id="ver">versão 1.37</div>
     <div class="cred">Fonte Fredoka: Copyright 2016 The Fredoka Project Authors, licenciada sob a SIL Open Font License 1.1 (texto completo em fonts/OFL.txt).</div>
   </div></div>
 </div>
@@ -1104,20 +1131,14 @@
       <canvas id="cmpCv" width="360" height="260" hidden></canvas>
       <h2 id="cmpKidTit">Versão completa</h2>
       <p id="cmpKidTxt">Essa brincadeira é da versão completa.</p>
-      <p>Peça para um adulto!</p>
-      <div class="linha"><button class="big azul" id="cmpAdulto">Sou adulto</button><button class="big cinza" id="cmpVolta">Voltar</button></div>
+      <div class="linha"><button class="big azul" id="cmpAdulto">Área dos adultos</button><button class="big cinza" id="cmpVolta">Voltar</button></div>
     </div>
     <div id="cmpPais" hidden>
       <h2>Versão completa</h2>
-      <div class="vitrine" id="cmpVit"></div>
-      <ul>
-        <li>As 6 fases da Aventura</li>
-        <li>Corrida, Chuva de frutas e Corrida sem fim</li>
-        <li>Balão à vontade (no grátis, 1 vez por dia)</li>
-        <li>Ateliê de pintura e cozinha da Casinha</li>
-        <li>Todos os leopardos, acessórios e melhorias para comprar com as frutinhas</li>
-      </ul>
+      <div class="cmpGal" id="cmpVit"><div class="trilho"></div></div>
+      <ul id="cmpLista"></ul>
       <p>Pagamento único<span id="cmpPreco"></span>. Sem anúncios e sem assinatura.</p>
+      <p class="cmpNota">Leopardos e acessórios continuam sendo ganhos com os moranguinhos dourados do jogo, que não se compram com dinheiro.</p>
       <div class="linha"><button class="big verde" id="cmpCompra">Comprar</button><button class="big azul" id="cmpRest">Restaurar compra</button><button class="big cinza" id="cmpFecha">Agora não</button></div>
       <p class="msg" id="cmpMsg"></p>
       <button type="button" class="cmpCodLink" id="cmpCodLink">Tenho um código</button>
@@ -1153,6 +1174,16 @@
   <canvas id="unlockCv" width="720" height="520"></canvas>
   <div class="name" id="unlockName"></div>
   <button class="big" id="useNew">Usar!</button>
+</div>
+
+<!-- 1.37: presente da versão completa (a criança escolhe um leopardo e ganha dourados na hora da compra) -->
+<div class="overlay" id="presente">
+  <div class="panel cmp presP">
+    <h2>🎁 Presente!</h2>
+    <p id="presTxt">Agora o jogo inteiro é seu. Escolha um leopardo de presente!</p>
+    <div class="presGanho">+<b id="presOuro">100</b> <img class="gs" alt="dourados" src="img/frutas/ouro.webp?v=a2"></div>
+    <div class="presGrid" id="presGrid"></div>
+  </div>
 </div>
 
 <div class="overlay" id="result">
@@ -1326,7 +1357,9 @@ const SKINS=[
  {id:'bianca',name:'Bianca',need:500,special:true,body:'#F8E7DC',dark:'#E6CDBE',belly:'#FFF8F3',spot:'#1E1A22',spot2:'#D7263D',
    hair:['#16121A','#2A1F2C','#D7263D'],bow:'#E0263F',lashes:true,iris:'#5A3A2A',blush:'#FF8A9B'},
  {id:'sara',name:'Sara',need:650,special:true,grad:['#FFC4E3','#F7B7FF','#CDB9FF','#B9E6FF','#FFD1EC'],body:'#F7B7FF',dark:'#E59AE8',belly:'#FFF5FC',
-   spot:'#FF5FA2',spot2:'#FFFFFF',pat:'hearts',lashes:true,iris:'#8A5CFF',tiara:true,aura:true,heartsTrail:true,blush:'#FF7FB0'}
+   spot:'#FF5FA2',spot2:'#FFFFFF',pat:'hearts',lashes:true,iris:'#8A5CFF',tiara:true,aura:true,heartsTrail:true,blush:'#FF7FB0'},
+ // 1.37: troféu: não se compra; vem ao terminar a Terra dos Doces (a 6ª fase)
+ {id:'campeao',name:'Campeão',need:9999,trofeu:true,grad:['#FFE066','#FFB703','#FB8500'],body:'#FFB703',dark:'#C96F00',belly:'#FFF6D5',spot:'#FFFFFF',spot2:'#FFF3B0',pat:'stars',stars:true,poeira:.55,tiara:'ouro'}
 ];
 // 1.33 (proposta, só liga depois da aprovação): Galáxia com nebulosa e planetinhas, sem brilho em volta; Noite Estrelada com lua e poeira de estrelas;
 // Sara em aquarela pastel com purpurina, para continuar a mais bonita. neb = manchas de cor [x,y,raio,cor] na arte 677x546.
@@ -1782,6 +1815,8 @@ function startGame(m,keepLives){
   if(!modoLivre(m)&&!keepLives){abreCompleta();return;}
   if(!keepLives&&save.ultModo!==m){save.ultModo=m;persist();} // 1.33: a folha Jogar continua o último modo
   if(m==='balao'&&!completa())save.balaoDia=hojeStr();
+  if(!keepLives&&amostraLivre(m)){if(!save.amostra||typeof save.amostra!=='object')save.amostra={};save.amostra[m]=1;persist();AMOSTRA.on=m;} // 1.37: gastou a amostra
+  else if(!keepLives)AMOSTRA.on=null;
   if(m==='aventura'&&!faseLivre(save.fase))setFase('floresta');
   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
   try{for(const e of Object.values(PICON))icoImg(icoOf(e));}catch(e){} // carrega os ícones dos poderes antes de aparecerem
@@ -2237,7 +2272,9 @@ function finishLevel(){
   const info=stars+'<br>Você pegou '+Math.round(pct*100)+'% das frutas  •  +30 🍓 +'+gb+' '+GS()+bau();
   if(novo&&!faseLivre(nx)) showResult('⭐','Fase completa! 🎉',info+'<br>A próxima fase, '+THEMES[nx].name.replace(/^n[ao]s? /,'')+', é da versão completa.',true);
   else if(novo) showResult(THEMES[nx].icon,'Fase completa! 🎉',info+'<br>Nova fase liberada: '+THEMES[nx].name.replace(/^n[ao]s? /,'')+'!',true);
-  else if(!nx) showResult('👑','Você venceu todas as fases!',info,true);
+  else if(!nx){const ganhou=!save.owned.includes('campeao');
+    if(ganhou){save.owned.push('campeao');persist();setTimeout(()=>{if(state==='result')showUnlock({t:'skin',o:SKINS.find(q=>q.id==='campeao')},'🏆 Leopardo campeão!');},1800);} // 1.37: troféu
+    showResult('👑','Você venceu todas as fases!',info+(ganhou?'<br>🏆 Você ganhou o leopardo Campeão!':''),true);}
   else if(canNext) showResult('⭐','Fase completa! 🎉',info,true);
   else showResult('🙂','Fase completa!',info+'<br><b class="tip">Pegue 60% das frutas (★★) para liberar a próxima fase!</b>',false);
 }
@@ -3994,8 +4031,8 @@ function casaArteDraw(g){const J=g.jan;if(!J)return;const k=J.k0;decoArteDraw(g)
   if(casa.t<7&&casaDicaOk()){ctx.globalAlpha=.88+.12*Math.sin(T*5);ctx.textAlign='center';ctx.textBaseline='middle';label('👆 Toque no cavalete ou na mesinha!',VW/2,VH*.6,22,'#fff','rgba(74,40,14,.95)');ctx.globalAlpha=1;}}
 function casaArteToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,I=(ix,iy)=>[J.ox+ix*k,J.oy+iy*k];
   if(decoToque(g,x,y))return true;
-  const e0=I(200,280),e1=I(410,530);if(x>e0[0]&&x<e1[0]&&y>e0[1]&&y<e1[1]){arteAbre(null);return true;}
-  const m0=I(900,455),m1=I(1250,560);if(x>m0[0]&&x<m1[0]&&y>m0[1]&&y<m1[1]){arteEscolhe();return true;}
+  const e0=I(200,280),e1=I(410,530);if(x>e0[0]&&x<e1[0]&&y>e0[1]&&y<e1[1]){if(!brincaTrava('arte'))arteAbre(null);return true;}
+  const m0=I(900,455),m1=I(1250,560);if(x>m0[0]&&x<m1[0]&&y>m0[1]&&y<m1[1]){if(!brincaTrava('arte'))arteEscolhe();return true;}
   const lst=galeriaLista();for(let i=0;i<lst.length;i++){const p=varalPos(g,i,lst[i]);if(p&&Math.abs(x-p.x)<p.w/2&&y>p.y&&y<p.y+p.h){casa['vw'+i]=1;sfx.tap();quadroAbre(i);casa.coracoes.push({x:p.x,y:p.y,vy:50,t:1});falar(galeriaItens()[i].real?'Olha a Sara e o Leo!':'Que desenho lindo!');casaFeliz(.03);return true;}}
   return false;}
 
@@ -4680,18 +4717,18 @@ function salaNovaToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,sala
     for(const q of B.sb)if(Math.hypot(x-q.x,y-q.y)<q.r*g.s*1.3){q.pop=1;tone(1400+Math.random()*600,.05,{type:'sine',vol:.05,to:600});casaFeliz(.005);return true;}
     if(em(285,620,380,700)){NS.usou.bolhas=1;for(let q=0;q<14;q++){const b=aP(g,330,610);B.sb.push({x:b[0]+(Math.random()-.5)*60*g.s,y:b[1]-Math.random()*30*g.s,vy:25+Math.random()*35,r:7+Math.random()*12,t:0,ph:Math.random()*6});}falar('Bolhas de sabão! Estoure as bolhas!');casaFeliz(.02);return true;}
     {const bx=banX(g),TH=92*g.s,TW=TH*391/240;if(casa.acao!=='banho'&&Math.hypot(x-(bx+TW*.3),y-(g.fy+10*g.s-TH*.72))<20*g.s){B.pa=1;tone(900,.08,{type:'square',vol:.04,to:1200});tone(900,.08,{delay:.12,type:'square',vol:.04,to:1200});return true;}}
-    if(Math.abs(x-banX(g))<90*g.s&&y>g.fy-90*g.s&&y<g.fy+14*g.s){NS.usou.banheira=1;casa.alvo=null;casa.x=banX(g);casaAcao('banho',true);return true;}
+    if(Math.abs(x-banX(g))<90*g.s&&y>g.fy-90*g.s&&y<g.fy+14*g.s){if(brincaTrava('banheiro'))return true;NS.usou.banheira=1;casa.alvo=null;casa.x=banX(g);casaAcao('banho',true);return true;}
     if(em(1030,150,1290,700)){NS.usou.pia=1;if(NS.esc<=0){casa.alvo=aP(g,960,0)[0];casa.face=1;NS.esc=3.2;tone(1400,.08,{type:'triangle',vol:.05});falar('Escovando os dentinhos!');}return true;}}
   if(sala==='tv'){if(em(352,255,465,480)){NS.usou.abajur=1;NS.abaj=(NS.abaj+1)%4;sfx.tap();tone(NS.abaj?880:440,.1,{type:'sine',vol:.05});if(NS.abaj){casaFeliz(.03);falar(['','Luz quentinha!','Luz cor-de-rosa!','Luz azulzinha!'][NS.abaj]);}return true;}
     {const B=NS.tvb||(NS.tvb={ca:0,ra:0,notas:[]});
       if(em(890,590,995,670)){NS.usou.radio=1;B.ra=B.ra>0?0:8;if(B.ra){caixaToca&&caixaToca();falar('Vamos dançar!');casaFeliz(.03);}else sfx.tap();return true;}
       if(em(555,575,725,680)){NS.usou.cachorro=1;B.ca=1;petSom('au');for(let q=0;q<4;q++)casa.coracoes.push({x:x,y:y-20,vy:50+Math.random()*30,t:1});falar('Au au! O cachorrinho acordou!');casaFeliz(.02);return true;}}
-    if(em(1040,340,1190,500)){NS.usou.tv=1;if(!NS.tv){NS.tv=1;NS.tvT=0;}tone(660,.08,{type:'square',vol:.03});tvZoomAbre();casaFeliz(.03);return true;}
+    if(em(1040,340,1190,500)){if(brincaTrava('tv'))return true;NS.usou.tv=1;if(!NS.tv){NS.tv=1;NS.tvT=0;}tone(660,.08,{type:'square',vol:.03});tvZoomAbre();casaFeliz(.03);return true;}
     if(aquarioToque(x,y))return true;
     if(em(455,490,560,565)){NS.usou.pipoca=1;pipocaVoa();figurinha('pipoca');falar('Pipoca! Póc, póc, póc!');casaFeliz(.03);return true;}}
   if(sala==='brinquedos'){
     if(em(1130,500,1240,680)||em(1072,590,1240,680)){ /* 1.34: antes da torre de blocos (a área dela pegava o toque no cavalinho) */NS.usou.cavalo=1;if(NS.cav<1)NS.cav=2.6;[0,.16,.4,.56].forEach((d,i)=>tone(i%2?520:420,.06,{delay:d,type:'square',vol:.035}));for(let i=0;i<4;i++)casa.coracoes.push({x:x+(Math.random()-.5)*50*g.s,y:y,vy:50+Math.random()*40,t:1.2});falar('Upa, upa, cavalinho!');casaFeliz(.03);return true;}
-    const tb=aP(g,1040,700);if(Math.abs(x-tb[0])<36*g.s&&y>tb[1]-84*g.s&&y<tb[1]+14*g.s){NS.usou.blocos=1;blocosInicia();return true;} // 1.35 (M8): área do tamanho da torre (antes pegava metade do baú)
+    const tb=aP(g,1040,700);if(Math.abs(x-tb[0])<36*g.s&&y>tb[1]-84*g.s&&y<tb[1]+14*g.s){if(brincaTrava('brinquedos'))return true;NS.usou.blocos=1;blocosInicia();return true;} // 1.35 (M8): área do tamanho da torre (antes pegava metade do baú)
     if(em(925,410,1125,590)){NS.usou.bau=1;if(!(NS.bauT>0)){NS.bauT=1.4;tone(500,.1,{type:'triangle',vol:.05,to:1000});tone(700,.12,{delay:1.25,type:'triangle',vol:.04,to:350});falar(['Uma bola colorida!','Olha o que tem no baú!'][ri(2)]);casaFeliz(.03);}return true;}
     if(em(175,360,510,630)){NS.usou.pelucia=1;[784,988,1175].forEach((f,i)=>tone(f,.09,{delay:i*.07,type:'triangle',vol:.05}));for(let i=0;i<5;i++)casa.coracoes.push({x:x+(Math.random()-.5)*60*g.s,y:y,vy:50+Math.random()*40,t:1.2});falar(['Abraço de ursinho!','O coelhinho é fofinho!','Olha o leopardinho de pelúcia!','O unicórnio da Sara!'][ri(4)]);casaFeliz(.03);return true;}
     {const P=NS.piao;if(P&&P.x!=null&&em(P.x-45,P.y-80,P.x+45,P.y+18)){NS.usou.piao=1;P.v=1;P.f=0;P.lado=Math.random()<.5?-1:1;figurinha('trem');tone(300,.5,{type:'triangle',vol:.05,to:900});tone(900,.35,{delay:.45,type:'sine',vol:.035,to:700});falar(['Roda, pião!','Olha o pião girando!','Gira, gira, piãozinho!'][ri(3)]);casaFeliz(.03);return true;}}}
@@ -4701,7 +4738,7 @@ function salaNovaToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,sala
       if(J2.ox!=null&&Math.hypot(x-J2.ox,y-(J2.oy-20*g.s))<45*g.s){J2.ou=2.5;tone(200,.15,{type:'triangle',vol:.06});falar('O ouriço virou uma bolinha!');casaFeliz(.02);return true;}
       if(em(195,330,285,425)){J2.es=2;tone(1300,.06,{type:'square',vol:.03});falar('O esquilo subiu a escada!');casaFeliz(.02);return true;}
       if(em(1050,650,1165,725)){petSom('miau');falar('Miau!');casaFeliz(.02);return true;}}
-    const E=jardimEstado();for(let i=0;i<3;i++){const B=CANTEIRO[i];if(em(B[0],B[2]-120,B[1],B[3])){const c=E[i];
+    const E=jardimEstado();for(let i=0;i<3;i++){const B=CANTEIRO[i];if(em(B[0],B[2]-120,B[1],B[3])){if(brincaTrava('jardim'))return true;const c=E[i];
       NS.usou['cant'+i]=1;if(c.e===0){c.e=1;c.t=Date.now();persist();sfx.tap();falar('Plantei uma sementinha! Toque de novo para regar.');}
       else if(c.e<3){if(NS.reg)return true;c.t-=JARDIM_T*.4;persist();NS.reg={i,t:0};[0,.25,.5,.75].forEach(d=>tone(1200+Math.random()*300,.05,{delay:d,type:'sine',vol:.035}));falar('Regando!');}
       else{c.e=0;persist();const p=aP(g,(B[0]+B[1])/2,B[2]);decoVoa(g,{x0:p[0],y0:p[1],fruta:PLANTAS[i]});DC.frut=3;figurinha('colheita');falar('Colhi frutinhas! A fruteira da cozinha encheu!');casaFeliz(.08);}
@@ -4712,7 +4749,7 @@ function salaNovaToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,sala
       if((!NS.esq||NS.esq.d<=0)&&em((NS.esq?NS.esq.x:760)-55,320,(NS.esq?NS.esq.x:760)+55,420)){NS.usou.bichos=1;const E=NS.esq||(NS.esq={x:760,de:760,para:760,t:0,d:0,f:1});let q;do{q=470+Math.random()*580;}while(Math.abs(q-E.x)<200);E.de=E.x;E.para=q;E.t=0;E.d=Math.max(.9,Math.abs(q-E.x)/330);E.f=q>E.x?1:-1;tone(1300,.06,{type:'square',vol:.03});tone(1500,.06,{delay:.08,type:'square',vol:.03});falar('O esquilo achou uma bolota!');casaFeliz(.02);return true;}
       if(em(540,630,650,710)){NS.usou.bichos=1;B.g=1.5;tone(110,.6,{type:'sawtooth',vol:.02,to:95});falar('O gatinho está ronronando!');casaFeliz(.02);return true;}}
     if(em(212,576,472,666)){NS.sarD=2.5;sfx.tap();casaFeliz(.03);return true;}
-    if(em(940,280,1160,630)){NS.usou.teles=1;if(casa.clima!=='noite'){NS.teles=3.2;sfx.tap();falar('Olha um passarinho lá longe!');casaFeliz(.03);return true;}if(NS.teles<=0)NS.tv2=(NS.tv2||0)+(NS.vistaJa?1:0);else NS.tv2++;NS.vistaJa=1;NS.teles=3.2;sfx.tap();falar(['Olha a lua!','Um planeta com anel!','A constelação do Leo!','Um cometa de arco-íris!'][NS.tv2%4]);casaFeliz(.03);return true;}
+    if(em(940,280,1160,630)){if(brincaTrava('varanda'))return true;NS.usou.teles=1;if(casa.clima!=='noite'){NS.teles=3.2;sfx.tap();falar('Olha um passarinho lá longe!');casaFeliz(.03);return true;}if(NS.teles<=0)NS.tv2=(NS.tv2||0)+(NS.vistaJa?1:0);else NS.tv2++;NS.vistaJa=1;NS.teles=3.2;sfx.tap();falar(['Olha a lua!','Um planeta com anel!','A constelação do Leo!','Um cometa de arco-íris!'][NS.tv2%4]);casaFeliz(.03);return true;}
     if(em(340,470,460,610)){NS.usou.lanterna=1;NS.lan=(NS.lan+1)%5;sfx.tap();tone(NS.lan?990:500,.1,{type:'sine',vol:.05});if(NS.lan){falar(['','Estrelinhas!','Coraçõezinhos!','Luazinhas!','Borboletas!'][NS.lan]);casaFeliz(.03);}return true;}
     if(casa.clima==='noite'&&y<aP(g,0,420)[1]){NS.usou.ceu=1;NS.constel=(NS.constel+1)%4;NS.conT=0;tone(mtof(72+NS.constel*2),.4,{type:'sine',vol:.06});casaFeliz(.02);return true;}}
   return false;}
@@ -5062,11 +5099,11 @@ function cozinhaDraw(g){const J=g.jan;if(!J)return;const p=cozinhaPos(g),k=J.k0;
   if(casa.t<7&&casaDicaOk()){ctx.globalAlpha=.88+.12*Math.sin(T*5);ctx.textAlign='center';ctx.textBaseline='middle';label(save.bolo&&save.bolo.fatias>0?'👆 Toque no bolo para dar um pedaço ao Leo!':'👆 Toque no forninho para fazer um bolo!',VW/2,Math.max(70,VH*.1)+48,22,'#fff','rgba(74,40,14,.95)');ctx.globalAlpha=1;}}
 function cozinhaToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,I=(ix,iy)=>[J.ox+ix*k,J.oy+iy*k];
   if(decoToque(g,x,y))return true;
-  const o0=I(165,350),o1=I(390,630);if(x>o0[0]&&x<o1[0]&&y>o0[1]&&y<o1[1]){boloAbre();return true;}
+  const o0=I(165,350),o1=I(390,630);if(x>o0[0]&&x<o1[0]&&y>o0[1]&&y<o1[1]){if(!brincaTrava('cozinha'))boloAbre();return true;}
   const p=cozinhaPos(g);if(Math.abs(x-p.cx)<p.w*.7&&y>p.by-p.w*.75&&y<p.by+20*k){
     if(save.bolo&&save.bolo.fatias>0){if(casa.fatia)return true;save.bolo.fatias--;persist();casa.fatia={x0:p.cx,y0:p.by-p.w*.45,t:0,massa:save.bolo.massa,cob:save.bolo.cob};sfx.tap();casaFeliz(.08);
       falar(save.bolo.fatias>0?['Hmm, que delícia!','Mais um pedacinho!','Delicioso!'][ri(3)]:'Acabou! Vamos fazer outro?');}
-    else boloAbre();return true;}
+    else if(!brincaTrava('cozinha'))boloAbre();return true;}
   return false;}
 setInterval(()=>{if(BOLO.cv&&$('bolo').classList.contains('on'))boloDesenha(1/30);},33);
 
@@ -5555,7 +5592,7 @@ function climaNovo(g,sala){const c=casa.clima;if(!c||c==='sol')return;const J=g.
   if(fora&&c==='neve'){ctx.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<55;i++){const y=((i*.293+T*.12)%1)*VH,x=((i*.137)%1)*VW+Math.sin(T*1.3+i)*14;ctx.beginPath();ctx.arc(x,y,1.6+(i%3),0,TAU);ctx.fill();}}
   if(fora&&c==='vento'){for(let i=0;i<14;i++){const x=((i*.173+T*.22)%1)*VW*1.2-VW*.1,y=ceuY*.3+((i*.41)%1)*VH*.55+Math.sin(T*2+i)*18;ctx.save();ctx.translate(x,y);ctx.rotate(T*5+i);ctx.fillStyle=['#8BC34A','#CDDC39','#FFB74D','#A1887F'][i%4];ctx.beginPath();ctx.ellipse(0,0,7,3.5,0,0,TAU);ctx.fill();ctx.restore();}}
   ctx.restore();}
-function casaAcao(a,ja){if(mode!=='casa'||((casa.sala||'quarto')!=='quarto'&&!(a==='banho'&&casa.sala==='banheiro')))return;if(!ja){audioInit();sfx.tap();}
+function casaAcao(a,ja){if(mode!=='casa'||((casa.sala||'quarto')!=='quarto'&&!(a==='banho'&&casa.sala==='banheiro')))return;if(a==='banho'&&casa.sala==='banheiro'&&brincaTrava('banheiro'))return;if(!ja){audioInit();sfx.tap();}
   if(a==='historia'){casa.alvo=null;casa.pend=null;if(casa.acao==='bola')casa.acao=null;casa.acao='historia';casa.hist={p:0,f:0};show('casaBar',false);show('salaBar',false);show('casaSetas',false);falar(HIST_TXT[0].join(' '));document.querySelectorAll('#casaBar .cb').forEach(b=>b.classList.toggle('on',b.dataset.a===a));return;}
   if(!ja&&a!=='bola'&&Math.abs(casa.x-VW*.5)>8){ // primeiro o Leo volta andando para o meio
     casa.alvo=VW*.5;casa.pend=a;if(casa.acao==='bola')casa.acao=null;document.querySelectorAll('#casaBar .cb').forEach(b=>b.classList.toggle('on',b.dataset.a===a));return;}
@@ -5719,6 +5756,13 @@ function arcoCeu(g,fundo,sala,R4){const J=g.jan;if(!J)return;const m=arcoMasc(fu
 function decoChaoFrente(g){if(!g.jan)return;const sala=casa.sala||'quarto';
   if(sala==='arte'){const k=g.jan.k0;for(const [im,P,v] of [[DECO.urso_pintor,decoP('upin'),DC.upin],[DECO.coelha_avental,decoP('coel'),DC.coel]]){const p=dP(g,P),pu=v>0?Math.sin((.6-v)/.6*PI)*16*k:0;ctx.save();ctx.translate(0,-pu);dIm(im,p,true,v>0?Math.sin(T*18)*.05:Math.sin(T*1.2+P.x)*.01);ctx.restore();}}
   if(sala==='cozinha'){const k=g.jan.k0;{const p=dP(g,decoP('urso')),pu=DC.urso>0?Math.sin((.6-DC.urso)/.6*PI)*18*k:0;ctx.save();ctx.translate(0,-pu);dIm(DECO.urso_chef,p,true,DC.urso>0?Math.sin(T*18)*.05:0);ctx.restore();}}}
+// 1.37: na versão grátis, um cadeadinho balança em cima da brincadeira principal do cômodo (posições na arte 1400x781)
+const BRINCA_CAD={arte:[[305,262],[1075,440]],cozinha:[[277,330]],tv:[[1115,320]],brinquedos:[[1040,580]],jardim:[[405,500],[717,500],[997,500]],varanda:[[1050,260]]};
+const CAD_IM=new Image();CAD_IM.src='img/ui/cadeado.webp';
+function brincaCadeados(g,sala){if(completa()||!g.jan||!CAD_IM.width)return;let L=BRINCA_CAD[sala];
+  if(sala==='banheiro')L=[[(banX(g)-g.jan.ox)/g.jan.k0,560]];if(!L)return;
+  const h=Math.max(26,52*g.jan.k0),w=h*CAD_IM.width/CAD_IM.height;
+  L.forEach(([ix,iy],i)=>{const p=aP(g,ix,iy),b=Math.sin(T*2.4+i)*3;ctx.save();ctx.globalAlpha=.92;ctx.translate(p[0],p[1]+b);ctx.rotate(Math.sin(T*1.7+i)*.06);ctx.drawImage(CAD_IM,-w/2,-h/2,w,h);ctx.restore();});}
 function casaDraw(){const g=casaGeo(),im=CASA.quarto,sk=skinOf(save.sel);
   ctx.fillStyle='#f6e2c0';ctx.fillRect(0,0,VW,VH);
   const sala=casa.sala||'quarto',arte=sala!=='quarto',fundoS=sala==='arte'?CASA.atelie:sala==='cozinha'?CASA.cozinha:sala==='varanda'&&casa.clima!=='noite'&&VAR_DIA.width?VAR_DIA:SALA_IM[sala]||im,fundo=fundoS.width?fundoS:im;
@@ -5726,6 +5770,7 @@ function casaDraw(){const g=casaGeo(),im=CASA.quarto,sk=skinOf(save.sel);
     if(casa.clima==='arco'&&(sala==='jardim'||sala==='varanda'))arcoCeu(g,fundo,sala,[(VW-w)/2,(VH-h)*.7,w,h]);}
   const portaV=!arte||sala==='cozinha'&&casa.sk;if(portaV)casaPorta(g,'fora');
   casaClimaDraw(g);if(portaV)casaPorta(g,'folha');if(sala==='arte')casaArteDraw(g);else if(sala==='cozinha')cozinhaDraw(g);else if(SALA_IM[sala])salaNovaDraw(g,sala);
+  brincaCadeados(g,sala);
   const x=casa.x,fy=g.fy,S2=g.s;
   // porta-retrato da família na parede, boneca da Sara e o coelhinho no chão
   if(!arte){casaDecor(g);
@@ -6115,14 +6160,19 @@ function buildShop(){
   const list=(shopTab==='L'?SKINS:ACCS).slice().sort((a,b)=>a.need-b.need);
   for(const s of list){
     const isL=shopTab==='L', own=isL?save.owned.includes(s.id):save.accOwned.includes(s.id), sel=isL?save.sel===s.id:save.acc===s.id;
+    if(s.trofeu&&!own){const el=document.createElement('button');el.className='card trof';const c=document.createElement('canvas');c.width=300;c.height=250;el.appendChild(c);
+      setTimeout(()=>{const x=c.getContext('2d');x.save();x.translate(0,22);drawLeopardFit(x,262,228,s,still({acc:''}),1.7,8);x.restore();},list.indexOf(s)*12);
+      const b=document.createElement('b');b.textContent=s.name;el.appendChild(b);const sm=document.createElement('small');sm.textContent='🏆 Prêmio';el.appendChild(sm);
+      el.addEventListener('click',()=>{audioInit();sfx.bonk();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');$('shopMsg').textContent='O Campeão não se compra: ele é o prêmio de quem termina as 6 fases da Aventura!';});
+      g.appendChild(el);continue;} // 1.37
     const pago=!own&&!itemLivre(isL?'L':'A',s.id);
-    const el=document.createElement('button');el.className='card '+(sel?'sel':own?'own':pago?'pago':'lock');
+    const el=document.createElement('button');el.className='card '+(sel?'sel':own?'own':pago?'pago':'compra'); // 1.37: o que dá para comprar aparece colorido e com nome (antes era sombra cinza com "???")
     const c=document.createElement('canvas');c.width=300;c.height=250;
     {const sk2=isL?s:skinOf(save.sel),pp=still(isL?{acc:save.acc}:{acc:s.id}),i2=list.indexOf(s);
      // desenha os cartões aos poucos: a primeira pintura de cada cor custa alguns ms
      setTimeout(()=>{const x=c.getContext('2d');x.save();x.translate(0,22);drawLeopardFit(x,262,228,sk2,pp,isL?1.7:1.55,8);x.restore();},i2*12);} // o canto de cima à direita é da folhinha do cartão: o leopardo (e o chapéu) não passam por cima dela
     el.appendChild(c);
-    const b=document.createElement('b');b.textContent=own||pago?s.name:'???';el.appendChild(b);
+    const b=document.createElement('b');b.textContent=s.name;el.appendChild(b);
     if(pago){el.insertAdjacentHTML('beforeend','<span class="faixa">Versão completa</span>'+CAD());
       const sm2=document.createElement('small');sm2.innerHTML=GS()+' '+s.need;el.appendChild(sm2);
       el.addEventListener('click',()=>{audioInit();previaPaga(isL?'L':'A',s);});g.appendChild(el);continue;}
@@ -6192,13 +6242,15 @@ function buildUpg(g){
 }
 /* prêmios: só pela loja */
 let unlockCur=null;const unlockCtx=$('unlockCv').getContext('2d');
-function showUnlock(u){
+function showUnlock(u,tit){
   unlockCur=u;
-  $('unlockTitle').textContent=u.t==='skin'?(u.o.special?'💖 Leopardinha especial!':'🎉 Leopardo novo!'):'🎁 Acessório novo!';
+  $('unlockTitle').textContent=tit||(u.t==='skin'?(u.o.special?'💖 Leopardinha especial!':'🎉 Leopardo novo!'):'🎁 Acessório novo!');
   $('unlockName').textContent=u.o.name; show('unlock',true); sfx.yay(); confetti(); updateHud();
 }
 let resMode='corrida',resNext=null;
+const AMOSTRA={on:null};
 function showResult(emoji,title,text,party){
+  if(AMOSTRA.on&&AMOSTRA.on===mode&&!completa())text+='<br><span class="amostraTxt">Essa foi a partida para experimentar. '+AMOSTRA_MODOS[mode]+' à vontade faz parte da versão completa.</span>'; // 1.37
   pops=[]; // 1.35 (polimento): nenhum aviso da fase fica aparecendo atrás do resultado
   $('resRank').style.display='none';
   if(mode!=='aventura'||!race.done) resNext=null;
@@ -6318,34 +6370,81 @@ const completa=()=>!LOJA||!!save.completa;
 const FASES_GRATIS=['floresta','praia'];
 const faseLivre=id=>completa()||FASES_GRATIS.includes(id);
 const hojeStr=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-function modoLivre(m){if(completa())return true;if(m==='corrida'||m==='chuva'||m==='infinito')return false;if(m==='balao')return save.balaoDia!==hojeStr();return true;}
-function salaLivre(id){return completa()||id==='quarto';}
+// 1.37: amostra: a primeira partida de Corrida e de Chuva de frutas é grátis (save.amostra marca a que já foi)
+const AMOSTRA_MODOS={corrida:'A Corrida',chuva:'A Chuva de frutas'};
+const amostraLivre=m=>!completa()&&!!AMOSTRA_MODOS[m]&&!(save.amostra&&save.amostra[m]);
+function modoLivre(m){if(completa())return true;if(AMOSTRA_MODOS[m])return amostraLivre(m);if(m==='infinito')return false;if(m==='balao')return save.balaoDia!==hojeStr();return true;}
+function salaLivre(id){return true;} // 1.37: na versão grátis a criança entra em todos os cômodos para olhar e brincar com os enfeites; a brincadeira principal de cada um pede a versão completa (brincaTrava)
+const BRINCA_TXT={arte:'Pintar no Ateliê faz parte da versão completa.',cozinha:'Fazer bolo faz parte da versão completa.',banheiro:'O banho de espuma faz parte da versão completa.',tv:'Ver desenho na TV faz parte da versão completa.',brinquedos:'A torre de blocos faz parte da versão completa.',jardim:'Plantar no jardim faz parte da versão completa.',varanda:'A luneta faz parte da versão completa.'};
+function brincaTrava(sala){if(completa())return false;abreCompleta(BRINCA_TXT[sala]||'Essa brincadeira faz parte da versão completa.');return true;}
 // na versão grátis: Leo e os 4 primeiros leopardos, os 4 primeiros acessórios e o nível 1 de Ímã, Estrela e Baú
 const ITENS_GRATIS={L:['leo','neve','rosa','azul','verde'],A:['laco','oculos','festa','cachecol'],U:['ima','estrela','bau']};
 function itemLivre(tipo,id,nivel){if(completa())return true;if(tipo==='U')return ITENS_GRATIS.U.includes(id)&&(nivel|0)===0;return ITENS_GRATIS[tipo].includes(id);}
 // prévia do item pago: o leopardo correndo, ou o leopardo da criança usando o acessório
 const PREVIA={on:null};
 function previaPaga(tipo,item){PREVIA.on={tipo,item};$('cmpCad').hidden=true;$('cmpCv').hidden=false;
-  abreCompleta(tipo==='L'?'Esse leopardo é da versão completa.':'Esse acessório é da versão completa.');$('cmpKidTit').textContent='Quer '+(ARTIGO[item.id]||'o')+' '+item.name+'?';}
+  abreCompleta(tipo==='L'?'Esse leopardo faz parte da versão completa.':'Esse acessório faz parte da versão completa.');$('cmpKidTit').textContent=item.name;} // 1.37: só o nome (antes "Quer o Pêssego?": pergunta direta à criança, que a política de famílias desaconselha)
 const ARTIGO={rosa:'a',roxo:'a',noite:'a',menta:'a',galax:'a',bianca:'a',sara:'a',oculos:'os',gravata:'a',flores:'a',fones:'os',capa:'a',coracao:'os',asas:'as',coleira:'a',flor:'a',coroinha:'a',presilha:'a',borboleta:'a',medalha:'a',bolsinha:'a'};
 function previaDesenha(){const P=PREVIA.on;if(!P||!$('completa').classList.contains('on')||$('cmpKid').hidden)return;const c=$('cmpCv').getContext('2d');
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,360,260);c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(180,238,90,12,0,0,TAU);c.fill();
   const sk=P.tipo==='L'?P.item:skinOf(save.sel);drawLeopard(c,185,236,1.45,sk,{phase:T*9,air:false,vy:0,stumble:0,blink:leo.blink,t:T,acc:P.tipo==='A'?P.item.id:(save.acc||'')});}
-function vitrine(){const v=$('cmpVit');if(v.dataset.ok)return;v.dataset.ok=1;
-  [['L','tigre'],['L','galax'],['L','sara'],['A','asas'],['A','mago']].forEach(([t,id],i)=>{const c=document.createElement('canvas');c.width=300;c.height=250;v.appendChild(c);
-    const it=(t==='L'?SKINS:ACCS).find(x=>x.id===id);if(!it)return;
-    setTimeout(()=>drawLeopardFit(c.getContext('2d'),300,250,t==='L'?it:skinOf('leo'),still({acc:t==='A'?id:''}),1.7,8),i*15);});}
+// 1.37: o que a compra libera, com fotos do próprio jogo (img/ui/vitrine) e alguns leopardos; a faixa anda sozinha e dá para arrastar
+const VITRINE=[['img/ui/vitrine/savana.webp','Savana'],['img/ui/vitrine/neve.webp','Neve'],['img/ui/vitrine/mistica.webp','Floresta Mística'],['img/ui/vitrine/doces.webp','Terra dos Doces'],
+  ['img/ui/vitrine/corrida.webp','Corrida'],['img/ui/vitrine/chuva.webp','Chuva de frutas'],['img/ui/vitrine/cozinha.webp','Cozinha de bolos'],['img/ui/vitrine/arte.webp','Ateliê de pintura'],
+  ['img/ui/vitrine/banheiro.webp','Banheiro'],['img/ui/vitrine/brinquedos.webp','Brinquedos'],['img/ui/vitrine/tv.webp','Sala da TV'],['img/ui/vitrine/jardim.webp','Jardim'],['img/ui/vitrine/varanda.webp','Varanda'],
+  ['L','galax'],['L','sara'],['L','tigre'],['A','asas']];
+function vitrine(){const v=$('cmpVit'),tr=v.firstElementChild;
+  const nL=SKINS.filter(q=>!q.trofeu&&!ITENS_GRATIS.L.includes(q.id)).length,nA=ACCS.filter(q=>!ITENS_GRATIS.A.includes(q.id)).length;
+  $('cmpLista').innerHTML='<li>4 fases novas na Aventura</li><li>Corrida, Chuva de frutas e Corrida sem fim</li><li>Balão à vontade (no grátis, 1 vez por dia)</li>'+
+    '<li>7 cômodos da Casinha e o esconde-esconde</li><li>'+nL+' leopardos e '+nA+' acessórios para ganhar</li><li>Presente na hora: um leopardo à escolha e '+PRESENTE_OURO+' dourados</li>';
+  if(!v.dataset.ok){v.dataset.ok=1;
+    for(let k=0;k<2;k++)VITRINE.forEach(([a,b],i)=>{const f=document.createElement('figure');let el;
+      if(a==='L'||a==='A'){el=document.createElement('canvas');el.width=300;el.height=250;const it=(a==='L'?SKINS:ACCS).find(x=>x.id===b);
+        if(it)setTimeout(()=>drawLeopardFit(el.getContext('2d'),300,250,a==='L'?it:skinOf('leo'),still({acc:a==='A'?b:''}),1.7,8),i*15);b=it?it.name:'';}
+      else{el=document.createElement('img');el.src=a;el.alt='';el.loading='lazy';}
+      const c=document.createElement('figcaption');c.textContent=b;f.append(el,c);tr.appendChild(f);});
+    let mao=false;v.addEventListener('pointerdown',()=>mao=true);addEventListener('pointerup',()=>{mao=false;VIT.pos=v.scrollLeft;});
+    const roda=()=>{if(!mao&&!document.hidden&&$('completa').classList.contains('on')&&!$('cmpPais').hidden&&!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+        if(Math.abs(v.scrollLeft-VIT.pos)>2)VIT.pos=v.scrollLeft; // arrastou com o dedo/roda do mouse
+        VIT.pos+=.6;const meio=tr.scrollWidth/2;if(VIT.pos>=meio)VIT.pos-=meio;v.scrollLeft=VIT.pos;}
+      requestAnimationFrame(roda);};requestAnimationFrame(roda);}
+  VIT.pos=0;v.scrollLeft=0;}
+const VIT={pos:0};
 const CAD=()=>'<i class="cad"><img class="ic" src="img/ui/cadeado.webp" alt=""></i>'; // cadeado no desenho novo (o mesmo da loja e dos cômodos)
 function pintaCadeados(){
   [['mCo','corrida'],['mCh','chuva'],['mIn','infinito'],['mBa','balao']].forEach(([id,m])=>{const b=$(id);if(!b)return;const pago=!modoLivre(m);b.classList.toggle('pago',pago);
-    const c=b.querySelector('.cad');if(pago&&!c)b.insertAdjacentHTML('beforeend',CAD());else if(!pago&&c)c.remove();});
+    const c=b.querySelector('.cad');if(pago&&!c)b.insertAdjacentHTML('beforeend',CAD());else if(!pago&&c)c.remove();
+    const am=amostraLivre(m),e=b.querySelector('.exp');if(am&&!e)b.insertAdjacentHTML('beforeend','<i class="exp">Experimente!</i>');else if(!am&&e)e.remove();});
   document.querySelectorAll('.fase').forEach(b=>{const pago=!faseLivre(b.dataset.id),tr=pago||b.classList.contains('lock');b.classList.toggle('pago',pago);
     const c=b.querySelector('.cad');if(tr&&!c)b.insertAdjacentHTML('beforeend',CAD());else if(!tr&&c)c.remove();});} // trancada por ★★ também ganha o selo de cadeado
 function abreCompleta(txt){if(!PREVIA.on||!txt||!/leopardo|acessório/.test(txt)){PREVIA.on=null;$('cmpCad').hidden=false;$('cmpCv').hidden=true;$('cmpKidTit').textContent='Versão completa';}
-  $('cmpKidTxt').textContent=txt||'Essa brincadeira é da versão completa.';$('cmpKid').hidden=false;$('cmpPais').hidden=true;$('cmpMsg').textContent='';show('completa',true);sfx.tap();falar('Peça para um adulto!');}
+  $('cmpKidTxt').textContent=txt||'Essa brincadeira faz parte da versão completa.';$('cmpKid').hidden=false;$('cmpPais').hidden=true;$('cmpMsg').textContent='';show('completa',true);sfx.tap();} // 1.37: sem "Peça para um adulto!"
 function compraPais(){try{vitrine();}catch(e){}codFecha();$('cmpKid').hidden=true;$('cmpPais').hidden=false;$('cmpMsg').textContent='';COMPRA.mostraPreco();show('completa',true);
   if(window.LeoLoja&&!COMPRA.preco)LeoLoja.preco().then(p=>{if(p){COMPRA.preco=p;COMPRA.mostraPreco();}}).catch(()=>{});}
-function liberaCompleta(){save.completa=true;persist();pintaCadeados();buildFases();if(state==='shop')buildShop();sfx.yay();}
+function liberaCompleta(){const novo=!save.completa;save.completa=true;
+  // 1.37: presente na hora da compra: +100 dourados e um leopardo à escolha (uma vez só; fica pendente até a criança escolher)
+  if(!save.presente){save.presente=1;save.presentePend=1;save.gold+=PRESENTE_OURO;if(PREVIA.on)save.presenteQuer=PREVIA.on.tipo+':'+PREVIA.on.item.id;}
+  persist();pintaCadeados();buildFases();if(state==='shop')buildShop();updateHud(true);if(novo||save.presentePend)sfx.yay();}
+const PRESENTE_OURO=100;
+// leopardos que podem ser o presente: os da versão completa que a criança ainda não tem (as especiais e o troféu ficam de fora: são metas)
+const presenteLista=()=>SKINS.filter(s=>!s.special&&!s.trofeu&&!ITENS_GRATIS.L.includes(s.id)&&!save.owned.includes(s.id));
+function presenteAbre(){const g=$('presGrid');g.innerHTML='';const L=presenteLista();
+  if(!L.length){save.presentePend=0;persist();return;}
+  const [qt,qid]=String(save.presenteQuer||'').split(':');
+  // ela estava olhando um acessório: ganha esse acessório junto
+  let extra='';if(qt==='A'&&!save.accOwned.includes(qid)){const a=ACCS.find(x=>x.id===qid);if(a){save.accOwned.push(a.id);save.acc=a.id;extra=' E '+(ARTIGO[a.id]||'o')+' '+a.name+' já é seu!';}}
+  $('presTxt').textContent='Agora o jogo inteiro é seu. Escolha um leopardo de presente!'+extra;$('presOuro').textContent=PRESENTE_OURO;
+  L.forEach((s,i)=>{const b=document.createElement('button');if(qt==='L'&&qid===s.id)b.className='quer';
+    const c=document.createElement('canvas');c.width=300;c.height=250;b.appendChild(c);const n=document.createElement('span');n.textContent=s.name;b.appendChild(n);
+    setTimeout(()=>drawLeopardFit(c.getContext('2d'),300,250,s,still({acc:''}),1.7,8),i*14);
+    b.addEventListener('click',()=>{if(!save.presentePend)return;audioInit();save.presentePend=0;delete save.presenteQuer;if(!save.owned.includes(s.id))save.owned.push(s.id);persist();
+      show('presente',false);showUnlock({t:'skin',o:s},'🎁 Seu presente!');});
+    g.appendChild(b);});
+  persist();show('presente',true);sfx.yay();confetti();}
+// abre o presente quando a criança estiver num lugar calmo (menu, loja ou Casinha), sem nenhuma janela da compra por cima
+setInterval(()=>{if(!save.presentePend||$('presente').classList.contains('on'))return;
+  if(['completa','portao','pais','unlock','config','descanso'].some(id=>{const e=$(id);return e&&e.classList.contains('on');}))return;
+  if(state==='menu'||state==='shop'||(state==='play'&&mode==='casa'))presenteAbre();},800);
 const COMPRA={preco:'',ocupado:false,
   mostraPreco(){const p=COMPRA.preco;$('cmpPreco').textContent=p?' de '+p:'';$('cmpCompra').textContent=p?'Comprar por '+p:'Comprar';}, // o preço vem da Google Play (já formatado na moeda do aparelho)
   faz(acao){const msg=$('cmpMsg');if(COMPRA.ocupado)return;
@@ -6483,6 +6582,7 @@ $('pausaOk').addEventListener('click',pausaSai);
 // na Casinha, volta ao menu. No menu devolve false: aí o app pergunta se quer mesmo sair.
 function voltarAndroid(){const on=id=>{const e=$(id);return !!(e&&e.classList.contains('on'));},clica=id=>{const e=$(id);if(e)e.click();return true;};
   if(on('descanso'))return true; // a criança não sai do descanso pelo voltar
+  if(on('presente'))return true; // 1.37: o presente só fecha quando a criança escolhe o leopardo
   if(on('portao'))return clica('portaoSai');
   if(on('completa')){if(!$('cmpCod').hidden){codFecha();return true;}return clica($('cmpPais').hidden?'cmpVolta':'cmpFecha');}
   if(on('pais'))return clica('paisSai');
