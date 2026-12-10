@@ -4254,7 +4254,7 @@ function rodaDraw(g,parte){const G=rodaGeo(g),r=DECO.roda,pe=DECO.roda_pe;if(!G|
 const DECO_ARR={arte:['upin','coel'],cozinha:['urso','gata']};
 function decoP(k){const s=save.decoPos&&save.decoPos[k];return s?Object.assign({},DECO_POS[k],s):DECO_POS[k];}
 const GIZ=[['sol',[0,0,200,195],480,412,112],['arco',[204,0,300,173],625,426,98],['casa',[508,0,160,225],752,406,122],['leo',[672,0,240,171],856,412,86],
-  ['cor',[916,0,60,59],560,530,28],['estrela',[980,0,60,59],700,404,24],['estrela2',[1044,0,64,63],690,534,30],['flor',[1112,0,60,84],606,526,40]];
+  ['cor',[916,0,60,59],762,540,28],['estrela',[980,0,60,59],700,404,24],['estrela2',[1044,0,64,63],690,534,30],['flor',[1112,0,60,84],824,528,40]]; // 1.38 (A1): coração e flor saíram de trás da rodinha do porquinho
 // bailarina dentro da caixinha (fração da imagem da caixa): centro dos pés e altura
 const BAIL={x:.4825,y:.6306,h:.3403};
 // portinha do cuco (fração da imagem)
@@ -6730,7 +6730,7 @@ $('cfgBtn').addEventListener('click',()=>{audioInit();sfx.tap();if(state!=='play
 $('vfx').addEventListener('input',e=>{save.vfx=e.target.value/100;$('vfxN').textContent=e.target.value;paintSlider(e.target);dirty=true;
   const n=performance.now();if(n-vfxT>140){vfxT=n;audioInit();sfx.get(ri(5));}});
 $('vmus').addEventListener('input',e=>{save.vmus=e.target.value/100;$('vmusN').textContent=e.target.value;paintSlider(e.target);dirty=true;audioInit();musicVolume();});
-for(const b of [$('difF'),$('difN'),$('difD')]) b.addEventListener('click',()=>{save.dif=b.dataset.d;persist();sfx.tap();syncCfg();paintMenu();});
+for(const b of [$('difF'),$('difN'),$('difD')]) b.addEventListener('click',()=>{const m0=maxLives();save.dif=b.dataset.d;persist();sfx.tap();syncCfg();paintMenu();if(typeof lives==='number'&&maxLives()!==m0)lives=clamp(lives+maxLives()-m0,1,maxLives());}); // 1.38 (D1): trocar a dificuldade no meio da fase acerta as vidas
 document.querySelectorAll('.quals .dif').forEach(b=>b.addEventListener('click',()=>{save.graf=b.dataset.q;if(save.graf==='auto'){QUAL=1;save.qualAuto=1;}resolucao();persist();sfx.tap();syncCfg();}));
 $('cfgOk').addEventListener('click',()=>{persist();sfx.tap();paintMenu();setState(cfgBack);});
 rolaSeta($('cfgIn'),.4,()=>-16);rolaSeta($('artePags'));rolaSeta($('helpBox').querySelector('.hmais .hbody'));
