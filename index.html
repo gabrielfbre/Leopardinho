@@ -568,6 +568,7 @@
   #config .quals .dif:not(.on){filter:saturate(.7) brightness(.92)}
   #config .cfgBot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:4px}
   #config .hbtn{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;box-shadow:none;border:0;color:#FFF3D6;text-shadow:var(--ol);font-size:16px;padding:.55em 1.2em .65em;margin:0}
+  @media (max-height:470px){#config .panel.cfg{padding-top:2.6vh;padding-bottom:4.5vh}#config .cfg h2{padding:.6em 1.4em .45em;font-size:22px}#config .cfgBot{margin-top:0}#config #cfgOk{font-size:15px!important;margin-bottom:2px!important}#config .hbtn{font-size:14px}} /* 1.38 (T7) */
   #cfgOk{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:7.4em;aspect-ratio:720/342;padding:0 0 .1em .35em;font-size:18px;margin:0}
   #config .ver,#config .cred{color:#F6E7CC;text-shadow:0 1px 0 #5b3a1e}
   #config .cred{max-width:560px;font-size:9px;padding-bottom:0} /* 1.33: crédito da fonte cabe na tábua (antes ficava abaixo dela) */
@@ -586,7 +587,8 @@
   .hmais .hbody{background:rgba(255,255,255,.55);border-color:#eadcc3;margin-top:4px;max-height:none}
   #helpOk{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:8em;aspect-ratio:720/342;padding:0 0 .1em .35em;font-size:19px}
   @media (max-width:520px){.cjGrid{grid-template-columns:1fr}.cjGrid img{max-height:none}}
-  @media (max-height:520px) and (min-width:640px){.cjGrid{grid-template-columns:repeat(4,1fr);gap:6px 10px}.cjGrid img{max-height:30vh}#helpBox .panel.help{padding:4vh 6% 3vh}#helpBox .panel.help h2{font-size:24px}}
+  @media (max-height:520px) and (min-width:640px){.cjGrid{grid-template-columns:repeat(4,1fr);gap:6px 10px}.cjGrid img{max-height:25vh}#helpBox .panel.help{padding:4vh 6% 3vh}#helpBox .panel.help h2{font-size:24px}#helpBox .panel.help>h2{font-size:21px;padding:.55em 1.4em .4em}#helpBox #helpOk{font-size:15px;margin-bottom:2px!important}} /* 1.38 (T2): cabe sem rolar */
+  @media (max-height:380px) and (min-width:600px){.cjGrid figcaption{font-size:13px;line-height:1.12}.cjGrid figcaption small{font-size:11.5px}.cjGrid{gap:4px 8px}} /* 1.38 (T2) */
 
   /* 1.33: Álbum em livro aberto (img/ui/livro.webp) */
   #album{background:rgba(12,60,36,.62);backdrop-filter:blur(3px)}
@@ -702,7 +704,7 @@
   #helpBox .hmais[open]{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   #helpBox .panel.help:has(.hmais[open]) .cjGrid{display:none}
   #helpBox .panel.help:has(.hmais[open]){height:min(94vh,620px)}
-  #helpBox .hmais .hbody{background:none;border:0;border-radius:0;padding:4px 2px;max-height:calc(min(94vh,620px) - 255px);overflow-y:auto;color:#5b3a1e;scrollbar-width:thin;scrollbar-color:#b88d5e transparent}
+  #helpBox .hmais .hbody{background:none;border:0;border-radius:0;padding:4px 38px 4px 2px;max-height:calc(min(94vh,620px) - 255px);overflow-y:auto;color:#5b3a1e;scrollbar-width:thin;scrollbar-color:#b88d5e transparent}
   #helpBox .hmais .hbody>b,#helpBox .hmais .hcols b{display:block;color:#8a4b1c;font-size:15px;margin-top:4px;border-bottom:2px dashed rgba(138,75,28,.25);padding-bottom:2px}
   #helpBox .hmais .hbody li b{display:inline;border:0;color:#5b3a1e;font-size:inherit}
   #helpBox .hmais ul{margin:4px 0 6px;padding-left:18px}
@@ -1068,7 +1070,6 @@
       <button class="dif" data-q="media"><b>Média</b><small>Equilíbrio.</small></button>
       <button class="dif" data-q="leve"><b>Leve</b><small>Para aparelhos lentos.</small></button>
     </div>
-    <div class="cfgBot"><button class="big hbtn" id="cfgHelp">Como jogar</button><button class="big hbtn" id="cfgPais">Área dos pais</button><button class="big" id="cfgOk">Pronto</button></div>
     <!--DEV-INICIO (sai da versão da loja)-->
     <div id="devBox">
       <div class="dtit">🛠️ Modo desenvolvedor</div>
@@ -1083,7 +1084,10 @@
     <!--DEV-FIM-->
     <div class="ver" id="ver">versão 1.37</div>
     <div class="cred">Fonte Fredoka: Copyright 2016 The Fredoka Project Authors, licenciada sob a SIL Open Font License 1.1 (texto completo em fonts/OFL.txt).</div>
-  </div></div>
+  </div>
+    <!-- 1.38 (T7): botões fora da rolagem, sempre à vista -->
+    <div class="cfgBot"><button class="big hbtn" id="cfgHelp">Como jogar</button><button class="big hbtn" id="cfgPais">Área dos pais</button><button class="big" id="cfgOk">Pronto</button></div>
+  </div>
 </div>
 
 <div class="overlay" id="helpBox">
@@ -1120,6 +1124,12 @@
       <li><b>Melhorias para sempre:</b> valem em todas as partidas.</li></ul>
       <b>⭐ Fases</b>
       <ul><li>Termine a fase pegando pelo menos 60% das frutas (★★) para liberar a próxima.</li></ul>
+      <b>🎈 Outros jeitos de brincar</b>
+      <ul><li><b>🏁 Corrida:</b> apostar corrida com outros bichinhos. Chegue em 1º para ganhar o troféu.</li>
+      <li><b>♾️ Corrida sem fim:</b> correr o máximo que der e bater o próprio recorde.</li>
+      <li><b>🍎 Chuva de frutas:</b> pegue as frutas que caem do céu e fuja das pedrinhas.</li>
+      <li><b>🎈 Balão:</b> segure o dedo na tela (ou <kbd>Espaço</kbd>) para subir; solte para descer.</li>
+      <li><b>🏠 Casinha:</b> o lar do Leo. Toque nas coisas dos cômodos para brincar, cozinhar, pintar e achar a Sara no esconde-esconde.</li></ul>
     </div></details>
     <button class="big" id="helpOk">Entendi!</button>
   </div>
@@ -6399,7 +6409,7 @@ function txtCompra(el){el.textContent='Comprar? Toque de novo';if(el.scrollWidth
 const ROLA=[];
 function rolaSeta(el,dx,sobe){if(!el||ROLA.some(r=>r.el===el))return;const b=document.createElement('button');b.className='rolaSeta';b.setAttribute('aria-label','Ver mais');document.body.appendChild(b);
   const r={el,b,dx:dx||0,sobe};ROLA.push(r);b.addEventListener('click',e=>{e.stopPropagation();el.scrollBy({top:el.clientHeight*.7,behavior:'smooth'});});el.addEventListener('scroll',rolaUpd,{passive:true});}
-function rolaUpd(){for(const r of ROLA){const e=r.el,q=e.getBoundingClientRect(),on=q.width>0&&q.height>0&&e.scrollHeight-e.scrollTop-e.clientHeight>10;
+function rolaUpd(){for(const r of ROLA){const e=r.el,q=e.getBoundingClientRect(),on=q.width>0&&q.height>0&&!e.closest('details:not([open])')&&e.scrollHeight-e.scrollTop-e.clientHeight>10;
   r.b.classList.toggle('on',on);if(on){r.b.style.left=(q.left+q.width/2+(Math.abs(r.dx)<1?r.dx*q.width:r.dx))+'px';r.b.style.top=(q.bottom-(r.sobe?r.sobe():0))+'px';}}}
 setInterval(rolaUpd,350);addEventListener('resize',rolaUpd);
 function askBuy(el,lbl,txt,ok){ if(!el.classList.contains('ask')){el.classList.add('ask');const old=lbl.innerHTML;txtCompra(lbl);sfx.tap();clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('ask');lbl.innerHTML=old;},3000);return;} ok(); }
@@ -6733,7 +6743,7 @@ $('vmus').addEventListener('input',e=>{save.vmus=e.target.value/100;$('vmusN').t
 for(const b of [$('difF'),$('difN'),$('difD')]) b.addEventListener('click',()=>{const m0=maxLives();save.dif=b.dataset.d;persist();sfx.tap();syncCfg();paintMenu();if(typeof lives==='number'&&maxLives()!==m0)lives=clamp(lives+maxLives()-m0,1,maxLives());}); // 1.38 (D1): trocar a dificuldade no meio da fase acerta as vidas
 document.querySelectorAll('.quals .dif').forEach(b=>b.addEventListener('click',()=>{save.graf=b.dataset.q;if(save.graf==='auto'){QUAL=1;save.qualAuto=1;}resolucao();persist();sfx.tap();syncCfg();}));
 $('cfgOk').addEventListener('click',()=>{persist();sfx.tap();paintMenu();setState(cfgBack);});
-rolaSeta($('cfgIn'),.4,()=>-16);rolaSeta($('artePags'));rolaSeta($('helpBox').querySelector('.hmais .hbody'));
+rolaSeta($('cfgIn'),.4,()=>-16);rolaSeta($('artePags'));rolaSeta($('helpBox').querySelector('.hmais .hbody'),.47); /* 1.38 (T2): seta no canto, fora do texto */
 rolaSeta($('boloBtns'),0,()=>{const k=$('boloBtns').querySelector('button.ok');return k?k.offsetHeight+6:0;}); // no bolo, acima do botão "Pronto", que fica preso embaixo
 {const hm=$('helpBox').querySelector('.hmais');hm.addEventListener('toggle',()=>{hm.querySelector('summary').textContent=hm.open?'Voltar aos quadrinhos ▴':'Mais detalhes ▾';$('helpBox').querySelector('.panel').scrollTop=0;ajudaAltura();});
   addEventListener('resize',ajudaAltura);}
