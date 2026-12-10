@@ -882,6 +882,28 @@
   #escBtn.on{box-shadow:none;filter:drop-shadow(0 0 6px #FFE27A) drop-shadow(0 0 10px #FFE27A)}
   .pill,.next{background:url(img/ui/plaquinha_hud.webp?v=a1) center/100% 100% no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 2px 0 rgba(80,48,20,.45))}
   .pill .ic{width:1.25em;height:1.25em}
+  /* 1.38: álbum com capítulos (marcadores coloridos), dica de onde achar, figurinha nova que "cola" e figurinhas douradas das fases pagas */
+  #album .pg{grid-template-rows:auto repeat(3,minmax(0,1fr))}
+  @media (max-height:520px){#album .pg{grid-template-rows:auto repeat(2,minmax(0,1fr))}}
+  #album .capT{grid-column:1/-1;justify-self:center;background:var(--c);color:#fff;font-weight:900;font-size:clamp(11px,1.6vw,16px);padding:.12em .9em .18em;border-radius:6px 6px 14px 14px;box-shadow:0 2px 0 rgba(0,0,0,.18);text-shadow:0 1px 0 rgba(0,0,0,.25);white-space:nowrap;line-height:1.2}
+  #album .capT i{font-style:normal;font-weight:800;font-size:.8em;margin-left:.3em;background:rgba(255,255,255,.28);border-radius:99px;padding:0 .45em}
+  #album .fig{position:relative}#album .fig.off{cursor:pointer}
+  #album .fig .onde{position:absolute;right:-6px;top:-7px;font-style:normal;font-size:clamp(11px,1.6vw,17px);background:#fff;border-radius:50%;width:1.55em;height:1.55em;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(80,50,20,.35);z-index:1}
+  #album .fig.ouro:not(.off){background:linear-gradient(160deg,#FFF6CF,#FFE08A);border-color:#F2C14E;box-shadow:0 0 0 2px #FFE7A3,0 2px 6px rgba(200,140,20,.55)}
+  #album .fig.ouro.off{border-color:#E0B54A;background:rgba(255,246,207,.8)}
+  #album .fig.ouro:not(.off)::before{content:'';position:absolute;inset:0;border-radius:8px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.8) 48%,transparent 60%);background-size:250% 100%;animation:figBrilho 3.2s linear infinite;pointer-events:none;z-index:1}
+  @keyframes figBrilho{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+  #album .fig.nova{animation:figCola .7s cubic-bezier(.3,1.5,.5,1) .25s both;z-index:2}
+  @keyframes figCola{0%{transform:scale(1.6) rotate(-14deg);opacity:0}100%{transform:rotate(var(--r,0deg));opacity:1}}
+  #album .fig .novaTag{position:absolute;left:50%;top:-9px;transform:translateX(-50%) rotate(-5deg);background:#FF5F8F;color:#fff;font-style:normal;font-weight:900;font-size:clamp(8px,1.2vw,12px);border-radius:99px;padding:0 .5em;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:2}
+  #album .marcas{position:absolute;left:-4.4%;top:5%;width:5.4%;height:35%;display:flex;flex-direction:column;gap:5%;z-index:0}
+  #album .marcas button{flex:1;border:0;padding:0 20% 0 0;border-radius:10px 0 0 10px;background:var(--c);box-shadow:-2px 2px 0 rgba(0,0,0,.22);cursor:pointer;font-size:clamp(11px,1.7vw,20px);display:flex;align-items:center;justify-content:center;position:relative;filter:saturate(.7) brightness(.93);transform:translateX(22%);transition:transform .15s}
+  #album .marcas button.on{filter:none;transform:translateX(0)}
+  #album .marcas button i{position:absolute;left:-4px;top:-5px;font-style:normal;font-weight:900;font-size:.55em;background:#fff;color:#2f8a3a;border-radius:50%;width:1.35em;height:1.35em;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  #album .albOnde{position:absolute;left:50%;bottom:1.5%;transform:translateX(-50%);background:#FFF8E7;border:3px solid #C9A26B;border-radius:14px;padding:.3em .9em;font-weight:800;color:#5b3a1e;font-size:clamp(12px,1.8vw,17px);white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:5;display:flex;gap:.45em;align-items:center}
+  #album .albOnde[hidden]{display:none}
+  #album .albOnde.pula{animation:ondePula .35s ease-out}
+  @keyframes ondePula{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}
 </style>
 </head>
 <body>
@@ -1013,7 +1035,8 @@
     <h2>Álbum de figurinhas</h2>
     <p class="albSub">Figurinhas que você já ganhou: <b id="albumCount"></b> · <span id="albPremio"></span></p>
     <div class="livro"><div class="figs pg" id="albumGrid"></div><div class="figs pg" id="albumGrid2"></div>
-      <button class="seta esq" id="albPrev" aria-label="Página anterior"></button><button class="seta dir" id="albNext" aria-label="Próxima página"></button></div>
+      <button class="seta esq" id="albPrev" aria-label="Página anterior"></button><button class="seta dir" id="albNext" aria-label="Próxima página"></button>
+      <div class="marcas" id="albMarcas"></div><div class="albOnde" id="albOnde" hidden></div></div>
     <p class="albSub albDica">Para ganhar outras, procure surpresas e bichinhos nas fases e brinque na Casinha!</p>
     <button class="big" id="closeAlbum">Voltar</button>
   </div>
@@ -1363,7 +1386,8 @@ const SKINS=[
  {id:'sara',name:'Sara',need:650,special:true,grad:['#FFC4E3','#F7B7FF','#CDB9FF','#B9E6FF','#FFD1EC'],body:'#F7B7FF',dark:'#E59AE8',belly:'#FFF5FC',
    spot:'#FF5FA2',spot2:'#FFFFFF',pat:'hearts',lashes:true,iris:'#8A5CFF',tiara:true,aura:true,heartsTrail:true,blush:'#FF7FB0'},
  // 1.37: troféu: não se compra; vem ao terminar a Terra dos Doces (a 6ª fase)
- {id:'campeao',name:'Campeão',need:9999,trofeu:true,grad:['#FFE066','#FFB703','#FB8500'],body:'#FFB703',dark:'#C96F00',belly:'#FFF6D5',spot:'#FFFFFF',spot2:'#FFF3B0',pat:'stars',stars:true,poeira:.55,tiara:'ouro'}
+ {id:'campeao',name:'Campeão',need:9999,trofeu:true,grad:['#FFE066','#FFB703','#FB8500'],body:'#FFB703',dark:'#C96F00',belly:'#FFF6D5',spot:'#FFFFFF',spot2:'#FFF3B0',pat:'stars',stars:true,poeira:.55,tiara:'ouro',trofTxt:'O Campeão não se compra: ele é o prêmio de quem termina as 6 fases da Aventura!'},
+ {id:'colecionador',name:'Colecionador',need:9999,trofeu:true,trofTxt:'O Colecionador não se compra: ele é o prêmio de quem completa o álbum de figurinhas!',grad:['#FFC6E0','#D6C4FF','#B8ECFF'],body:'#D6C4FF',dark:'#8E78D6',belly:'#FFFFFF',spot:'#FF7FB6',spot2:'#FFFFFF',pat:'hearts',crown:true,heartsTrail:true} // 1.38: prêmio do álbum completo
 ];
 // 1.33 (proposta, só liga depois da aprovação): Galáxia com nebulosa e planetinhas, sem brilho em volta; Noite Estrelada com lua e poeira de estrelas;
 // Sara em aquarela pastel com purpurina, para continuar a mais bonita. neb = manchas de cor [x,y,raio,cor] na arte 677x546.
@@ -3953,22 +3977,65 @@ const FIGS=[
 // 1.33: prêmio do álbum: a cada 8 figurinhas novas, +3 dourados (progressão lenta de propósito)
 const ALB_META=8,ALB_PREMIO=3;
 function figurinha(id){if(!save.album)save.album={};if(save.album[id]||!FIGS.some(f=>f.id===id))return;save.album[id]=1;
+  if(!Array.isArray(save.albNovo))save.albNovo=[];save.albNovo.push(id);setTimeout(albPremios,2600); // 1.38: figurinha nova brilha no álbum; página completa dá prêmio
   const n=FIGS.filter(f=>save.album[f.id]).length;if(n%ALB_META===0&&(save.albPremio|0)<n){save.albPremio=n;save.gold+=ALB_PREMIO;updateHud(true);setTimeout(()=>{sfx.yay();confetti();if(state==='play'&&mode!=='casa')pop(cam+px+130,leo.y+230,'Álbum: +'+ALB_PREMIO+' dourados!','#FFD54A',26);else falar('Álbum: ganhei '+ALB_PREMIO+' dourados!');},900);}
   persist();
   if(state==='play'){pop(cam+px+130,leo.y+190,'✨ Figurinha nova!','#FFD54A',26);setTimeout(()=>sfx.gold(),250);}
   const b=$('openAlbum');if(b)b.classList.add('novo');}
 // 1.33: o álbum é um livro aberto, 12 figurinhas por página (duas páginas por vez)
-const ALB={els:[],pag:0,POR:12};
+const ALB={els:[],pag:0,POR:12,pags:[]};
+// 1.38: o álbum é dividido em capítulos (cada um começa numa página nova, com marcador colorido na beira do livro)
+const ALB_CAPS=[
+ {id:'fases',n:'Nas fases',ic:'🗺️',cor:'#5FB04E',ids:['f_floresta','f_praia','f_savana','f_neve','f_mistica','f_doces','girafa','treno','bolha','gel','mola','bau','arco','amigo','galho','torre','rolante','balao']},
+ {id:'bichos',n:'Bichinhos',ic:'🐾',cor:'#EE9A33',ids:['aves','borboleta','coelho','carang','macaco','sapo','abelha','ourico','cachorro','gato','gatinho','porquinho','laranjas','aquario','comoda']},
+ {id:'casa',n:'Na Casinha',ic:'🏠',cor:'#4F9EDB',ids:null},
+ {id:'sara',n:'Com a Sara',ic:'💖',cor:'#EC6FA8',ids:['sara','esconde','coelhinho','ursinho','leopel','dalmata','retrato','mochila','desenhos','avental']}];
+{const usados=new Set(ALB_CAPS.flatMap(c=>c.ids||[]));ALB_CAPS.find(c=>!c.ids).ids=FIGS.map(f=>f.id).filter(id=>!usados.has(id));}
+const ALB_OURO=new Set(['f_savana','f_neve','f_mistica','f_doces','girafa','treno','bolha','gel']); // figurinhas das fases pagas: douradas
+const ALB_CAP_OURO=15; // prêmio de página (capítulo) completa
+// onde achar cada figurinha (aparece ao tocar numa figurinha vazia)
+function albOnde(id){
+  if(id.startsWith('f_')){const t=THEMES[id.slice(2)];if(t)return [t.icon,'Chegue ao fim da aventura '+t.name+'!'];}
+  const fa={girafa:'savana',treno:'neve',bolha:'mistica',gel:'doces',carang:'praia',macaco:'floresta'}[id];if(fa){const t=THEMES[fa];return [t.icon,'Procure '+t.name+'!'];}
+  const M={mola:['✨','Aparece de surpresa no caminho das fases'],bau:['✨','Aparece de surpresa no caminho das fases'],arco:['✨','Aparece de surpresa no caminho das fases'],amigo:['✨','Um amigo aparece para correr junto nas fases'],
+    aves:['🐦','Passe pertinho dos passarinhos nas fases'],borboleta:['🦋','Chegue pertinho de uma borboleta nas fases'],coelho:['🐰','Um coelhinho aparece correndo nas fases'],
+    galho:['⏬','Passe por baixo do galho nas fases'],torre:['💪','Passe por cima dela no Normal ou no Difícil'],rolante:['💪','Passe por ela no Normal ou no Difícil'],sapo:['💪','Passe por ele no Normal ou no Difícil'],abelha:['💪','Passe por ela no Normal ou no Difícil'],ourico:['💪','Passe por ele no Normal ou no Difícil'],
+    balao:['🎈','Faça um passeio de Balão'],sara:['💖','A Sara aparece nas fases e na Casinha'],esconde:['🙈','Brinque de esconde-esconde na Casinha'],
+    banheiro:['🛁','Entre no banheiro da Casinha'],tv:['📺','Entre na sala da TV da Casinha'],brinquedos:['🧸','Entre no quarto de brinquedos da Casinha'],jardim:['🌷','Entre no jardim da Casinha'],varanda:['🔭','Entre na varanda da Casinha'],cozinha:['🍰','Entre na cozinha da Casinha'],atelie:['🎨','Entre no ateliê da Casinha'],
+    pipoca:['📺','Na sala da TV da Casinha'],aventuras:['📺','Na sala da TV da Casinha'],banho:['🛁','Dê um banho no Leo na Casinha'],dentes:['🪥','Escove os dentinhos do Leo na Casinha'],comer:['🥣','Dê comida para o Leo na Casinha'],dormir:['🛏️','Ponha o Leo para dormir na Casinha'],
+    colheita:['🌷','Colha frutinhas no jardim da Casinha'],pedido:['🌠','Toque na estrela cadente da varanda'],bolo:['🎂','Faça um bolo na cozinha da Casinha'],festa:['🍰','Na cozinha da Casinha'],blocos:['🧱','Monte a torre de blocos na Casinha'],artista:['🎨','Pinte desenhos no ateliê da Casinha'],
+    cachorro:['🐾','Faça carinho nos bichinhos da Casinha'],gato:['🐾','Faça carinho nos bichinhos da Casinha'],gatinho:['🐾','Faça carinho nos bichinhos da Casinha'],porquinho:['🐾','Faça carinho nos bichinhos da Casinha'],laranjas:['🐾','Acorde os gatinhos da Casinha'],aquario:['🐟','Dê comida aos peixinhos da Casinha'],comoda:['🐾','Procure na Casinha']};
+  if(M[id])return M[id];
+  if(ALB_CAPS[3].ids.includes(id))return ['💖','Procure as coisas da Sara na Casinha'];
+  return ['🏠','Toque nas coisas da Casinha'];}
+function albPaginas(){const P=[];for(const c of ALB_CAPS){const els=c.ids.map(id=>ALB.els.find(e=>e.fid===id)).filter(Boolean),tem=els.filter(e=>e.has).length;
+    for(let i=0;i<els.length;i+=ALB.POR)P.push({c,els:els.slice(i,i+ALB.POR),tem,tot:els.length});}return P;}
+function albCab(pg){const d=document.createElement('div');d.className='capT'+(pg.tem>=pg.tot?' ok':'');d.style.setProperty('--c',pg.c.cor);d.innerHTML='<span>'+pg.c.ic+'</span> '+pg.c.n+' <i>'+(pg.tem>=pg.tot?'✔ completa':pg.tem+' de '+pg.tot)+'</i>';return d;}
 function albPag(p){ALB.POR=innerHeight<=520?6:12; // 1.35 (M4): no celular deitado, 3x2 figurinhas por página (com 4x3 os nomes ficavam minúsculos e quebrados)
-  const n=Math.max(1,Math.ceil(ALB.els.length/(ALB.POR*2)));ALB.pag=Math.max(0,Math.min(n-1,p));const i=ALB.pag*ALB.POR*2;
-  $('albumGrid').replaceChildren(...ALB.els.slice(i,i+ALB.POR));$('albumGrid2').replaceChildren(...ALB.els.slice(i+ALB.POR,i+ALB.POR*2));
-  $('albPrev').hidden=ALB.pag===0;$('albNext').hidden=ALB.pag>=n-1;albAjusta();}
+  ALB.pags=albPaginas();const n=Math.max(1,Math.ceil(ALB.pags.length/2));ALB.pag=Math.max(0,Math.min(n-1,p));
+  [['albumGrid',ALB.pags[ALB.pag*2]],['albumGrid2',ALB.pags[ALB.pag*2+1]]].forEach(([g,pg])=>$(g).replaceChildren(...(pg?[albCab(pg),...pg.els]:[])));
+  document.querySelectorAll('#albMarcas button').forEach(b=>b.classList.toggle('on',[ALB.pags[ALB.pag*2],ALB.pags[ALB.pag*2+1]].some(pg=>pg&&pg.c.id===b.dataset.c)));
+  $('albOnde').hidden=true;$('albPrev').hidden=ALB.pag===0;$('albNext').hidden=ALB.pag>=n-1;albAjusta();}
+function albVaiCap(id){const i=ALB.pags.findIndex(pg=>pg.c.id===id);if(i>=0){sfx.tap();albPag(Math.floor(i/2));}}
+function albDica(d){const o=$('albOnde'),[ic,tx]=albOnde(d.fid);o.innerHTML='<span>'+ic+'</span>'+tx;o.hidden=false;o.classList.remove('pula');void o.offsetWidth;o.classList.add('pula');
+  clearTimeout(ALB.dT);ALB.dT=setTimeout(()=>o.hidden=true,4200);falar(tx);}
+// prêmios: página (capítulo) completa e álbum completo (vale também para quem já tinha completado antes desta versão)
+function albPremios(){const al=save.album||{};if(!save.albCap||typeof save.albCap!=='object')save.albCap={};let ganhou=0;
+  for(const c of ALB_CAPS)if(!save.albCap[c.id]&&c.ids.every(id=>al[id])){save.albCap[c.id]=1;save.gold+=ALB_CAP_OURO;ganhou++;
+    const tx='Página "'+c.n+'" completa! +'+ALB_CAP_OURO+' dourados';setTimeout(()=>{sfx.yay();confetti();if(state==='play'&&mode!=='casa')pop(cam+px+130,leo.y+230,tx,'#FFD54A',24);else falar(tx);},300+ganhou*1500);}
+  if(FIGS.every(f=>al[f.id])&&!save.owned.includes('colecionador')){save.owned.push('colecionador');ganhou++;
+    setTimeout(()=>{if(state!=='play'||mode==='casa')showUnlock({t:'skin',o:SKINS.find(q=>q.id==='colecionador')},'📒 Álbum completo!');},2400);}
+  if(ganhou){updateHud(true);persist();}}
 // nome que não cabe na figurinha (Borboleta, Caranguejo...): letra um pouco menor, em vez de quebrar a palavra no meio
 function albAjusta(){if(!$('album').classList.contains('on'))return;document.querySelectorAll('#album .fig b').forEach(b=>{b.style.fontSize='';const f0=parseFloat(getComputedStyle(b).fontSize)||10;b.style.overflowWrap='normal';
   let f=f0;while(b.scrollWidth>b.clientWidth&&f>f0*.55){f*=.94;b.style.fontSize=f+'px';}if(b.scrollWidth>b.clientWidth)b.style.overflowWrap='';else if(f<f0)b.style.fontSize=(f*.97)+'px';});} // cabe: fica sem quebrar palavra
 addEventListener('resize',()=>requestAnimationFrame(()=>{if($('album').classList.contains('on')&&ALB.POR!==(innerHeight<=520?6:12))albPag(0);else albAjusta();}));
 function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const al=save.album||{};let n=0;
-  for(const f of FIGS){const has=!!al[f.id];if(has)n++;const d=document.createElement('div');d.className='fig'+(has?'':' off');
+  const novos=new Set(Array.isArray(save.albNovo)?save.albNovo:[]);let primNovo=null;
+  for(const f of FIGS){const has=!!al[f.id];if(has)n++;const d=document.createElement('div');d.className='fig'+(has?'':' off')+(ALB_OURO.has(f.id)?' ouro':'')+(has&&novos.has(f.id)?' nova':'');
+    d.fid=f.id;d.has=has;if(has&&novos.has(f.id)&&!primNovo)primNovo=f.id;
+    if(!has){const o=document.createElement('i');o.className='onde';o.textContent=albOnde(f.id)[0];d.appendChild(o);d.addEventListener('click',()=>{audioInit();sfx.tap();albDica(d);});}
+    else if(novos.has(f.id)){const o=document.createElement('i');o.className='novaTag';o.textContent='Nova!';d.appendChild(o);}
     const c=document.createElement('canvas');c.width=120;c.height=100;d.appendChild(c);const b=document.createElement('b');b.textContent=has?f.n:'?';d.appendChild(b);ALB.els.push(d);d.style.setProperty('--r',(((ALB.els.length*37)%7)-3)*.6+'deg');
     const x=c.getContext('2d');
     const pinta=()=>{x.clearRect(0,0,120,100);
@@ -3996,7 +4063,11 @@ function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const
         im.src='img/'+f.img+'.webp?v='+({'casinha/escova':4,'casinha/sala_banheiro':5,'casinha/sala_tv':5}[f.img]||4);}
       if(!has&&!f.img){x.globalCompositeOperation='source-atop';x.fillStyle='#d8cbb6';x.fillRect(0,0,120,100);x.globalCompositeOperation='source-over';}};
     pinta();}
-  albPag(0);$('albumCount').textContent=n+' de '+FIGS.length;{const f=ALB_META-n%ALB_META;$('albPremio').textContent=n>=FIGS.length?'Álbum completo!':'Faltam '+f+' para ganhar +'+ALB_PREMIO+' dourados';}
+  {const mk=$('albMarcas');mk.replaceChildren(...ALB_CAPS.map(c=>{const b=document.createElement('button');b.dataset.c=c.id;b.style.setProperty('--c',c.cor);b.setAttribute('aria-label',c.n);
+      b.innerHTML='<span>'+c.ic+'</span>'+(c.ids.every(id=>al[id])?'<i>✔</i>':'');b.addEventListener('click',()=>albVaiCap(c.id));return b;}));}
+  albPag(0);if(primNovo){const i=ALB.pags.findIndex(pg=>pg.els.some(e=>e.fid===primNovo));if(i>=0)albPag(Math.floor(i/2));}
+  save.albNovo=[];persist();setTimeout(albPremios,900);
+  $('albumCount').textContent=n+' de '+FIGS.length;{const f=ALB_META-n%ALB_META;$('albPremio').textContent=n>=FIGS.length?'Álbum completo!':'Faltam '+f+' para ganhar +'+ALB_PREMIO+' dourados';}
   document.querySelector('#album .albDica').textContent=n>=FIGS.length?'Parabéns! Você achou todas as figurinhas!':'Para ganhar outras, procure surpresas e bichinhos nas fases e brinque na Casinha!';$('openAlbum').classList.remove('novo');}
 
 /* ---------- modo Balão: segurar para subir, soltar para descer; sem perder vida ---------- */
@@ -6326,7 +6397,7 @@ function buildShop(){
     if(s.trofeu&&!own){const el=document.createElement('button');el.className='card trof';const c=document.createElement('canvas');c.width=300;c.height=250;el.appendChild(c);
       setTimeout(()=>{const x=c.getContext('2d');x.save();x.translate(0,22);drawLeopardFit(x,262,228,s,still({acc:''}),1.7,8);x.restore();},list.indexOf(s)*12);
       const b=document.createElement('b');b.textContent=s.name;el.appendChild(b);const sm=document.createElement('small');sm.textContent='🏆 Prêmio';el.appendChild(sm);
-      el.addEventListener('click',()=>{audioInit();sfx.bonk();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');$('shopMsg').textContent='O Campeão não se compra: ele é o prêmio de quem termina as 6 fases da Aventura!';});
+      el.addEventListener('click',()=>{audioInit();sfx.bonk();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');$('shopMsg').textContent=s.trofTxt;});
       g.appendChild(el);continue;} // 1.37
     const pago=!own&&!itemLivre(isL?'L':'A',s.id);
     const el=document.createElement('button');el.className='card '+(sel?'sel':own?'own':pago?'pago':'compra'); // 1.37: o que dá para comprar aparece colorido e com nome (antes era sombra cinza com "???")
