@@ -543,6 +543,19 @@
   @keyframes leoAceno{0%,46%,100%{rotate:0deg}8%{rotate:-5deg}17%{rotate:0deg}26%{rotate:-5deg}35%{rotate:0deg}}
   @keyframes leoPisca{0%{opacity:0}90%{opacity:1}93%{opacity:0}96%{opacity:1}98.5%{opacity:0}}
   @keyframes leoPula{0%{translate:0 0}35%{translate:0 calc(var(--k)*-4)}70%{translate:0 0}85%{translate:0 calc(var(--k)*-1)}100%{translate:0 0}}
+  /* 1.38: tablet (tela mais quadrada): o menu ganha altura, desce as fileiras e aumenta Leo, título e fases para ocupar a tela */
+  @media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){
+    #menu{--k:min(.78vh,.5587vw);height:calc(var(--k)*125)}
+    #menu h1#titulo{left:calc(var(--k)*57.5);top:calc(var(--k)*1);width:calc(var(--k)*64);height:calc(var(--k)*31.3);padding-top:calc(var(--k)*14.6);font-size:calc(var(--k)*6.6)}
+    #leoMenu{left:calc(var(--k)*-4);top:calc(var(--k)*32);width:calc(var(--k)*79);height:calc(var(--k)*59.5)}
+    #menu .row2{left:calc(var(--k)*19.5);top:calc(var(--k)*86)}
+    #mJo{top:calc(var(--k)*44)}
+    #menu .modes{top:calc(var(--k)*44)}
+    #menu .difside{top:calc(var(--k)*36)}
+    #menu .fases{left:calc(var(--k)*6);top:calc(var(--k)*101);width:calc(var(--k)*167);height:calc(var(--k)*22);gap:calc(var(--k)*3.4);padding-left:calc(var(--k)*6)!important}
+    #menu .fase{width:calc(var(--k)*21.5);height:calc(var(--k)*21.5)}
+    #menu .fase .fst{font-size:calc(var(--k)*3.1);bottom:calc(var(--k)*-2)}
+  }
   @media (prefers-reduced-motion:reduce){#menu h1#titulo,#menu .carta,#menu .fase.on,#menu .ds.on i,#mJo,#leoMenu,#leoMenu img,#leoMenu canvas{animation:none}}
 
   /* 1.33: Configurações de madeira (kit img/ui) */
