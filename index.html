@@ -915,6 +915,33 @@
   #album .albOnde[hidden]{display:none}
   #album .albOnde.pula{animation:ondePula .35s ease-out}
   @keyframes ondePula{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}
+  /* ===== 1.38: página dos pais maior, com fotos grandes de tudo o que a compra libera ===== */
+  #completa .panel.cmp:has(#cmpPais:not([hidden])){width:min(98vw,1080px)!important;max-width:none!important;height:min(97vh,820px);max-height:none;overflow:hidden!important;padding:4.2vh 6% 5vh!important;display:flex;flex-direction:column}
+  #completa #cmpPais{flex:1 1 auto;min-height:0;gap:4px}
+  #completa #cmpPais .cmpCorpo{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b88d5e transparent;padding:0 4px 4px;box-sizing:border-box;text-align:left;-webkit-overflow-scrolling:touch}
+  #completa #cmpPais section{margin:4px 0 10px}
+  #completa #cmpPais h3{margin:2px 0 6px;color:#8a4b1c;font-size:clamp(15px,2.4vw,19px);font-weight:900;border-bottom:2px dashed rgba(138,75,28,.25);padding-bottom:2px}
+  .cmpCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,42vw),1fr));gap:10px}
+  .cmpCards figure{margin:0;background:rgba(255,255,255,.6);border-radius:12px;box-shadow:0 0 0 2px #e8d3ad;overflow:hidden;display:flex;flex-direction:column}
+  .cmpCards img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+  .cmpCards figcaption{padding:4px 8px 6px;line-height:1.2}
+  .cmpCards figcaption b{display:block;color:#5b3a1e;font-size:14.5px}
+  .cmpCards figcaption small{display:block;color:#7a5634;font-size:12.5px;font-weight:700}
+  .cmpLeos{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center}
+  .cmpLeos figure{margin:0;display:flex;flex-direction:column;align-items:center}
+  .cmpLeos canvas{width:86px;height:72px;background:rgba(255,255,255,.6);border-radius:10px;box-shadow:0 0 0 2px #e8d3ad}
+  .cmpLeos figcaption{font-size:11.5px;font-weight:800;color:#7a5634}
+  #completa #cmpPais .cmpObs{margin:6px 0 0;font-size:13px;font-weight:700;color:#7a5634;text-align:center}
+  #completa #cmpPais .cmpPres .cmpObs{text-align:left;margin-top:0}
+  .cmpRodape{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;border-top:2px dashed rgba(138,75,28,.25);padding-top:5px}
+  #completa #cmpPais .cmpPreco{margin:0;font-weight:800;color:#5b3a1e}
+  @media (max-height:470px){#completa .panel.cmp:has(#cmpPais:not([hidden])){padding:3.8vh 5.5% 5.5vh!important}#completa #cmpPais h3{font-size:15px;margin-bottom:4px}.cmpCards{grid-template-columns:repeat(4,1fr);gap:7px}.cmpCards figcaption b{font-size:12.5px}.cmpCards figcaption small{font-size:11px}
+    #completa #cmpPais .cmpPreco{font-size:12.5px}#completa #cmpPais .cmpRodape .linha{gap:8px}.cmpLeos canvas{width:64px;height:54px}}
+  .cmpRodape{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:14px;row-gap:0}#completa #cmpPais .cmpPreco{width:100%;text-align:center}#completa #cmpPais .cmpRodape .linha{margin:0}
+  @media (max-height:470px){.cmpRodape{column-gap:12px;padding-top:3px}#completa #cmpPais .cmpPreco{font-size:12px}
+    #completa #cmpPais .cmpRodape .linha{flex-wrap:nowrap;gap:8px;margin:0}#completa #cmpPais #cmpCompra{font-size:13px!important;width:7.6em}#completa #cmpPais #cmpRest,#completa #cmpPais #cmpFecha{font-size:12.5px!important;padding:.45em 1em .55em!important}
+    #completa #cmpPais .cmpPe{flex:none}#completa #cmpPais .cmpCodLink{font-size:12px}.cmpCards img{aspect-ratio:2/1}
+    #completa .panel.cmp:has(#cmpPais:not([hidden])){padding:3.4vh 5% 5vh!important}#completa #cmpPais h2{font-size:15px!important;padding:.4em 1.2em .3em!important}}
 </style>
 </head>
 <body>
@@ -1180,14 +1207,20 @@
     </div>
     <div id="cmpPais" hidden>
       <h2>Versão completa</h2>
-      <div class="cmpGal" id="cmpVit"><div class="trilho"></div></div>
-      <ul id="cmpLista"></ul>
-      <p>Pagamento único<span id="cmpPreco"></span>. Sem anúncios e sem assinatura.</p>
-      <p class="cmpNota">Leopardos e acessórios continuam sendo ganhos com os moranguinhos dourados do jogo, que não se compram com dinheiro.</p>
+      <div class="cmpCorpo" id="cmpCorpo"><!-- 1.38: página maior, com fotos grandes de tudo o que a compra libera -->
+        <section><h3>🌍 4 fases novas na Aventura</h3><div class="cmpCards" id="cmpFases"></div></section>
+        <section><h3>🏁 Mais jeitos de brincar</h3><div class="cmpCards" id="cmpModos"></div></section>
+        <section><h3>🏠 As brincadeiras da Casinha</h3><div class="cmpCards" id="cmpSalas"></div><p class="cmpObs">E o esconde-esconde: ache a Sara escondida pela casa.</p></section>
+        <section><h3>🐆 <span id="cmpNLeo"></span></h3><div class="cmpLeos" id="cmpLeos"></div><p class="cmpObs">Ganhos jogando, com os moranguinhos dourados. Eles não se compram com dinheiro.</p></section>
+        <section class="cmpPres"><h3>🎁 Presente na hora da compra</h3><p class="cmpObs" id="cmpPresTxt"></p></section>
+      </div>
+      <div class="cmpRodape">
+      <p class="cmpPreco">Pagamento único<span id="cmpPreco"></span>. Sem anúncios e sem assinatura.</p>
       <div class="linha"><button class="big verde" id="cmpCompra">Comprar</button><button class="big azul" id="cmpRest">Restaurar compra</button><button class="big cinza" id="cmpFecha">Agora não</button></div>
       <div class="cmpPe"><p class="msg" id="cmpMsg"></p>
       <button type="button" class="cmpCodLink" id="cmpCodLink">Tenho um código</button>
       <div class="cmpCod" id="cmpCod" hidden><input type="text" id="cmpCodIn" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código"><button type="button" class="big azul" id="cmpCodOk">Usar</button></div></div>
+      </div>
     </div>
   </div>
 </div>
@@ -6618,28 +6651,20 @@ const ARTIGO={rosa:'a',roxo:'a',noite:'a',menta:'a',galax:'a',bianca:'a',sara:'a
 function previaDesenha(){const P=PREVIA.on;if(!P||!$('completa').classList.contains('on')||$('cmpKid').hidden)return;const c=$('cmpCv').getContext('2d');
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,360,260);c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(180,238,90,12,0,0,TAU);c.fill();
   const sk=P.tipo==='L'?P.item:skinOf(save.sel);drawLeopard(c,185,236,1.45,sk,{phase:T*9,air:false,vy:0,stumble:0,blink:leo.blink,t:T,acc:P.tipo==='A'?P.item.id:(save.acc||'')});}
-// 1.37: o que a compra libera, com fotos do próprio jogo (img/ui/vitrine) e alguns leopardos; a faixa anda sozinha e dá para arrastar
-const VITRINE=[['img/ui/vitrine/savana.webp','Savana'],['img/ui/vitrine/neve.webp','Neve'],['img/ui/vitrine/mistica.webp','Floresta Mística'],['img/ui/vitrine/doces.webp','Terra dos Doces'],
-  ['img/ui/vitrine/corrida.webp','Corrida'],['img/ui/vitrine/chuva.webp','Chuva de frutas'],['img/ui/vitrine/cozinha.webp','Cozinha de bolos'],['img/ui/vitrine/arte.webp','Ateliê de pintura'],
-  ['img/ui/vitrine/banheiro.webp','Banheiro'],['img/ui/vitrine/brinquedos.webp','Brinquedos'],['img/ui/vitrine/tv.webp','Sala da TV'],['img/ui/vitrine/jardim.webp','Jardim'],['img/ui/vitrine/varanda.webp','Varanda'],
-  ['L','galax'],['L','sara'],['L','tigre'],['A','asas']];
-function vitrine(){const v=$('cmpVit'),tr=v.firstElementChild;
-  const nL=SKINS.filter(q=>!q.trofeu&&!ITENS_GRATIS.L.includes(q.id)).length,nA=ACCS.filter(q=>!ITENS_GRATIS.A.includes(q.id)).length;
-  $('cmpLista').innerHTML='<li>4 fases novas na Aventura</li><li>Corrida, Chuva de frutas e Corrida sem fim</li><li>Balão à vontade (no grátis, 1 vez por dia)</li>'+
-    '<li>7 cômodos da Casinha e o esconde-esconde</li><li>'+nL+' leopardos e '+nA+' acessórios para ganhar</li><li>Presente na hora: um leopardo à escolha e '+PRESENTE_OURO+' dourados</li>';
-  if(!v.dataset.ok){v.dataset.ok=1;
-    for(let k=0;k<2;k++)VITRINE.forEach(([a,b],i)=>{const f=document.createElement('figure');let el;
-      if(a==='L'||a==='A'){el=document.createElement('canvas');el.width=300;el.height=250;const it=(a==='L'?SKINS:ACCS).find(x=>x.id===b);
-        if(it)setTimeout(()=>drawLeopardFit(el.getContext('2d'),300,250,a==='L'?it:skinOf('leo'),still({acc:a==='A'?b:''}),1.7,8),i*15);b=it?it.name:'';}
-      else{el=document.createElement('img');el.src=a;el.alt='';el.loading='lazy';}
-      const c=document.createElement('figcaption');c.textContent=b;f.append(el,c);tr.appendChild(f);});
-    let mao=false;v.addEventListener('pointerdown',()=>mao=true);addEventListener('pointerup',()=>{mao=false;VIT.pos=v.scrollLeft;});
-    const roda=()=>{if(!mao&&!document.hidden&&$('completa').classList.contains('on')&&!$('cmpPais').hidden&&!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
-        if(Math.abs(v.scrollLeft-VIT.pos)>2)VIT.pos=v.scrollLeft; // arrastou com o dedo/roda do mouse
-        VIT.pos+=.6;const meio=tr.scrollWidth/2;if(VIT.pos>=meio)VIT.pos-=meio;v.scrollLeft=VIT.pos;}
-      requestAnimationFrame(roda);};requestAnimationFrame(roda);}
-  VIT.pos=0;v.scrollLeft=0;}
-const VIT={pos:0};
+// 1.38: o que a compra libera, em cartões com fotos grandes do próprio jogo (img/ui/vitrine2), para os pais verem tudo
+const CMP_FASES=[['savana','Savana','Suba no pescoço da girafa e salte lá de cima.'],['neve','Neve','Desça o morro de trenó, bem rapidinho.'],['mistica','Floresta Mística','Flutue dentro de uma bolha mágica.'],['doces','Terra dos Doces','Pule nas gelatinas que fazem boing!']];
+const CMP_MODOS=[['corrida','Corrida','Apostar corrida com os bichinhos e ganhar troféus.'],['chuva','Chuva de frutas','Pegar as frutas que caem do céu e fugir das pedrinhas.'],['infinito','Corrida sem fim','Correr o máximo que der e bater o próprio recorde.'],['balao','Balão à vontade','Passear de balão quantas vezes quiser (no grátis, 1 vez por dia).']];
+const CMP_SALAS=[['arte','Ateliê','Pintar 20 desenhos, carimbos e giz na parede.'],['cozinha','Cozinha','Fazer bolos do jeito que quiser, passo a passo.'],['banheiro','Banheiro','Banho de espuma e escovar os dentinhos.'],['tv','Sala da TV','Desenho do Leopardinho e pipoca.'],['brinquedos','Brinquedos','Bandinha, torre de blocos e pião.'],['jardim','Jardim','Plantar, regar e colher frutas.'],['varanda','Varanda','Ver as estrelas e as constelações com a Sara.']];
+const CMP_LEOS=['sara','galax','tigre','iris','joaninha','zebra','abelha','oceano','fogo','dalmata'];
+function vitrine(){const nL=SKINS.filter(q=>!q.trofeu&&!ITENS_GRATIS.L.includes(q.id)).length,nA=ACCS.filter(q=>!ITENS_GRATIS.A.includes(q.id)).length;
+  $('cmpNLeo').textContent=nL+' leopardos e '+nA+' acessórios para ganhar';
+  $('cmpPresTxt').textContent='Logo depois de comprar, a criança escolhe um leopardo de presente e ganha '+PRESENTE_OURO+' moranguinhos dourados.';
+  const cards=(id,L)=>{const el=$(id);if(el.dataset.ok)return;el.dataset.ok=1;for(const [k,n,t] of L){const f=document.createElement('figure');const im=document.createElement('img');im.src='img/ui/vitrine2/'+k+'.webp?v=1';im.alt='';im.loading='lazy';
+    const c=document.createElement('figcaption');c.innerHTML='<b></b><small></small>';c.firstChild.textContent=n;c.lastChild.textContent=t;f.append(im,c);el.appendChild(f);}};
+  cards('cmpFases',CMP_FASES);cards('cmpModos',CMP_MODOS);cards('cmpSalas',CMP_SALAS);
+  const lv=$('cmpLeos');if(!lv.dataset.ok){lv.dataset.ok=1;CMP_LEOS.forEach((id,i)=>{const it=SKINS.find(x=>x.id===id);if(!it)return;const f=document.createElement('figure'),cv=document.createElement('canvas');cv.width=300;cv.height=250;
+    setTimeout(()=>drawLeopardFit(cv.getContext('2d'),300,250,it,still({acc:''}),1.7,8),i*15);const c=document.createElement('figcaption');c.textContent=it.name;f.append(cv,c);lv.appendChild(f);});}
+  $('cmpCorpo').scrollTop=0;}
 const CAD=()=>'<i class="cad"><img class="ic" src="img/ui/cadeado.webp" alt=""></i>'; // cadeado no desenho novo (o mesmo da loja e dos cômodos)
 function pintaCadeados(){
   [['mCo','corrida'],['mCh','chuva'],['mIn','infinito'],['mBa','balao']].forEach(([id,m])=>{const b=$(id);if(!b)return;const pago=!modoLivre(m);b.classList.toggle('pago',pago);
@@ -6770,7 +6795,7 @@ $('vmus').addEventListener('input',e=>{save.vmus=e.target.value/100;$('vmusN').t
 for(const b of [$('difF'),$('difN'),$('difD')]) b.addEventListener('click',()=>{const m0=maxLives();save.dif=b.dataset.d;persist();sfx.tap();syncCfg();paintMenu();if(typeof lives==='number'&&maxLives()!==m0)lives=clamp(lives+maxLives()-m0,1,maxLives());}); // 1.38 (D1): trocar a dificuldade no meio da fase acerta as vidas
 document.querySelectorAll('.quals .dif').forEach(b=>b.addEventListener('click',()=>{save.graf=b.dataset.q;if(save.graf==='auto'){QUAL=1;save.qualAuto=1;}resolucao();persist();sfx.tap();syncCfg();}));
 $('cfgOk').addEventListener('click',()=>{persist();sfx.tap();paintMenu();setState(cfgBack);});
-rolaSeta($('cfgIn'),.4,()=>-16);rolaSeta($('artePags'));rolaSeta($('helpBox').querySelector('.hmais .hbody'),.47); /* 1.38 (T2): seta no canto, fora do texto */
+rolaSeta($('cfgIn'),.4,()=>-16);rolaSeta($('cmpCorpo'),.46,()=>4); /* 1.38: página dos pais rola */rolaSeta($('artePags'));rolaSeta($('helpBox').querySelector('.hmais .hbody'),.47); /* 1.38 (T2): seta no canto, fora do texto */
 rolaSeta($('boloBtns'),0,()=>{const k=$('boloBtns').querySelector('button.ok');return k?k.offsetHeight+6:0;}); // no bolo, acima do botão "Pronto", que fica preso embaixo
 {const hm=$('helpBox').querySelector('.hmais');hm.addEventListener('toggle',()=>{hm.querySelector('summary').textContent=hm.open?'Voltar aos quadrinhos ▴':'Mais detalhes ▾';$('helpBox').querySelector('.panel').scrollTop=0;ajudaAltura();});
   addEventListener('resize',ajudaAltura);}
