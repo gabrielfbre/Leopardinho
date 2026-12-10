@@ -374,7 +374,7 @@
   #pausa{position:fixed;inset:0;z-index:59;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;
     background:radial-gradient(circle at 50% 40%,rgba(79,179,122,.94),rgba(31,107,69,.96));color:#fff;font-weight:800;font-size:28px;text-shadow:0 3px 0 rgba(0,0,0,.25);padding:24px}
   #pausa.on{display:flex}
-  #pausa .pzLeo{width:min(40vh,260px);aspect-ratio:508/410;background:url(img/leo.webp?v=5) 33.333% 100%/400% 400% no-repeat;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18));animation:pzRespira 3.2s ease-in-out infinite;transform-origin:50% 90%}
+  #pausa .pzLeo{width:min(40vh,260px);aspect-ratio:508/410;background:url(img/casinha/leo_aquarela.webp?v=1) 33.333% 100%/400% 400% no-repeat;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18));animation:pzRespira 3.2s ease-in-out infinite;transform-origin:50% 90%}
   @keyframes pzRespira{50%{transform:scale(1.03,.98)}}
   @media (prefers-reduced-motion:reduce){#pausa .pzLeo{animation:none}}
   #pausaOk{font-size:30px;padding:16px 44px;min-height:64px;background:linear-gradient(#8fe07a,#41b54d);color:#fff}
@@ -3138,6 +3138,10 @@ const LEOI={R:3,W:508,H:410,AX:261,AY:367.5,cols:4,img:null,imgC:null,caches:{},
 // Casinha: o mesmo Leo pintado em aquarela (Gemini), na mesma grade e nas mesmas posições, para combinar com os fundos dos cômodos
 (function(){const im=new Image();im.onload=()=>{LEOI.imgC=im;};im.src='img/casinha/leo_aquarela.webp?v=1';})();
 const leoCasa=()=>mode==='casa'&&!!LEOI.imgC;
+// 1.38: leopardos com folha própria pintada em aquarela (mesma grade e posições do Leo): usados nas fases e na Casinha, sem recolorir.
+// Os outros continuam recoloridos por código até ganharem a folha deles (img/leo/<id>.webp).
+const LEO_PINT={leo:'img/casinha/leo_aquarela.webp?v=1'},LEO_FOLHA={};
+function leoFolha(id){const src=LEO_PINT[id];if(!src)return null;let im=LEO_FOLHA[id];if(!im){im=LEO_FOLHA[id]=new Image();im.onload=()=>{for(const k in LEOI.caches)for(const key of [...LEOI.caches[k].keys()])if(key.split('|')[1]===id)LEOI.caches[k].delete(key);};im.src=src;}return im.complete&&im.naturalWidth?im:null;}
 function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
   if(d>1e-6){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}return[h,s,l];}
 function rgbOf(h,s,l){h/=360;if(s<1e-6)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,
@@ -3150,8 +3154,8 @@ function mapCor(src,ref,alvo){const[h,s,l]=src,[,rs,rl]=ref,[th,ts,tl]=alvo;
 // recolore um quadro do Leo para a skin sk (mesmas regras do Recolor.cs)
 function leoPaint(sk,q,fz){
   const R=LEOI,w=Math.round(R.W*fz),h=Math.round(R.H*fz),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
-  c.imageSmoothingQuality='high';c.drawImage(leoCasa()?R.imgC:R.img,(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
-  if(sk.id==='leo') return cv;
+  const fo=leoFolha(sk.id);c.imageSmoothingQuality='high';c.drawImage(fo||(leoCasa()?R.imgC:R.img),(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
+  if(fo||sk.id==='leo') return cv;
   const k=R.R*fz/4,a0=sk.eye&&q<11?c.getImageData(0,0,w,h).data.slice():null;
   leoRecolor(c,w,h,sk,k,fz);if(a0)leoOlhos(c,w,h,a0,k,sk);return cv;
 }
@@ -3293,7 +3297,7 @@ function leoOlhos(c,w,h,a0,k,sk){const ec=hexRgb(sk.eye);
 const leoFz=sc=>sc>2.2?1:sc<.5?.25:.5;
 function leoFrame(sk,q,fz){if(!LEOI.img||!sk.id||!LEOI.ids.has(sk.id))return null;fz=fz||.5;
   // um cache por tamanho: os leopardinhos do fundo não expulsam os quadros do leopardo principal (isso causava travadas periódicas)
-  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=(leoCasa()?'c|':'')+sk.id+'|'+q;let f=C.get(key);
+  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=(leoCasa()?'c|':'f|')+sk.id+'|'+q+(leoFolha(sk.id)?'|p':'');let f=C.get(key);
   if(f){C.delete(key);C.set(key,f);return f;}
   f=leoPaint(sk,q,fz);C.set(key,f);
   while(C.size>lim) C.delete(C.keys().next().value);
