@@ -6793,7 +6793,7 @@ const CMP_LEOS=['sara','galax','tigre','iris','joaninha','zebra','abelha','ocean
 function vitrine(){const nL=SKINS.filter(q=>!q.trofeu&&!ITENS_GRATIS.L.includes(q.id)).length,nA=ACCS.filter(q=>!ITENS_GRATIS.A.includes(q.id)).length;
   $('cmpNLeo').textContent=nL+' leopardos e '+nA+' acessórios para ganhar';
   $('cmpPresTxt').textContent='Logo depois de comprar, a criança escolhe um leopardo de presente e ganha '+PRESENTE_OURO+' moranguinhos dourados.';
-  const cards=(id,L)=>{const el=$(id);if(el.dataset.ok)return;el.dataset.ok=1;for(const [k,n,t] of L){const f=document.createElement('figure');const im=document.createElement('img');im.src='img/ui/vitrine2/'+k+'.webp?v=1';im.alt='';im.loading='lazy';
+  const cards=(id,L)=>{const el=$(id);if(el.dataset.ok)return;el.dataset.ok=1;for(const [k,n,t] of L){const f=document.createElement('figure');const im=document.createElement('img');im.src='img/ui/vitrine2/'+k+'.webp?v=2';im.alt='';im.loading='lazy';
     const c=document.createElement('figcaption');c.innerHTML='<b></b><small></small>';c.firstChild.textContent=n;c.lastChild.textContent=t;f.append(im,c);el.appendChild(f);}};
   cards('cmpFases',CMP_FASES);cards('cmpModos',CMP_MODOS);cards('cmpSalas',CMP_SALAS);
   const lv=$('cmpLeos');if(!lv.dataset.ok){lv.dataset.ok=1;CMP_LEOS.forEach((id,i)=>{const it=SKINS.find(x=>x.id===id);if(!it)return;const f=document.createElement('figure'),cv=document.createElement('canvas');cv.width=300;cv.height=250;
