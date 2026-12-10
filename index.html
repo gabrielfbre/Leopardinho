@@ -6116,7 +6116,7 @@ function menuEnfeites(c,sk,e){if(!sk.crown&&!sk.tiara&&!sk.hair)return;const G=M
     c.beginPath();c.moveTo(hx-13,hy-22);c.lineTo(hx-15,hy-40);c.lineTo(hx-7,hy-31);c.lineTo(hx-1,hy-43);c.lineTo(hx+5,hy-31);c.lineTo(hx+13,hy-40);c.lineTo(hx+11,hy-22);c.closePath();c.fill();c.stroke();
     c.fillStyle='#E63946';c.beginPath();c.arc(hx-1,hy-28,2.6,0,TAU);c.fill();c.fillStyle='#4DABF7';c.beginPath();c.arc(hx-8.5,hy-26,1.8,0,TAU);c.arc(hx+6.5,hy-26,1.8,0,TAU);c.fill();}
   c.restore();}
-const MENU_SK=['sara','iris']; // 1.38: leopardos com desenho próprio no menu (pintados no Gemini, mesmas camadas do Leo)
+const MENU_SK=['neve','rosa','azul','verde','roxo','noite','ouro','iris','joaninha','choco','limao','menta','dalmata','tigre','pessego','melancia','doce','chiclete','abelha','fogo','pipoca','galax','estrela','zebra','oceano','porsol','aurora','bianca','sara','campeao','colecionador']; // 1.38: leopardos com desenho próprio no menu (pintados no Gemini, mesmas camadas do Leo)
 function menuLeoPinta(){menuAssento();const box=$('leoMenu'),ims=[...box.querySelectorAll('img:not(.assento)')];
   if(!MLP.orig)MLP.orig=ims.map(i=>i.getAttribute('src'));
   const id=MENU_SK.includes(save.sel)?save.sel:'leo';
