@@ -394,7 +394,7 @@
   #boloBtns button{font-family:inherit;font-weight:700;border:0;border-radius:14px;background:#fff;box-shadow:0 0 0 2px #5b3a1e,0 3px 0 2px #5b3a1e;font-size:15px;min-width:46px;min-height:42px;height:auto;padding:4px 8px;cursor:pointer;color:#5b3a1e}
   #boloBtns button.on{background:#fff0a8;transform:translateY(-2px)}
   #boloBtns button.cor{width:38px;min-width:38px;height:38px;min-height:38px;border-radius:50%;padding:0}
-  #boloBtns button.ok{background:linear-gradient(#8fe07a,#41b54d);color:#fff;width:100%}
+  :is(#boloBtns,#boloOk) button.ok{background:linear-gradient(#8fe07a,#41b54d);color:#fff;width:100%}
   #boloBtns button.lg{font-size:22px;width:48px}
   #boloBtns button.im img{width:32px;height:32px;object-fit:contain;display:block;margin:auto}
   #boloBtns button.tx{font-size:14px;width:100%}
@@ -687,7 +687,7 @@
   #bolo .arteLado{scrollbar-width:none}#bolo .arteLado::-webkit-scrollbar{display:none}
   #bolo .arteLado>.sai{background:#fff8ec;color:#5b3a1e;box-shadow:0 0 0 2px #5b3a1e,0 3px 0 2px #5b3a1e;border-radius:10px;transform:rotate(-2deg)}
   #bolo .arteLado>.sai::before{display:none}
-  #boloBtns button.ok{background:#ffe7a6;color:#5b3a1e;transform:rotate(-1.5deg);box-shadow:0 0 0 2px #5b3a1e,0 3px 0 2px #5b3a1e,0 0 0 0 transparent}
+  :is(#boloBtns,#boloOk) button.ok{background:#ffe7a6;color:#5b3a1e;transform:rotate(-1.5deg);box-shadow:0 0 0 2px #5b3a1e,0 3px 0 2px #5b3a1e,0 0 0 0 transparent}
   #boloTit{font-size:19px}
   /* 1.33: botões de folha (Pronto, Entendi, Voltar): texto no meio da etiqueta e espaço embaixo para a folha não ser cortada */
   #cfgOk,#helpOk,#closeAlbum,#closeShop{display:inline-flex;align-items:center;justify-content:center;padding:0 0 .05em .3em!important;line-height:1;aspect-ratio:626/330;margin-bottom:10px!important;flex:none}
@@ -832,7 +832,9 @@
   #bolo .arteLado{overflow:hidden}
   #boloBtns{flex:1 1 auto;min-height:0;overflow-y:auto;margin-bottom:0;align-content:flex-start;padding:3px 3px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #boloBtns::-webkit-scrollbar{display:none}
-  #boloBtns button.ok{position:sticky;bottom:0;z-index:2;flex:none}
+  /* 1.38 (R8): o "Pronto" fica fora da lista que rola, para não tapar as opções */
+  #boloOk{flex:none;display:flex;justify-content:center}#boloOk:empty{display:none}
+  :is(#boloBtns,#boloOk) button.ok{position:sticky;bottom:0;z-index:2;flex:none}
   #bolo .arteLado>.sai{margin-top:8px}
   @media (max-height:519px){#bolo .arteLado{width:200px;padding:32px 28px 24px 19px;gap:6px}#boloTit{font-size:14px;line-height:1.15}#bolo .arteLado>.sai{height:32px;margin-top:6px}#bolo .arteLado>.sai::before{top:-7px}}
   /* A6: ao escolher o desenho para colorir, o título e o "Voltar" ficam fixos e só a lista rola */
@@ -983,7 +985,7 @@
   #boloBtns button.on:not(.ok):not(.cor){background:#FFE9A8;box-shadow:0 0 0 2.5px #5b3a1e,0 3px 0 2.5px #5b3a1e,0 0 10px 3px rgba(255,214,102,.8)}
   #boloBtns button.cor{border-radius:52% 48% 55% 45%/50% 55% 45% 50%;box-shadow:0 0 0 2px #5b3a1e,inset 0 -4px 0 rgba(0,0,0,.18);position:relative}
   #boloBtns button.cor.on{box-shadow:0 0 0 3px #FFF3C4,0 0 0 5px #5b3a1e,0 0 10px 3px rgba(255,226,122,.9);transform:scale(1.12) rotate(-6deg)}
-  #boloBtns button.ok{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat!important;box-shadow:none!important;color:#4a3520!important;text-shadow:0 1px 0 rgba(255,250,225,.75);transform:none!important;aspect-ratio:720/342;height:auto!important;min-height:0!important;width:86%!important;margin:4px auto 0;padding:0 0 .1em .3em}
+  :is(#boloBtns,#boloOk) button.ok{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat!important;box-shadow:none!important;color:#4a3520!important;text-shadow:0 1px 0 rgba(255,250,225,.75);transform:none!important;aspect-ratio:720/342;height:auto!important;min-height:0!important;width:86%!important;margin:4px auto 0;padding:0 0 .1em .3em}
   #boloTit{font-family:inherit;color:#7a3e16;text-shadow:0 1px 0 #fff6e0}
   /* 1.38: pódio da Corrida */
   .podio{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:2px auto 6px}
@@ -1104,7 +1106,7 @@
 <div class="overlay" id="bolo">
   <div class="arteBox">
     <div class="arteMeio"><canvas id="boloCv" width="800" height="600"></canvas></div>
-    <div class="arteLado"><div id="boloTit"></div><div id="boloBtns"></div><button class="sai" id="boloSai">Voltar</button></div>
+    <div class="arteLado"><div id="boloTit"></div><div id="boloBtns"></div><div id="boloOk"></div><button class="sai" id="boloSai">Voltar</button></div>
   </div>
 </div>
 
@@ -5343,7 +5345,7 @@ function boloInit(){if(BOLO.cv)return;BOLO.cv=$('boloCv');BOLO.c=BOLO.cv.getCont
   BOLO.cv.addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType==='mouse')return;const [x,y]=pt(e);boloToque(x,y,false);});
   BOLO.cv.addEventListener('pointerup',()=>{BOLO.mexeAng=null;});}
 function boloAbre(){boloInit();BOLO.b=boloNovo();BOLO.cai=[];BOLO.pingo=[];BOLO.festaT=0;BOLO.sopro=[];BOLO.assaT=0;boloEtapa('modelo');show('bolo',true);sfx.tap();}
-function boloEtapa(e){BOLO.e=e;const bt=$('boloBtns'),b=BOLO.b;bt.innerHTML='';const tit={modelo:'Que bolo vamos fazer?',massa:'Escolha a massa do bolo!',ingred:'Coloque os ingredientes na tigela! Toque neles.',mexe:'Mexa a massa com o dedo! 🥄',forno:'Hora de assar!',cob:'Escolha a cobertura, a estampa e a borda!',enf:'Enfeite o bolo! Escolha e toque no bolo.',velas:'Quantas velinhas?',sopro:'Assopre as velinhas! Toque nelas 🎂',festa:'Parabéns!! 🎉'}[e];$('boloTit').textContent=tit;
+function boloEtapa(e){BOLO.e=e;const bt=$('boloBtns'),b=BOLO.b;bt.innerHTML='';$('boloOk').innerHTML='';const tit={modelo:'Que bolo vamos fazer?',massa:'Escolha a massa do bolo!',ingred:'Coloque os ingredientes na tigela! Toque neles.',mexe:'Mexa a massa com o dedo! 🥄',forno:'Hora de assar!',cob:'Escolha a cobertura, a estampa e a borda!',enf:'Enfeite o bolo! Escolha e toque no bolo.',velas:'Quantas velinhas?',sopro:'Assopre as velinhas! Toque nelas 🎂',festa:'Parabéns!! 🎉'}[e];$('boloTit').textContent=tit;
   const B=(txt,fn,cls)=>{const x=document.createElement('button');x.innerHTML=txt;if(cls)x.className=cls;x.onclick=()=>{sfx.tap();fn(x);};bt.appendChild(x);return x;};
   const T2=t=>{const d=document.createElement('div');d.className='bsub';d.textContent=t;bt.appendChild(d);};
   if(e==='modelo')for(const k in MODELOS)B(MODELOS[k].n,()=>{b.modelo=k;sfx.splash();boloEtapa('massa');},'tx');
@@ -5353,9 +5355,9 @@ function boloEtapa(e){BOLO.e=e;const bt=$('boloBtns'),b=BOLO.b;bt.innerHTML='';c
   if(e==='cob'){T2('Cor');COBERTURAS.forEach(c2=>{const x=B('',()=>{b.cob=c2;BOLO.cobT=0;sfx.splash();bt.querySelectorAll('.cor').forEach(y=>y.classList.toggle('on',y===x));},'cor'+(b.cob===c2?' on':''));x.style.background=c2;});
     T2('Estampa');ESTAMPAS.forEach(([k,n])=>{const x=B(n,()=>{b.est=k;if(!b.cob){b.cob=COBERTURAS[0];BOLO.cobT=0;}bt.querySelectorAll('.est').forEach(y=>y.classList.toggle('on',y===x));},'tx est'+(b.est===k?' on':''));});
     T2('Borda');BORDAS.forEach(([k,n])=>{const x=B(n,()=>{b.borda=k;if(!b.cob){b.cob=COBERTURAS[0];BOLO.cobT=0;}bt.querySelectorAll('.bd').forEach(y=>y.classList.toggle('on',y===x));},'tx bd'+(b.borda===k?' on':''));});
-    B('Pronto ➜',()=>{if(!b.cob)b.cob=COBERTURAS[0];boloEtapa('enf');},'ok');}
+    $('boloOk').appendChild(B('Pronto ➜',()=>{if(!b.cob)b.cob=COBERTURAS[0];boloEtapa('enf');},'ok'));}
   if(e==='enf'){ENFEITES.forEach(k=>{const html=k==='granulado'?'✨':'<img alt="" src="img/casinha/bolo/'+k+'.webp?v=1">';const x=B(html,()=>{BOLO.enf=k;bt.querySelectorAll('.lg').forEach(y=>y.classList.toggle('on',y===x));},'lg im'+(BOLO.enf===k?' on':''));x.setAttribute('aria-label',k);});
-    B('↩️',()=>{b.enf.pop();},'lg');B('Pronto ➜',()=>boloEtapa('velas'),'ok');}
+    B('↩️',()=>{b.enf.pop();},'lg');$('boloOk').appendChild(B('Pronto ➜',()=>boloEtapa('velas'),'ok'));}
   if(e==='velas'){B('➖',()=>{b.velas=Math.max(1,b.velas-1);},'lg');B('➕',()=>{b.velas=Math.min(5,b.velas+1);},'lg');B('Acender e cantar 🎵',()=>{b.acesas=Array(b.velas).fill(true);boloParabens();boloEtapa('sopro');},'ok');}
   if(e==='festa')B('Servir para o Leo 🍰',()=>{boloServe();},'ok');
   else if(['cob','enf','velas','sopro'].includes(e))B('Servir para o Leo 🍰',()=>{if(!b.cob)b.cob=COBERTURAS[0];b.acesas=[];boloServe();},'serve');}
@@ -6675,7 +6677,14 @@ const ROLA=[];
 function rolaSeta(el,dx,sobe){if(!el||ROLA.some(r=>r.el===el))return;const b=document.createElement('button');b.className='rolaSeta';b.setAttribute('aria-label','Ver mais');document.body.appendChild(b);
   const r={el,b,dx:dx||0,sobe};ROLA.push(r);b.addEventListener('click',e=>{e.stopPropagation();el.scrollBy({top:el.clientHeight*.7,behavior:'smooth'});});el.addEventListener('scroll',rolaUpd,{passive:true});}
 function rolaUpd(){for(const r of ROLA){const e=r.el,q=e.getBoundingClientRect(),on=q.width>0&&q.height>0&&!e.closest('details:not([open])')&&e.scrollHeight-e.scrollTop-e.clientHeight>10;
-  r.b.classList.toggle('on',on);if(on){r.b.style.left=(q.left+q.width/2+(Math.abs(r.dx)<1?r.dx*q.width:r.dx))+'px';r.b.style.top=(q.bottom-(r.sobe?r.sobe():0))+'px';}}}
+  r.b.classList.toggle('on',on);if(on){const y=q.bottom-(r.sobe?r.sobe():0),x0=q.left+q.width/2+(Math.abs(r.dx)<1?r.dx*q.width:r.dx);
+    // 1.38 (R1/R8): a setinha não pode ficar por cima de um botão ou opção (portão dos adultos, livro de receitas): procura um lugar livre na beira de baixo; sem lugar, some
+    const xs=[x0,q.left+q.width*.5,q.left+q.width*.88,q.left+q.width*.12,q.left+q.width*.7,q.left+q.width*.3].map(x=>Math.min(Math.max(x,q.left+18),q.right-18)).concat([q.right+12,q.left-12].filter(x=>x>18&&x<innerWidth-18));
+    const livre=x=>[[0,-17],[-13,-17],[13,-17],[0,-4],[-13,-30],[13,-30],[0,-30]].every(([dx,dy])=>!document.elementsFromPoint(x+dx,y+dy).some(e=>e!==r.b&&e.closest('button,input,select,label,a,[role=button],.op,.opc')&&!e.closest('.rolaSeta')));
+    const ov=e.closest('.overlay'),topo=x=>{const t=document.elementsFromPoint(x,y-17).find(k=>!k.closest('.rolaSeta'));return !ov||!t||t.closest('.overlay')===ov;};
+    r.b.style.visibility='hidden';const xl=xs.find(x=>topo(x)&&livre(x));r.b.style.visibility='';
+    if(xl==null){r.b.classList.remove('on');continue;}
+    r.b.style.left=xl+'px';r.b.style.top=y+'px';}}}
 setInterval(rolaUpd,350);addEventListener('resize',rolaUpd);
 function askBuy(el,lbl,txt,ok){ if(!el.classList.contains('ask')){el.classList.add('ask');const old=lbl.innerHTML;txtCompra(lbl);sfx.tap();clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('ask');lbl.innerHTML=old;},3000);return;} ok(); }
 function buildUpg(g){
@@ -7010,7 +7019,7 @@ for(const b of [$('difF'),$('difN'),$('difD')]) b.addEventListener('click',()=>{
 document.querySelectorAll('.quals .dif').forEach(b=>b.addEventListener('click',()=>{save.graf=b.dataset.q;if(save.graf==='auto'){QUAL=1;save.qualAuto=1;}resolucao();persist();sfx.tap();syncCfg();}));
 $('cfgOk').addEventListener('click',()=>{persist();sfx.tap();paintMenu();setState(cfgBack);});
 rolaSeta($('cfgIn'),.4,()=>-16);rolaSeta($('cmpCorpo'),.46,()=>4); /* 1.38: página dos pais rola */rolaSeta($('artePags'));rolaSeta($('helpBox').querySelector('.hmais .hbody'),.47); /* 1.38 (T2): seta no canto, fora do texto */
-rolaSeta($('boloBtns'),0,()=>{const k=$('boloBtns').querySelector('button.ok');return k?k.offsetHeight+6:0;}); // no bolo, acima do botão "Pronto", que fica preso embaixo
+rolaSeta($('boloBtns')); // no bolo; o "Pronto" fica fora da lista (#boloOk)
 {const hm=$('helpBox').querySelector('.hmais');hm.addEventListener('toggle',()=>{hm.querySelector('summary').textContent=hm.open?'Voltar aos quadrinhos ▴':'Mais detalhes ▾';$('helpBox').querySelector('.panel').scrollTop=0;ajudaAltura();});
   addEventListener('resize',ajudaAltura);}
 // 1.35 (M3): o texto de "Mais detalhes" usa toda a altura que sobra no papel (antes a conta era fixa e no celular sobravam só 4 linhas)
