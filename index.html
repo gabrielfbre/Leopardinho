@@ -535,6 +535,7 @@
   #leoMenu .rabo{transform-origin:40.5% 68.4%;animation:leoRabo 3s ease-in-out infinite}
   #leoMenu .braco{transform-origin:72.5% 42.5%;animation:leoAceno 4.2s ease-in-out infinite}
   #leoMenu .assento{height:auto;bottom:auto}
+  #leoMenu canvas.acc{inset:auto 0 0 0;top:-33.2%;height:133.2%}
   #leoMenu .palp{opacity:0;animation:leoPisca 5.3s step-end infinite}
   #leoMenu.pula{animation:leoPula .55s ease-out}
   @keyframes leoRespira{0%,100%{scale:1 1}50%{scale:1.006 1.012}}
@@ -1010,7 +1011,7 @@
 <div id="slotBar"></div>
 
 <div class="overlay on" id="menu">
-  <div id="leoMenu" aria-hidden="true"><img class="rabo" src="img/menu/leo_rabo.webp?v=4" alt=""><img class="assento" src="img/menu/assento_floresta.webp?v=2" alt=""><img class="braco" src="img/menu/leo_braco.webp?v=3" alt=""><img class="corpo" src="img/menu/leo_gato.webp?v=3" alt=""><img class="palp" src="img/menu/leo_palp.webp" alt=""></div>
+  <div id="leoMenu" aria-hidden="true"><img class="rabo" src="img/menu/leo_rabo.webp?v=4" alt=""><img class="assento" src="img/menu/assento_floresta.webp?v=2" alt=""><img class="braco" src="img/menu/leo_braco.webp?v=3" alt=""><img class="corpo" src="img/menu/leo_gato.webp?v=3" alt=""><img class="palp" src="img/menu/leo_palp.webp" alt=""><canvas class="acc" width="1000" height="1003"></canvas></div>
   <h1 id="titulo">Leopardinho<br> <span id="h1sub">na Floresta</span></h1>
   <div class="sub">Escolha uma brincadeira!</div>
   <div class="mmeio">
@@ -6310,7 +6311,14 @@ const MENU_SK=['neve','rosa','azul','verde','roxo','noite','ouro','iris','joanin
 function menuLeoPinta(){menuAssento();const box=$('leoMenu'),ims=[...box.querySelectorAll('img:not(.assento)')];
   if(!MLP.orig)MLP.orig=ims.map(i=>i.getAttribute('src'));
   const id=MENU_SK.includes(save.sel)?save.sel:'leo';
-  if(MLP.sk!==id){MLP.sk=id;const P=['rabo','braco','gato','palp'];ims.forEach((im,n)=>{im.src=id==='leo'?MLP.orig[n]:'img/menu/sk/'+id+'_'+P[n]+'.webp';});}}
+  if(MLP.sk!==id){MLP.sk=id;const P=['rabo','braco','gato','palp'];ims.forEach((im,n)=>{im.src=id==='leo'?MLP.orig[n]:'img/menu/sk/'+id+'_'+P[n]+'.webp';});}
+  menuAcc();}
+// acessório escolhido no Leo do menu (desenho de frente): cada grupo leva um ponto do Leo da fase (de lado) para o ponto certo do Leo sentado
+const MACC_A={ore:[37.5,-107,615,25],olho:[44.8,-76.4,590,180],pesc:[32,-51,640,330]},MACC_OLHO=new Set(['oculos','coracao']),MACC_PESC=new Set(['coleira','lencinho','bolsinha','medalha','havaiano','perolas','cachecol','gravata']),MACC_DY={mago:-45,palha:-40,boina:-15},MACC_FORA=new Set(['asas','laco_rabo','passarinho']);
+function menuAcc(){const k=save.acc||'',cv=document.querySelector('#leoMenu canvas.acc');if(!cv)return;const im=ACC_IMG[k],pronto=!!(im&&im.width),chave=k+(pronto?'1':'0');if(cv.dataset.k===chave)return;
+  if(im&&!pronto&&!im.dataset.mac){im.dataset.mac=1;im.addEventListener('load',menuAcc,{once:true});}
+  cv.dataset.k=chave;const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);if(!pronto||!ACC_FIG[k]||MACC_FORA.has(k))return;
+  const a=MACC_A[MACC_OLHO.has(k)?'olho':MACC_PESC.has(k)?'pesc':'ore'];c.save();c.translate(a[2],a[3]+250+(MACC_DY[k]||0));c.rotate(-12.5*Math.PI/180);c.scale(5.2,5.2);c.translate(-a[0],-a[1]);accImg(c,k,{t:0});c.restore();}
 function menuVivo(){menuLeoPinta();const dt=MV.t<0?0:clamp(T-MV.t,0,.05);MV.t=T;const st=TH.style,P=MV.p,rr=Math.random;
   const taxa={selva:1.6,savana:1.4,neve:7,mistica:4.4,doces:2.4,praia:2}[st]||1;MV.acc+=dt*taxa;
   while(MV.acc>1&&P.length<60){MV.acc-=1;
