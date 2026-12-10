@@ -1946,7 +1946,7 @@ function startGame(m,keepLives){
     inf.idx=THEME_IDS.indexOf(save.fase);inf.next=race.start+3200;inf.flash=0;speed=150;}
   if(m==='balao'){startBalao();race.finish=Infinity;}
   if(m==='casa'){startCasa();race.finish=Infinity;}
-  if(m==='chuva'){rain.wait=true;rain.hearts=maxLives();rain.over=false;rain.time=30;rain.stun=0;rain.spawn=.3;rain.lastX=VW/2;rain.target=VW/2;px=VW/2;spawnX=Infinity;}
+  if(m==='chuva'){rain.wait=true;rain.hearts=maxLives();rain.over=false;rain.time=30;rain.magT=5;rain.grande=0;rain.forte=0;rain.nMag=0;rain.stun=0;rain.spawn=.3;rain.lastX=VW/2;rain.target=VW/2;px=VW/2;spawnX=Infinity;}
   setState('play'); sfx.tap();
 }
 
@@ -2407,9 +2407,15 @@ function updateRain(dt){
   const d=clamp(rain.target,45,VW-45)-px, step=rain.stun>0?0:clamp(d,-950*dt,950*dt);
   px+=step; if(Math.abs(d)>3&&rain.stun<=0){leo.face=d>0?1:-1;leo.phase+=dt*15;}
   rain.spawn-=dt;
-  if(rain.spawn<=0&&rain.time>1.5){const iv=(rain.time>15?.42:.32)*(isHard()?.8:1);rain.spawn=iv;
+  if(rain.grande>0)rain.grande-=dt;
+  // 1.38: chuva forte nos últimos 8 segundos (muitas frutas, poucas pedrinhas)
+  if(!rain.forte&&rain.time<8.5){rain.forte=1;pop(cam+VW/2,GY*.55,'🌧️ Chuva forte!','#fff',34);sfx.yay();falar('Chuva forte!');}
+  // 1.38: frutas mágicas de vez em quando: estrela (+5), arco-íris (cesto gigante por 5 s), relógio (+4 s)
+  rain.magT-=dt;if(rain.magT<=0&&rain.time>3){rain.magT=5.5+Math.random()*3;const mg=['estrela','arco','relogio'][rain.time<9?0:ri(3)];
+    fruits.push({x:cam+60+Math.random()*(VW-120),h:GY+30,kind:'mag',mag:mg,rain:true,vy:190,ph:Math.random()*TAU});}
+  if(rain.spawn<=0&&rain.time>1.5){const iv=(rain.forte?.2:rain.time>15?.42:.32)*(isHard()?.8:1);rain.spawn=iv;
     const vy=(235+Math.random()*10)*(isHard()?1.25:1);
-    if(rain.time<27&&Math.random()<(rain.time>15?.16:.24)){ // pedrinha: não pegue!
+    if(rain.time<27&&Math.random()<(rain.forte?.08:rain.time>15?.16:.24)){ // pedrinha: não pegue!
       fruits.push({x:cam+45+Math.random()*(VW-90),h:GY+30,kind:'rock',rock:true,rain:true,vy:vy*.9,ph:Math.random()*TAU});}
     else{ // a próxima fruta cai perto o bastante para dar tempo de correr até ela (sem ir e voltar de um lado ao outro)
       const vEf=hardish()?(isHard()?700:640):540,reach=vEf*iv,dir=Math.random()<.72?(rain.dir||1):-(rain.dir||1),far=reach*(.2+Math.random()*.5);rain.dir=dir;
@@ -2419,10 +2425,15 @@ function updateRain(dt){
   comboT-=dt; if(comboT<0) combo=0;
   for(let i=fruits.length-1;i>=0;i--){const f=fruits[i];
     f.h-=f.vy*dt;
-    if(f.rock){ if(Math.abs(f.x-lx)<36&&f.h>-10&&f.h<80&&rain.stun<=0){fruits.splice(i,1);rain.stun=.8;sfx.bonk();burst(f.x,f.h,'#9aa3ad',10);pop(lx,140,'Ai! 💫','#fff',28);
+    if(f.rock){ if(Math.abs(f.x-lx)<36&&f.h>-10&&f.h<80&&rain.stun<=0){fruits.splice(i,1);rain.stun=.8;sfx.bonk();burst(f.x,f.h,'#9aa3ad',10);pop(lx,140,'Ai! 💫','#fff',28);combo=0;
         if(hardish()&&!rain.over){rain.hearts--; if(rain.hearts<=0){rain.over=true;persist();showResult('💗','Acabaram os coraçõezinhos!','Você pegou '+frutas(runGot)+'!',runGot>=15);return;}}}
       else if(f.h<6){burst(f.x,6,'#9aa3ad',4);fruits.splice(i,1);} continue;}
-    if(Math.abs(f.x-lx)<(hardish()?66:76)&&f.h>-10&&f.h<118){collect(f);fruits.splice(i,1);continue;}
+    if(f.mag){if(Math.abs(f.x-lx)<(rain.grande>0?120:80)&&f.h>-10&&f.h<125){fruits.splice(i,1);rain.nMag++;sfx.yay();burst(f.x,f.h,'#FFE066',16);
+        if(f.mag==='estrela'){runGot+=5;save.total+=5;pop(lx,150,'⭐ +5!','#FFE066',32);}
+        else if(f.mag==='arco'){rain.grande=5;pop(lx,150,'🌈 Cesto gigante!','#fff',28);}
+        else{rain.time+=4;pop(lx,150,'⏰ +4 segundos!','#fff',28);}continue;}
+      if(f.h<6)fruits.splice(i,1);continue;}
+    if(Math.abs(f.x-lx)<(hardish()?66:76)*(rain.grande>0?1.7:1)&&f.h>-10&&f.h<118){collect(f);fruits.splice(i,1);if(combo>0&&combo%8===0){runGot+=2;save.total+=2;pop(lx,175,combo+' seguidas! +2','#FF8FC1',26);}continue;}
     if(f.h<6){burst(f.x,6,'#ffffff',3);fruits.splice(i,1);
       if(hardish()&&!rain.over){rain.hearts--;sfx.bonk();pop(f.x,60,'💔','#fff',30);
         if(rain.hearts<=0){rain.over=true;persist();
@@ -2432,6 +2443,13 @@ function updateRain(dt){
     showResult('🍓','Acabou o tempo!','Você pegou '+frutas(runGot)+'!'+bau(),true); }
 }
 
+// 1.38: frutas mágicas da Chuva (brilham e giram devagar)
+function drawMagica(f,x,y){ctx.save();ctx.translate(x,y);const gl=ctx.createRadialGradient(0,0,4,0,0,34);gl.addColorStop(0,'rgba(255,248,200,.9)');gl.addColorStop(1,'rgba(255,248,200,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,34,0,TAU);ctx.fill();
+  ctx.rotate(Math.sin(T*3+f.ph)*.25);ctx.lineWidth=2.5;ctx.strokeStyle='#5b3a1e';
+  if(f.mag==='estrela'){ctx.fillStyle='#FFD43B';star5(ctx,0,0,20);ctx.stroke();ctx.fillStyle='#FFF3B0';star5(ctx,-4,-5,6);}
+  else if(f.mag==='arco'){const cs=['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'];ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,19,0,TAU);ctx.fill();ctx.stroke();cs.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(0,6,15-i*2.4,PI,TAU);ctx.stroke();});}
+  else{ctx.fillStyle='#FF8FB3';ctx.beginPath();ctx.arc(0,0,19,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();ctx.strokeStyle='#5b3a1e';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-9);ctx.moveTo(0,0);ctx.lineTo(7,3);ctx.stroke();}
+  ctx.restore();}
 /* ---------- desenho: cenário ---------- */
 function drawSky(){
   const g=ctx.createLinearGradient(0,0,0,GY);
@@ -6294,6 +6312,7 @@ function draw(){FL.bud=2;macVis.length=0;
     for(const f of fruits){const x=f.x-cam; if(x<-40||x>VW+40) continue;
       if(f.rock){const y=GY-f.h;ctx.save();ctx.translate(x,y);ctx.rotate(T*3+f.ph);if(FL.ok){const im=FL.im.pedra,ww=34,hh=ww*im.height/im.width;ctx.drawImage(im,-ww/2,-hh/2,ww,hh);ctx.restore();continue;}ctx.fillStyle='#8E99A8';ctx.beginPath();ctx.moveTo(-15,4);ctx.quadraticCurveTo(-16,-12,-2,-14);ctx.quadraticCurveTo(15,-13,15,0);ctx.quadraticCurveTo(14,13,0,13);ctx.quadraticCurveTo(-14,14,-15,4);ctx.fill();
         ctx.fillStyle='#B4BECC';ctx.beginPath();ctx.ellipse(-4,-6,6,3.5,-.4,0,TAU);ctx.fill();ctx.fillStyle='#6E7787';ctx.beginPath();ctx.arc(6,5,3,0,TAU);ctx.fill();ctx.restore();continue;}
+      if(f.mag){drawMagica(f,x,GY-f.h);continue;}
       drawFruit(ctx,f.kind,x,GY-f.h+(f.rain||f.fall?0:Math.sin(T*4+f.ph)*4),1.15,T);}
     if(mode==='corrida') for(const r of race.racers){const x=r.x-cam; if(x<-120||x>VW+120) continue;
       const by=GY; // todos pisam na grama (o deslocamento por raia parecia bicho flutuando)
