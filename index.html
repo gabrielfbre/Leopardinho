@@ -6154,11 +6154,11 @@ function menuEnfeites(c,sk,e){if(!sk.crown&&!sk.tiara&&!sk.hair)return;const G=M
     c.beginPath();c.moveTo(hx-13,hy-22);c.lineTo(hx-15,hy-40);c.lineTo(hx-7,hy-31);c.lineTo(hx-1,hy-43);c.lineTo(hx+5,hy-31);c.lineTo(hx+13,hy-40);c.lineTo(hx+11,hy-22);c.closePath();c.fill();c.stroke();
     c.fillStyle='#E63946';c.beginPath();c.arc(hx-1,hy-28,2.6,0,TAU);c.fill();c.fillStyle='#4DABF7';c.beginPath();c.arc(hx-8.5,hy-26,1.8,0,TAU);c.arc(hx+6.5,hy-26,1.8,0,TAU);c.fill();}
   c.restore();}
-function menuLeoPinta(){menuAssento();const id='leo',box=$('leoMenu'); // 1.33: o menu mostra sempre o Leo amarelo original (a cor escolhida aparece nas partidas e na casinha)
-  if(!MLP.orig){const ims=[...box.querySelectorAll('img:not(.assento)')];MLP.orig=ims.map(i=>i.getAttribute('src'));MLP.src=MLP.orig.map(u=>{const m=new Image();m.src=u;return m;});
-    // uma tela de desenho ao lado de cada camada, com a mesma classe (mesma posição e animação): troca de leopardo sem converter imagem
-    MLP.tela=ims.map(im=>{const cv=document.createElement('canvas');cv.className=im.className+' mlp';cv.setAttribute('aria-hidden','true');im.classList.add('mlpO');im.after(cv);return cv;});}
-  if(MLP.sk!==id){const r=menuLeoPrep(id);if(r){MLP.tela.forEach((cv,n)=>{cv.width=r[n].width;cv.height=r[n].height;cv.getContext('2d').drawImage(r[n],0,0);});box.classList.add('pintado');MLP.sk=id;}}}
+const MENU_SK=['sara','iris']; // 1.38: leopardos com desenho próprio no menu (pintados no Gemini, mesmas camadas do Leo)
+function menuLeoPinta(){menuAssento();const box=$('leoMenu'),ims=[...box.querySelectorAll('img:not(.assento)')];
+  if(!MLP.orig)MLP.orig=ims.map(i=>i.getAttribute('src'));
+  const id=MENU_SK.includes(save.sel)?save.sel:'leo';
+  if(MLP.sk!==id){MLP.sk=id;const P=['rabo','braco','gato','palp'];ims.forEach((im,n)=>{im.src=id==='leo'?MLP.orig[n]:'img/menu/sk/'+id+'_'+P[n]+'.webp';});}}
 function menuVivo(){menuLeoPinta();const dt=MV.t<0?0:clamp(T-MV.t,0,.05);MV.t=T;const st=TH.style,P=MV.p,rr=Math.random;
   const taxa={selva:1.6,savana:1.4,neve:7,mistica:4.4,doces:2.4,praia:2}[st]||1;MV.acc+=dt*taxa;
   while(MV.acc>1&&P.length<60){MV.acc-=1;
