@@ -2411,7 +2411,11 @@ function updateRace(dt,lx){
   // 1.38: os rivais falam quando passam o Leo ou ficam para trás (um de cada vez, sem encher a tela)
   race.falaT=(race.falaT||0)-dt;
   if(race.go&&!race.done)for(const r of race.racers){const frente=r.x>lx;if(r.frente===undefined){r.frente=frente;continue;}
-    if(frente!==r.frente){r.frente=frente;if(race.falaT<=0&&Math.abs(r.x-lx)<VW*.6){race.falaT=3.2;const F=RIVAL_FALA[r.a.img]||['Corre!','Espera!'];pop(r.x,175,F[frente?0:1],'#fff',20);}}}
+    if(frente!==r.frente){r.frente=frente;const F=RIVAL_FALA[r.a.img]||['Corre!','Espera!'];r.fala=race.falaT<=0?{t:F[frente?0:1],T:2.5}:null;}
+    // 1.38 (R4): a fala espera o rival se afastar do Leo e nasce em cima dele; se ficou para trás e não cabe à esquerda (corações), fica quieto
+    if(r.fala){r.fala.T-=dt;const d=r.x-lx,hw=20*.32*[...r.fala.t].length+8;
+      if(r.fala.T<=0||race.falaT>0||Math.abs(d)>VW*.6)r.fala=null;
+      else if(Math.abs(d)>hw+30&&(d>0||r.x-cam-hw>=popEsq)){race.falaT=3.2;pop(r.x,175,r.fala.t,'#fff',20);r.fala=null;}}}
   if(!race.done&&lx>=race.finish){
     race.done=true; race.doneT=1.1;
     race.place=1+race.racers.filter(r=>r.x>=race.finish).length;
@@ -6477,6 +6481,10 @@ function draw(){FL.bud=2;macVis.length=0;
   if(playing&&esp&&esp.k==='bolha'){ctx.globalAlpha=1;bolhaDraw(ctx,px,GY-leo.y-45*LK,76*LK,T);if(esp.t<1.2&&Math.floor(T*8)%2){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,GY-leo.y-45*LK,76*LK+4,0,TAU);ctx.stroke();}}
   ctx.restore(); ctx.globalAlpha=1;
   }
+  // 1.38 (R2): "Cesto gigante!" aparece: um arco-íris sobre o Leo mostra até onde ele pega as frutas
+  if(mode==='chuva'&&state==='play'&&rain.grande>0){const al=Math.min(1,rain.grande/.8)*(.75+.15*Math.sin(T*6)),cy=GY-leo.y-30,R=hardish()?112:129;
+    ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';['#FF6B6B','#FFB347','#FFE066','#7ED957','#5BC0EB','#A78BFA'].forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(px,cy,R-i*5,PI*1.08,PI*1.92);ctx.stroke();});
+    ctx.restore();}
   if(mode==='chuva'&&state==='play'&&rain.stun>0){ctx.fillStyle='#FFE066';for(let k=0;k<3;k++){const a=T*6+k*TAU/3;star(ctx,px+Math.cos(a)*24,GY-leo.y-80+Math.sin(a)*6,6);}}
 
   for(const p of parts){const a=clamp(p.life/p.max,0,1);ctx.globalAlpha=a;ctx.fillStyle=p.col;
