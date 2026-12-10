@@ -1887,7 +1887,15 @@ const pw={ima:0,estrela:0,chuva:0,chuvaT:0};
 let obstacles=[],fruits=[],items=[],parts=[],pops=[],spawnX=0,firstChunk=true,hint=true,hintT0=0,pendingUnlock=false;
 const hardish=()=>mode==='infinito'||save.dif==='normal'||save.dif==='dificil';
 const isHard=()=>mode==='infinito'||save.dif==='dificil';
-const inf={next:0,idx:0,flash:0};
+const inf={next:0,idx:0,flash:0,mis:null,nMis:0,misT:0,passou:false};
+// 1.38: missões curtas da Corrida sem fim (cada uma dá dourados) e bandeira do recorde no caminho
+const MISSOES=[['fruta',10,'Pegue {n} frutas'],['pulo',3,'Pule {n} obstáculos'],['metro',150,'Corra {n} metros'],['fruta',20,'Pegue {n} frutas'],['pulo',6,'Pule {n} obstáculos'],['metro',300,'Corra {n} metros']];
+function novaMissao(){const k=inf.nMis%MISSOES.length,v=Math.floor(inf.nMis/MISSOES.length),M=MISSOES[k],n=Math.round(M[1]*(1+v*.5));
+  inf.mis={t:M[0],n,c:0,base:metros(),txt:M[2].replace('{n}',n)};}
+function missaoConta(t,q){const ms=inf.mis;if(mode!=='infinito'||!ms||ms.t!==t||inf.misT>0)return;
+  ms.c=t==='metro'?q:ms.c+(q||1);
+  if(ms.c>=ms.n){ms.c=ms.n;inf.nMis++;const g=inf.nMis>3?2:1;save.gold+=g;runGold+=g;updateHud();persist();sfx.yay();confetti();
+    pop(cam+px+30,185,'🎯 Missão cumprida! +'+g,'#FFE066',30);inf.misT=2;}}
 const metros=()=>Math.max(0,Math.floor((cam+px-race.start)/25));
 let obsId=0, hills=[], starGrace=0;
 const WX={kind:'sol',t:35,wk:0,ck:0,rb:0}, runners=[], birds=[];
@@ -1951,7 +1959,7 @@ function startGame(m,keepLives){
   }
   if(m==='aventura'){race.start=cam+px;race.finish=race.start+levelLen();race.done=false;}
   if(m==='infinito'){TH=THEMES[save.fase];THEME_IDS.forEach(id=>artPronto(THEMES[id].style));race.start=cam+px;race.finish=Infinity;race.done=false;race.cp=race.start;
-    inf.idx=THEME_IDS.indexOf(save.fase);inf.next=race.start+3200;inf.flash=0;speed=150;}
+    inf.idx=THEME_IDS.indexOf(save.fase);inf.next=race.start+3200;inf.flash=0;speed=150;inf.nMis=0;inf.misT=0;inf.passou=false;novaMissao();}
   if(m==='balao'){startBalao();race.finish=Infinity;}
   if(m==='casa'){startCasa();race.finish=Infinity;}
   if(m==='chuva'){rain.wait=true;rain.hearts=maxLives();rain.over=false;rain.time=30;rain.magT=5;rain.grande=0;rain.forte=0;rain.nMag=0;rain.stun=0;rain.spawn=.3;rain.lastX=VW/2;rain.target=VW/2;px=VW/2;spawnX=Infinity;}
@@ -2134,7 +2142,7 @@ function collect(f){
   if(f.cnt) lvGot++;
   const gold=f.kind==='ouro', v=(gold?1:f.val)*(pw.estrela>0?2:1); // 1.33: no Difícil as frutas valem o mesmo (o desafio é o prêmio)
   if(gold){save.gold+=v;runGold+=v;} else save.total+=v;
-  runGot+=1; combo++; comboT=1.2; dirty=true;
+  runGot+=1; combo++; comboT=1.2; dirty=true; if(!f.rock) missaoConta('fruta');
   if(pw.estrela>0&&hardish()&&(pw.estX||0)<3){const a=Math.min(.4,3-(pw.estX||0));pw.estrela=Math.min(6,pw.estrela+a);pw.estX=(pw.estX||0)+a;} // cada fruta dá mais tempo, mas no máximo +3 s por estrela (senão no Infinito ela nunca acabava)
   burst(f.x,f.h,FCOL[f.kind],7,gold);
   pop(f.x,f.h+18,'+'+v,gold?'#FFD54A':'#fff',gold?30:v>1?24:22);
@@ -2196,7 +2204,7 @@ function infinityOver(){
   const gb=Math.floor(m/150); save.gold+=gb; persist(); updateHud();
   const novo=m>best&&m>0;
   if(novo) sfx.yay();
-  showResult(novo?'🏆':'📏',m+' metros!',(novo?'🎉 Novo recorde!':'Recorde: '+best+' m')+(gb?'  •  +'+gb+' '+GS():'')+bau(),novo);
+  showResult(novo?'🏆':'📏',m+' metros!',(novo?'🎉 Novo recorde!':'Recorde: '+best+' m')+(gb?'  •  +'+gb+' '+GS():'')+(inf.nMis?'<br>🎯 '+inf.nMis+(inf.nMis>1?' missões cumpridas!':' missão cumprida!'):'')+bau(),novo);
   rankShow(rec);
 }
 function rankShow(cur){
@@ -2313,7 +2321,7 @@ function update(dt){
         if(hardish()){loseLife(lx,leo.y+170); if(lives<=0){gameOver();return;}} burst(o.x,o.h,'#FFE066',8,true); pop(lx,leo.y+125,'Ops!','#fff',26);
         leo.vy=o.flat?600:hardish()?520:230; leo.air=true; leo.jumps=Math.max(leo.jumps,1); // no Fácil o tropeço não lança até as frutas do alto; depois da batida sobra só um pulo no ar
       }else if(!o.hit&&lx-30>o.x+o.w/2){
-        o.passed=true; if(o.k!=='poca'){pop(o.x,(o.k==='galho'?60:o.h)+95+(o.g||0),CHEER[ri(CHEER.length)],'#FFF59D',28); burst(o.x,o.h+40,'#FFF59D',6,true);if(Math.random()<.3)falar(['Muito bem!','Isso!','Boa!','Uhul!'][ri(4)]);figurinha(o.k==='pedracai'?'rolante':o.k);}
+        o.passed=true; if(o.k!=='poca'){missaoConta('pulo');pop(o.x,(o.k==='galho'?60:o.h)+95+(o.g||0),CHEER[ri(CHEER.length)],'#FFF59D',28); burst(o.x,o.h+40,'#FFF59D',6,true);if(Math.random()<.3)falar(['Muito bem!','Isso!','Boa!','Uhul!'][ri(4)]);figurinha(o.k==='pedracai'?'rolante':o.k);}
       }
     }
     if(o.x<backX) obstacles.splice(i,1);
@@ -2342,6 +2350,11 @@ function update(dt){
     if(mode==='infinito'&&lx>=inf.next){inf.next+=3200;inf.idx=(inf.idx+1)%THEME_IDS.length;TH=THEMES[THEME_IDS[inf.idx]];inf.flash=.5;
       sfx.power();pop(lx+40,175,TH.icon+' '+TH.name.replace(/^n[ao]s? /,'')+'!','#FFF59D',30);}
     if(inf.flash>0) inf.flash-=dt;
+    if(mode==='infinito'){
+      if(inf.misT>0){inf.misT-=dt;if(inf.misT<=0)novaMissao();}
+      else if(inf.mis&&inf.mis.t==='metro') missaoConta('metro',metros()-inf.mis.base);
+      const best=(save.recs&&save.recs.length)?save.recs[0].m:0;
+      if(best>0&&!inf.passou&&metros()>best){inf.passou=true;sfx.fase();confetti();burst(lx,120,'#FFD54A',24,true);pop(lx+30,190,'🏆 Passou o recorde!','#FFD54A',34);falar('Novo recorde!');}}
     if(!race.done&&lx>=race.finish){race.done=true;race.doneT=1.2;sfx.fase();burst(lx,90,'#FFD54A',26,true);pop(lx,150,'Chegou!','#FFD54A',34);}
     if(race.done){race.doneT-=dt;if(race.doneT<=0){finishLevel();return;}}
   }
@@ -3649,7 +3662,16 @@ function label(txt,x,y,size,col,stroke){
   let cx=al==='center'?x-W/2:al==='right'||al==='end'?x-W:x;const bl=ctx.textBaseline,iy=bl==='middle'?y-is/2:bl==='top'?y:y-is*.82;
   ctx.textAlign='left';ps.forEach((p,i)=>{if(typeof p==='string'){ctx.strokeText(p,cx,y);ctx.fillText(p,cx,y);}else ctx.drawImage(icoImg(p.ic),cx,iy,is,is);cx+=ws[i];});ctx.textAlign=al;
 }
+function drawRecorde(){ // 1.38: bandeira dourada onde fica o recorde da Corrida sem fim
+  const best=(save.recs&&save.recs.length)?save.recs[0].m:0;if(!best)return;
+  const x=race.start+best*25-cam;if(x<-80||x>VW+80)return;const wave=Math.sin(T*5)*4,y0=GY-gAt(x+cam);
+  ctx.fillStyle='#7a5230';ctx.fillRect(x-3,y0-150,6,152);
+  ctx.fillStyle='#FFC93C';ctx.strokeStyle='#8a5a12';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+3,y0-148);ctx.quadraticCurveTo(x+36,y0-140+wave,x+66,y0-128);ctx.lineTo(x+3,y0-104);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y0-152,6,0,TAU);ctx.fill();
+  ctx.font='900 18px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏆',x+26,y0-128);
+  label('RECORDE '+best+' m',x,y0-170,15,'#FFD54A','rgba(60,30,10,.8)');}
 function drawCheckpoints(){
+  if(mode==='infinito'){drawRecorde();return;}
   if(mode!=='corrida'||!hardish()) return;
   for(const cp of race.cps){const x=cp-cam; if(x<-60||x>VW+60) continue;
     const ok=race.cp>=cp, wave=Math.sin(T*5+cp)*3;
@@ -6412,6 +6434,8 @@ function draw(){FL.bud=2;macVis.length=0;
     label('📏 '+m+' m',cx,hy+2,28,m>best&&best>0?'#FFD54A':'#fff');
     if(best>0){ctx.globalAlpha=.9;label('🏆 '+best+' m',cx,hy+30,16,'#fff');ctx.globalAlpha=1;}
     rowY+=best>0?50:28;
+    const ms=inf.mis;if(ms){const yy=hy+(best>0?54:30);
+      label(inf.misT>0?'🎯 Missão cumprida!':'🎯 '+ms.txt+'  '+Math.min(ms.c,ms.n)+'/'+ms.n,cx,yy,16,inf.misT>0?'#FFE066':'#fff');rowY+=24;}
   }
   if(mode==='aventura'){
     const x0=cx-cw/2, q=clamp((cam+px-race.start)/(race.finish-race.start),0,1);
