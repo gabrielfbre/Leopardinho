@@ -2077,6 +2077,10 @@ function physics(dt){
       for(let i=0;i<5;i++) parts.push({x:cam+px-20+Math.random()*40,h:gl+4,vx:-40-Math.random()*60,vy:30+Math.random()*50,life:.35,max:.35,col:'#e6d9bd',size:4+Math.random()*4});}
   }
   else if(!(leo.falling>0)){ if(leo.onPlat&&gl!==pt){leo.air=true;leo.vy=0;leo.onPlat=false;} else leo.y=gl; }
+  efeitosPassam(dt);
+}
+// brilhos e avisos ("+1", "Ops!") envelhecem e somem; separado de physics() porque o Balão não passa por lá (os avisos ficavam empilhados na tela até o fim do passeio)
+function efeitosPassam(dt){
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.h+=p.vy*dt;p.vy-=380*dt;}
   for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.life-=dt;p.h+=55*dt;p.sy-=55*dt;if(p.life<=0)pops.splice(i,1)}
 }
@@ -2134,7 +2138,7 @@ function update(dt){
   if(mode==='aventura'||mode==='corrida'||mode==='infinito'){ociosoT+=dt;if(ociosoT>9&&!ocioso){ocioso=true;falar('Cadê você? Toque para continuar!');}if(ocioso)return;}
   envT+=dt;
   if(mode==='chuva'){updateRain(dt);physics(dt);return;}
-  if(mode==='balao'){updateBalao(dt);return;}
+  if(mode==='balao'){updateBalao(dt);efeitosPassam(dt);return;}
   if(mode==='casa'){casaUpdate(dt);return;}
   if(leo.falling>0){
     leo.falling-=dt; leo.y=Math.max(-170,leo.y-(1.45-leo.falling)*520*dt*2.2); physics(dt);
@@ -6646,7 +6650,8 @@ setInterval(()=>{if(!save.presentePend||$('presente').classList.contains('on'))r
   if(['completa','portao','pais','unlock','config','descanso'].some(id=>{const e=$(id);return e&&e.classList.contains('on');}))return;
   if(state==='menu'||state==='shop'||(state==='play'&&mode==='casa'))presenteAbre();},800);
 const COMPRA={preco:'',ocupado:false,
-  mostraPreco(){const p=COMPRA.preco;$('cmpPreco').textContent=p?' de '+p:'';$('cmpCompra').textContent=p?'Comprar por '+p:'Comprar';}, // o preço vem da Google Play (já formatado na moeda do aparelho)
+  mostraPreco(){const p=(COMPRA.preco||'').replace(/ /g,'\u00a0'); // espaço fixo: "R$ 9,90" não quebra no meio dentro do botão
+   $('cmpPreco').textContent=p?' de '+p:'';$('cmpCompra').textContent=p?'Comprar por '+p:'Comprar';}, // o preço vem da Google Play (já formatado na moeda do aparelho)
   faz(acao){const msg=$('cmpMsg');if(COMPRA.ocupado)return;
     if(window.LeoLoja){COMPRA.ocupado=true;msg.textContent='Aguarde...';
       LeoLoja[acao]().then(ok=>{COMPRA.ocupado=false;if(ok){liberaCompleta();msg.textContent='Versão completa liberada. Obrigado!';setTimeout(()=>show('completa',false),1400);}
