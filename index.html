@@ -942,6 +942,35 @@
     #completa #cmpPais .cmpRodape .linha{flex-wrap:nowrap;gap:8px;margin:0}#completa #cmpPais #cmpCompra{font-size:13px!important;width:7.6em}#completa #cmpPais #cmpRest,#completa #cmpPais #cmpFecha{font-size:12.5px!important;padding:.45em 1em .55em!important}
     #completa #cmpPais .cmpPe{flex:none}#completa #cmpPais .cmpCodLink{font-size:12px}.cmpCards img{aspect-ratio:2/1}
     #completa .panel.cmp:has(#cmpPais:not([hidden])){padding:3.4vh 5% 5vh!important}#completa #cmpPais h2{font-size:15px!important;padding:.4em 1.2em .3em!important}}
+  /* ===== 1.38: Ateliê e Cozinha com a cara do jogo (madeira, papel, potinhos de tinta e botões de madeira) ===== */
+  #arte{background:rgba(60,35,20,.3);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+  #arte .arteBox{background:url(img/ui/tabua.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;padding:3.2vh 2.6% 3.6vh;filter:drop-shadow(0 8px 10px rgba(30,20,5,.35))}
+  #arte .arteMeio{padding:9px;box-sizing:border-box}#arteCv{border-radius:3px;box-shadow:0 0 0 5px #E9C98F,0 0 0 7.5px #5b3a1e,0 6px 10px 6px rgba(40,25,10,.3)}#arteCv.mira{box-shadow:0 0 0 5px #6FB4F0,0 0 0 7.5px #5b3a1e}
+  #arteCores{background:radial-gradient(ellipse at 40% 30%,#F4D7A6,#E2B676 70%,#C99558);border-radius:46% 54% 50% 50%/30% 34% 66% 70%;box-shadow:0 0 0 2.5px #5b3a1e,inset 0 -6px 0 rgba(120,70,30,.25),0 4px 6px rgba(40,25,10,.3);padding:12px 10px 16px;align-self:center}
+  #arteCores .cor{border-radius:52% 48% 55% 45%/50% 55% 45% 50%;box-shadow:0 0 0 2px #5b3a1e,inset 0 -4px 0 rgba(0,0,0,.18)}
+  #arteCores .cor::before{content:'';position:absolute;left:22%;top:16%;width:30%;height:24%;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none}
+  #arteCores .cor.on{box-shadow:0 0 0 3px #FFF3C4,0 0 0 5.5px #5b3a1e,0 0 12px 4px rgba(255,226,122,.9);transform:scale(1.14) rotate(-6deg)}
+  #arte .arteLado .lin button:not(.formasBt),#arteFormas button:not(.volta){border-radius:50%;aspect-ratio:1;height:auto;width:min(100%,46px);justify-self:center;}@media (min-height:600px) and (min-width:900px){#arte .arteLado .lin button:not(.formasBt){width:min(100%,58px)}}#arte .arteLado .lin button:not(.formasBt),#arteFormas button:not(.volta){background:radial-gradient(circle at 50% 46%,#FBE9C6 0 50%,#EBCB92 51% 58%,#C99A62 59% 72%,#9A6A3A 73% 86%,#6E4624 87% 100%);box-shadow:0 3px 0 #4a2e14,0 5px 5px rgba(0,0,0,.25)}
+  #arte .arteLado button.formasBt{aspect-ratio:auto;height:40px;border-radius:999px;background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;box-shadow:none;color:#FFF3D6}
+  #arte .arteLado .lin button.on:not(.formasBt),#arteFormas button.on:not(.volta){box-shadow:0 0 0 3px #FFE27A,0 3px 0 3px #4a2e14,0 0 14px 4px rgba(255,226,122,.85);transform:translateY(-2px) scale(1.06)}
+  #arte .arteLado .lin{gap:6px;align-items:center}
+  #arte .arteLado>.ok{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);aspect-ratio:720/342;height:auto;padding:0 0 .1em .3em}
+  #arte .arteLado>.ok::before{display:none}
+  #arte .arteLado>.sai,#artePagSai,#bolo .arteLado>.sai{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat!important;box-shadow:none!important;border:0;border-radius:0!important;color:#FFF3D6!important;text-shadow:0 1.5px 0 #5b3a1e,1.5px 0 0 #5b3a1e,-1.5px 0 0 #5b3a1e,0 -1.5px 0 #5b3a1e;transform:none!important}
+  #artePag{background:url(img/ui/papel.webp) center/calc(100% - 7%) calc(100% - 9%) no-repeat,url(img/ui/tabua.webp) center/100% 100% no-repeat;border-radius:0;padding:4.5vh 6% 4.5vh;inset:0}
+  #artePag h2{background:url(img/menu/m_placa2.webp) center/100% 100% no-repeat;color:#FFF3D6;text-shadow:0 2px 0 #5b3a1e,2px 0 0 #5b3a1e,-2px 0 0 #5b3a1e,0 -2px 0 #5b3a1e;padding:.6em 1.6em .45em;font-size:clamp(17px,3.4vw,24px)}
+  #artePag .pags{gap:16px 18px;padding:14px 8px 12px}
+  #artePag button.pg{box-shadow:0 3px 6px rgba(60,35,15,.3),0 0 0 1px rgba(91,58,30,.25);border-radius:3px;padding:7px;position:relative;background:#fffdf7;transition:transform .15s}
+  #artePag button.pg:nth-child(3n+1){transform:rotate(-1.6deg)}#artePag button.pg:nth-child(3n+2){transform:rotate(1.2deg)}#artePag button.pg:nth-child(3n){transform:rotate(-.6deg)}
+  #artePag button.pg::before{content:'';position:absolute;left:50%;top:-8px;width:46px;height:16px;margin-left:-23px;background:rgba(255,184,208,.82);transform:rotate(-3deg);box-shadow:0 1px 1px rgba(0,0,0,.12)}
+  #artePag button.pg:nth-child(4n+2)::before{background:rgba(150,214,255,.82)}#artePag button.pg:nth-child(4n+3)::before{background:rgba(255,224,120,.85)}#artePag button.pg:nth-child(4n)::before{background:rgba(160,226,150,.85)}
+  #artePag button.pg:active{transform:scale(.97)}
+  #boloBtns button:not(.ok):not(.cor):not(.serve){background:#FFF9EC;box-shadow:0 0 0 2px #8a5a32,0 3px 0 2px #8a5a32;border-radius:12px;color:#5b3a1e}
+  #boloBtns button.on:not(.ok):not(.cor){background:#FFE9A8;box-shadow:0 0 0 2.5px #5b3a1e,0 3px 0 2.5px #5b3a1e,0 0 10px 3px rgba(255,214,102,.8)}
+  #boloBtns button.cor{border-radius:52% 48% 55% 45%/50% 55% 45% 50%;box-shadow:0 0 0 2px #5b3a1e,inset 0 -4px 0 rgba(0,0,0,.18);position:relative}
+  #boloBtns button.cor.on{box-shadow:0 0 0 3px #FFF3C4,0 0 0 5px #5b3a1e,0 0 10px 3px rgba(255,226,122,.9);transform:scale(1.12) rotate(-6deg)}
+  #boloBtns button.ok{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat!important;box-shadow:none!important;color:#4a3520!important;text-shadow:0 1px 0 rgba(255,250,225,.75);transform:none!important;aspect-ratio:720/342;height:auto!important;min-height:0!important;width:86%!important;margin:4px auto 0;padding:0 0 .1em .3em}
+  #boloTit{font-family:inherit;color:#7a3e16;text-shadow:0 1px 0 #fff6e0}
 </style>
 </head>
 <body>
