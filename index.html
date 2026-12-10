@@ -962,6 +962,7 @@
   /* 1.38 (R6): o botão de comprar é o maior do rodapé e as descrições ficam legíveis */
   #completa #cmpPais #cmpCompra{width:10.6em;font-size:18.5px!important}.cmpCards figcaption small{font-size:14px}.cmpCards figcaption b{font-size:16px}
   @media (max-height:470px){#completa #cmpPais #cmpCompra{font-size:16px!important;width:9.6em}.cmpCards figcaption small{font-size:12.5px}.cmpCards figcaption b{font-size:13.5px}.cmpLeos figcaption{font-size:12px}}
+  @media (max-height:380px){#completa #cmpPais #cmpCompra{font-size:14px!important;width:9.2em;margin:0}#completa #cmpPais .cmpPreco{font-size:11.5px}} /* celular pequeno: sobra mais lugar para a lista (R10) */
   /* ===== 1.38: Ateliê e Cozinha com a cara do jogo (madeira, papel, potinhos de tinta e botões de madeira) ===== */
   #arte{background:rgba(60,35,20,.3);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
   #arte .arteBox{background:url(img/ui/tabua.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0;padding:3.2vh 2.6% 3.6vh;filter:drop-shadow(0 8px 10px rgba(30,20,5,.35))}
@@ -2411,11 +2412,8 @@ function updateRace(dt,lx){
   // 1.38: os rivais falam quando passam o Leo ou ficam para trás (um de cada vez, sem encher a tela)
   race.falaT=(race.falaT||0)-dt;
   if(race.go&&!race.done)for(const r of race.racers){const frente=r.x>lx;if(r.frente===undefined){r.frente=frente;continue;}
-    if(frente!==r.frente){r.frente=frente;const F=RIVAL_FALA[r.a.img]||['Corre!','Espera!'];r.fala=race.falaT<=0?{t:F[frente?0:1],T:2.5}:null;}
-    // 1.38 (R4): a fala espera o rival se afastar do Leo e nasce em cima dele; se ficou para trás e não cabe à esquerda (corações), fica quieto
-    if(r.fala){r.fala.T-=dt;const d=r.x-lx,hw=20*.32*[...r.fala.t].length+8;
-      if(r.fala.T<=0||race.falaT>0||Math.abs(d)>VW*.6)r.fala=null;
-      else if(Math.abs(d)>hw+30&&(d>0||r.x-cam-hw>=popEsq)){race.falaT=3.2;pop(r.x,175,r.fala.t,'#fff',20);r.fala=null;}}}
+    if(frente!==r.frente){r.frente=frente;if(race.falaT<=0&&Math.abs(r.x-lx)<VW*.6){race.falaT=3.2;const F=RIVAL_FALA[r.a.img]||['Corre!','Espera!'];r.fala={t:F[frente?0:1],T:2};}}
+    if(r.fala&&(r.fala.T-=dt)<=0)r.fala=null;} // 1.38 (R4): a fala vai num balãozinho preso ao rival (desenhado em falaRivais), não nasce em cima do Leo
   if(!race.done&&lx>=race.finish){
     race.done=true; race.doneT=1.1;
     race.place=1+race.racers.filter(r=>r.x>=race.finish).length;
@@ -3681,6 +3679,13 @@ function lblParts(txt){let r=LBLC.get(txt);if(r)return r;r=[];const RE=ICO.RE;RE
   if(last<txt.length)r.push(txt.slice(last));if(LBLC.size>300)LBLC.clear();LBLC.set(txt,r);return r;}
 // 'z' de soninho: letra fina, contorno marrom suave (o contorno verde grosso do label virava um borrão)
 function zzz(x,y,size){ctx.save();ctx.font='italic 700 '+size+'px '+FONT;ctx.lineJoin='round';ctx.lineWidth=Math.max(1.5,size*.12);ctx.strokeStyle='rgba(90,60,40,.6)';ctx.fillStyle='#fff';ctx.strokeText('z',x,y);ctx.fillText('z',x,y);ctx.restore();}
+// 1.38 (R4): balãozinho branco com rabinho apontando para a cabeça do rival que está falando; acompanha o rival enquanto ele corre
+function falaRivais(){for(const r of race.racers){if(!r.fala)continue;const x=r.x-cam;if(x<-60||x>VW+60)continue;
+  const a=clamp(r.fala.T*3,0,1)*clamp((2-r.fala.T)*6,0,1),sz=17;ctx.save();ctx.globalAlpha=a;ctx.font='900 '+sz+'px '+FONT;
+  const w=ctx.measureText(r.fala.t).width+20,h=sz+14,hy=GY-r.y-62,bx=clamp(x,w/2+4+popEsq,VW-w/2-4),by=hy-h-12;
+  ctx.fillStyle='#fff';ctx.strokeStyle='#5b3a1e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(clamp(x,bx-w/2+12,bx+w/2-12)-7,by+h-1);ctx.lineTo(clamp(x,bx-w/2+6,bx+w/2-6),hy);ctx.lineTo(clamp(x,bx-w/2+12,bx+w/2-12)+7,by+h-1);ctx.closePath();ctx.fill();ctx.stroke();
+  rr(ctx,bx-w/2,by,w,h,h/2);ctx.fill();ctx.stroke();ctx.fillRect(clamp(x,bx-w/2+12,bx+w/2-12)-6,by+h-4,12,5);
+  ctx.fillStyle='#5b3a1e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(r.fala.t,bx,by+h/2+1);ctx.restore();}}
 function label(txt,x,y,size,col,stroke){
   ctx.font='900 '+size+'px '+FONT;ctx.lineWidth=Math.max(4,size*.2);ctx.strokeStyle=stroke||'rgba(20,70,40,.85)';ctx.fillStyle=col||'#fff';
   const ps=lblParts(String(txt));if(ps.length===1&&typeof ps[0]==='string'){ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y);return;}
@@ -6508,6 +6513,7 @@ function draw(){FL.bud=2;macVis.length=0;
   if(inf.flash>0&&mode==='infinito'){ctx.fillStyle='rgba(255,255,255,'+(inf.flash*1.4)+')';ctx.fillRect(0,0,VW,VH);}
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   {const sb=$('slotBar');popEsq=sb.classList.contains('on')?sb.getBoundingClientRect().right/S+6:0;} // a coluna da mochila cobre a beira esquerda: o aviso nasce à direita dela
+  if(mode==='corrida')falaRivais();
   for(const p of pops){ctx.globalAlpha=clamp(p.life*2.2,0,1);label(p.txt,p.sx,p.sy,p.size,p.col,'rgba(60,30,10,.75)');} // 1.35: lugar fixo na tela, escolhido em pop()
   ctx.globalAlpha=1;
   if(state!=='play') return;
@@ -6694,7 +6700,8 @@ function rolaUpd(){for(const r of ROLA){const e=r.el,q=e.getBoundingClientRect()
   r.b.classList.toggle('on',on);if(on){const y=q.bottom-(r.sobe?r.sobe():0),x0=q.left+q.width/2+(Math.abs(r.dx)<1?r.dx*q.width:r.dx);
     // 1.38 (R1/R8): a setinha não pode ficar por cima de um botão ou opção (portão dos adultos, livro de receitas): procura um lugar livre na beira de baixo; sem lugar, some
     const xs=[x0,q.left+q.width*.5,q.left+q.width*.88,q.left+q.width*.12,q.left+q.width*.7,q.left+q.width*.3].map(x=>Math.min(Math.max(x,q.left+18),q.right-18)).concat([q.right+12,q.left-12].filter(x=>x>18&&x<innerWidth-18));
-    const livre=x=>[[0,-17],[-13,-17],[13,-17],[0,-4],[-13,-30],[13,-30],[0,-30]].every(([dx,dy])=>!document.elementsFromPoint(x+dx,y+dy).some(e=>e!==r.b&&e.closest('button,input,select,label,a,[role=button],.op,.opc')&&!e.closest('.rolaSeta')));
+    const ov0=e.closest('.overlay'),acima=L=>{L=L.filter(k=>!k.closest('.rolaSeta'));const i=ov0?L.findIndex(k=>!ov0.contains(k)):-1;return i<0?L:L.slice(0,i);}; // só o que está no painel (o menu por baixo da janela não conta: R10)
+    const livre=x=>[[0,-17],[-13,-17],[13,-17],[0,-4],[-13,-30],[13,-30],[0,-30]].every(([dx,dy])=>!acima(document.elementsFromPoint(x+dx,y+dy)).some(e=>e.closest('button,input,select,label,a,[role=button],.op,.opc')));
     const ov=e.closest('.overlay'),topo=x=>{const t=document.elementsFromPoint(x,y-17).find(k=>!k.closest('.rolaSeta'));return !ov||!t||t.closest('.overlay')===ov;};
     r.b.style.visibility='hidden';const xl=xs.find(x=>topo(x)&&livre(x));r.b.style.visibility='';
     if(xl==null){r.b.classList.remove('on');continue;}
