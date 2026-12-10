@@ -6620,6 +6620,7 @@ function abreCompleta(txt){if(!PREVIA.on||!txt||!/leopardo|acessório/.test(txt)
 function compraPais(){try{vitrine();}catch(e){}codFecha();$('cmpKid').hidden=true;$('cmpPais').hidden=false;$('cmpMsg').textContent='';COMPRA.mostraPreco();show('completa',true);
   if(window.LeoLoja&&!COMPRA.preco)LeoLoja.preco().then(p=>{if(p){COMPRA.preco=p;COMPRA.mostraPreco();}}).catch(()=>{});}
 function liberaCompleta(){const novo=!save.completa;save.completa=true;
+  save.fasesOk=Math.max(save.fasesOk|0,THEME_IDS.indexOf('savana')+1); // 1.38 (decisão do Gabriel, 10/12): a Savana abre na hora da compra, sem pedir ★★ na Praia; Neve, Mística e Doces seguem a regra das estrelas
   // 1.37: presente na hora da compra: +100 dourados e um leopardo à escolha (uma vez só; fica pendente até a criança escolher)
   if(!save.presente){save.presente=1;save.presentePend=1;save.gold+=PRESENTE_OURO;if(PREVIA.on)save.presenteQuer=PREVIA.on.tipo+':'+PREVIA.on.item.id;}
   persist();pintaCadeados();buildFases();if(state==='shop')buildShop();updateHud(true);if(novo||save.presentePend)sfx.yay();}
