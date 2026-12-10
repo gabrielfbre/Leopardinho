@@ -856,7 +856,10 @@
   #presente h2{background:url(img/menu/m_placa2.webp) center/100% 100% no-repeat;color:#FFF3D6;text-shadow:var(--ol);padding:.6em 1.6em .5em;font-size:clamp(22px,4.6vw,30px);margin:0 auto 2px}
   .presGanho{font-weight:900;font-size:22px;color:#B7791F;background:#FFF6CF;border:2px solid #F2CC3A;border-radius:99px;padding:2px 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
   .presGanho img.gs{width:26px;height:26px;vertical-align:-6px}
-  .presGrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;margin-top:4px}
+  .presGrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%;margin-top:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:8px 6px 26px;box-sizing:border-box;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)} /* 1.37: a grade rola por dentro do papel (no celular a 3ª fileira ficava cortada fora da tela) */
+  #presente .panel.presP{overflow:hidden!important;height:min(100%,96vh)}
+  .presRola{font-size:13px;font-weight:800;color:#8a6a45;margin:2px 0 0;animation:presRola 1.4s ease-in-out infinite}
+  @keyframes presRola{50%{transform:translateY(3px)}}
   .presGrid button{position:relative;width:104px;padding:4px 2px 6px;background:#fffaf0;border:2px solid #ecd9b4;border-radius:14px;color:#5b3a1e;font:inherit;font-weight:800;font-size:13px;line-height:1.1;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #d9c29a}
   .presGrid button canvas{width:96px;height:80px}
   .presGrid button:active{transform:translateY(2px);box-shadow:0 1px 0 #d9c29a}
@@ -1183,6 +1186,7 @@
     <p id="presTxt">Agora o jogo inteiro é seu. Escolha um leopardo de presente!</p>
     <div class="presGanho">+<b id="presOuro">100</b> <img class="gs" alt="dourados" src="img/frutas/ouro.webp?v=a2"></div>
     <div class="presGrid" id="presGrid"></div>
+    <p class="presRola" id="presRola" hidden>Tem mais leopardos aqui embaixo ⬇</p>
   </div>
 </div>
 
@@ -6440,7 +6444,8 @@ function presenteAbre(){const g=$('presGrid');g.innerHTML='';const L=presenteLis
     b.addEventListener('click',()=>{if(!save.presentePend)return;audioInit();save.presentePend=0;delete save.presenteQuer;if(!save.owned.includes(s.id))save.owned.push(s.id);persist();
       show('presente',false);showUnlock({t:'skin',o:s},'🎁 Seu presente!');});
     g.appendChild(b);});
-  persist();show('presente',true);sfx.yay();confetti();}
+  persist();show('presente',true);sfx.yay();confetti();g.scrollTop=0;
+  const ro=()=>{$('presRola').hidden=g.scrollHeight-g.clientHeight-g.scrollTop<30;};g.onscroll=ro;requestAnimationFrame(ro);}
 // abre o presente quando a criança estiver num lugar calmo (menu, loja ou Casinha), sem nenhuma janela da compra por cima
 setInterval(()=>{if(!save.presentePend||$('presente').classList.contains('on'))return;
   if(['completa','portao','pais','unlock','config','descanso'].some(id=>{const e=$(id);return e&&e.classList.contains('on');}))return;
