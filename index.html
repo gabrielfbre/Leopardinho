@@ -167,6 +167,7 @@
   #unlockCv{width:min(72vw,360px);max-height:46vh;object-fit:contain;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
   @keyframes pop{0%{transform:scale(0)}}
   #useNew{font-size:clamp(22px,6vw,32px);background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:6.4em;aspect-ratio:720/342;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .15em .45em;line-height:1;animation:pulse 1.2s infinite;margin-top:2px;flex:none} /* 1.35 (polimento): folha, como os outros botões do jogo */
+  @media (max-height:400px){#unlockCv{max-height:40vh}#useNew{font-size:24px}} /* 1.38 (T6): Usar! cabe no celular pequeno */
   #resEmoji{font-size:clamp(70px,22vw,130px);line-height:1.1;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
   #resText{margin:6px 0 14px}
   #again{font-size:clamp(22px,6vw,32px);padding:13px 40px;background:linear-gradient(#ffb43b,#ff8a1f);animation:pulse 1.2s infinite}
@@ -734,7 +735,7 @@
   #hud.foco #escBtn,#hud.foco #fotoBtn,#hud.foco #fotosBtn{display:none!important}
   #descanso .grande{filter:drop-shadow(0 3px 2px rgba(80,50,20,.3))}
   /* 1.35 (polimento): caminha desenhada no lugar do emoji do sistema (que mudava de cara em cada aparelho) */
-  #descanso .descImg{position:relative;display:inline-block;line-height:0}#descanso .descImg img{height:clamp(70px,22vh,120px);width:auto;display:block}
+  #descanso .descImg{position:relative;display:inline-block;line-height:0}#descanso .descImg img,#descanso .descImg canvas{height:clamp(80px,26vh,150px);width:auto;display:block}
   #descanso .descImg b{position:absolute;right:-6%;top:6%;font-size:20px;line-height:1;font-style:italic;color:#fff;text-shadow:var(--ol);animation:descZ 2.4s ease-in-out infinite;opacity:0}
   #descanso .descImg b:nth-of-type(2){right:-16%;top:-10%;font-size:26px;animation-delay:.5s}#descanso .descImg b:nth-of-type(3){right:-28%;top:-30%;font-size:32px;animation-delay:1s}
   @keyframes descZ{0%{opacity:0;transform:translateY(6px)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
@@ -811,7 +812,7 @@
   #result{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
   #result::before,#result::after{content:"";flex:1 0 0}
   @media (max-height:470px){#result{padding:8px 16px}#resEmoji{font-size:40px;line-height:1}#result h2{font-size:clamp(24px,6vw,34px)}#resText{font-size:clamp(17px,3.6vw,24px);margin:0 0 4px}
-    #resRank{margin:0 0 6px}.rkt{font-size:14px;margin-bottom:1px}.rk{font-size:12px;padding:1px 6px}#again{font-size:17px!important}#resHome{font-size:15px!important;margin-top:4px!important}}
+    #resRank{margin:0 0 6px}.rkt{font-size:15px;margin-bottom:1px}.rk{font-size:14.5px;padding:0 6px;line-height:1.25}.rk i{font-size:12.5px}#resRank{min-width:320px} /* 1.38 (T4): letra maior */#again{font-size:17px!important}#resHome{font-size:15px!important;margin-top:4px!important}}
   @media (max-height:380px){#resEmoji{font-size:32px}#result h2{font-size:24px}#resText{font-size:17px}#again{font-size:15px!important}}
   /* A6: no bolo, o título e os botões "Pronto" e "Voltar" ficam sempre à vista; só as opções rolam (antes o "Pronto" ficava duas telas abaixo) */
   #bolo .arteLado{overflow:hidden}
@@ -861,6 +862,7 @@
   .presGanho img.gs{width:26px;height:26px;vertical-align:-6px}
   .presGrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%;margin-top:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:8px 6px 26px;box-sizing:border-box;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)} /* 1.37: a grade rola por dentro do papel (no celular a 3ª fileira ficava cortada fora da tela) */
   #presente .panel.presP{overflow:hidden!important;height:min(100%,96vh)}
+  #presGrid.maisAbaixo{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
   .presRola{font-size:13px;font-weight:800;color:#8a6a45;margin:2px 0 0;animation:presRola 1.4s ease-in-out infinite}
   @keyframes presRola{50%{transform:translateY(3px)}}
   .presGrid button{position:relative;width:104px;padding:4px 2px 6px;background:#fffaf0;border:2px solid #ecd9b4;border-radius:14px;color:#5b3a1e;font:inherit;font-weight:800;font-size:13px;line-height:1.1;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 #d9c29a}
@@ -1205,7 +1207,7 @@
 
 <div class="overlay" id="descanso">
   <div class="panel cmp">
-    <div class="grande descImg"><img src="img/casinha/caminha.webp?v=1" alt=""><b>z</b><b>z</b><b>z</b></div>
+    <div class="grande descImg"><canvas id="descCv" width="560" height="420"></canvas><b>z</b><b>z</b><b>z</b></div>
     <h2>Hora de descansar!</h2>
     <p>O Leo foi dormir. Amanhã tem mais brincadeira!</p>
     <button class="big cinza" id="descAdulto">Adulto: continuar hoje</button>
@@ -6654,7 +6656,7 @@ function presenteAbre(){const g=$('presGrid');g.innerHTML='';const L=presenteLis
       show('presente',false);showUnlock({t:'skin',o:s},'🎁 Seu presente!');});
     g.appendChild(b);});
   persist();show('presente',true);sfx.yay();confetti();g.scrollTop=0;
-  const ro=()=>{$('presRola').hidden=g.scrollHeight-g.clientHeight-g.scrollTop<30;};g.onscroll=ro;requestAnimationFrame(ro);}
+  const ro=()=>{const fim=g.scrollHeight-g.clientHeight-g.scrollTop<30;$('presRola').hidden=fim;g.classList.toggle('maisAbaixo',!fim);}; /* 1.38 (T3): a fileira cortada some aos poucos */g.onscroll=ro;requestAnimationFrame(ro);}
 // abre o presente quando a criança estiver num lugar calmo (menu, loja ou Casinha), sem nenhuma janela da compra por cima
 setInterval(()=>{if(!save.presentePend||$('presente').classList.contains('on'))return;
   if(['completa','portao','pais','unlock','config','descanso'].some(id=>{const e=$(id);return e&&e.classList.contains('on');}))return;
@@ -6693,7 +6695,16 @@ function tempoHoje(){return (save.tempo&&save.tempo[hojeStr()])||0;}
 function contaTempo(dt){if(!save.tempo||typeof save.tempo!=='object')save.tempo={};const k=hojeStr();save.tempo[k]=(save.tempo[k]||0)+dt;
   const ks=Object.keys(save.tempo);if(ks.length>15){ks.sort((a,b)=>new Date(a.replace(/-/g,'/'))-new Date(b.replace(/-/g,'/')));delete save.tempo[ks[0]];}}
 const limiteOk=()=>!save.limite||save.limiteLib===hojeStr()||tempoHoje()<save.limite*60;
-function descansa(){show('descanso',true);falar('Hora de descansar!');}
+// 1.38 (T5): "O Leo foi dormir" mostra o Leo (com a cor escolhida) dormindo na caminha, igual à hora de dormir da Casinha
+function descansoDraw(){const cv=$('descCv');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+  const cm=CASA.cama_dorme.width?CASA.cama_dorme:CASA.cama,cb=DECO.cobertor3,fr=CASA.cama_frente,sk=skinOf(save.sel),C=COBX;if(!cm.width)return;
+  const bw=W-40,k=bw/520,bh=bw*cm.height/cm.width,ox=20,oy=H-bh-4,B=(ix,iy)=>[ox+ix*k,oy+iy*k],hc=B(C.hx,C.hy);
+  c.drawImage(cm,ox,oy,bw,bh);
+  try{leoCabeca(c,hc[0],hc[1],C.hr*k,sk,true,C.rot,'queixo');}catch(e){}
+  if(cb.width){const w=C.w*k,h=w*cb.height/cb.width,p0=B(C.x0,C.yb);c.save();c.translate(p0[0],p0[1]);c.scale(1,C.sy||1);c.drawImage(cb,0,-h,w,h);c.restore();}
+  const co=SARA.coelho;if(co&&co.width){const hh=46*bw/172,w=hh*co.width/co.height,b=B(118,196);c.save();c.translate(b[0],b[1]);c.scale(-1,1);c.drawImage(co,-w/2,-hh,w,hh);c.restore();}
+  if(fr.width)c.drawImage(fr,ox,oy,bw,bh);}
+function descansa(){descansoDraw();show('descanso',true);falar('Hora de descansar!');}
 $('descAdulto').addEventListener('click',()=>{sfx.tap();portaoPais(()=>{save.limiteLib=hojeStr();persist();show('descanso',false);});});
 const minTxt=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');};
 function abrePais(){
