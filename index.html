@@ -5516,6 +5516,15 @@ function arteMapa(){ARTE.mapa=null;const L=ARTE.lin;if(!L)return;const W=800,H=6
   // céu cortado por nuvens que encostam no balão e na borda: para a criança é um céu só (desenho 19)
   const une=(PAG_UNE[((PAG_IM[ARTE.pag]||{}).src||'').split('/').pop().split('?')[0]]||[]);
   for(const [x1,y1,x2,y2] of une){const a1=dono[y1*W+x1],a2=dono[y2*W+x2];if(a1&&a2&&a1!==a2){for(let p=0;p<N;p++)if(dono[p]===a1)dono[p]=a2;tam[a2]+=tam[a1];tam[a1]=0;}}
+  // 1.38 (olhar de criança): pedacinhos pequenos vizinhos (separados só por um risquinho de detalhe, como as listras da cenoura
+  // ou os quadradinhos da toalha) viram uma área só; um toque pinta o pedaço inteiro. Áreas grandes não se juntam.
+  {const SM=750,JUN=4200,pai=new Int32Array(n+1);for(let k=0;k<=n;k++)pai[k]=k;const raiz=k=>{while(pai[k]!==k){pai[k]=pai[pai[k]];k=pai[k];}return k;};
+    const par=new Set();for(let y=3;y<H-3;y++){const o=y*W;for(let x=3;x<W-3;x++){const p=o+x;if(!lin[p])continue;
+      for(const [a,b] of [[p-3,p+3],[p-3*W,p+3*W],[p-2,p+2],[p-2*W,p+2*W]]){const ka=dono[a],kb=dono[b];if(ka&&kb&&ka!==kb&&(tam[ka]<SM||tam[kb]<SM))par.add(ka<kb?ka*65536+kb:kb*65536+ka);}}}
+    const L=[...par].map(v=>[(v/65536)|0,v%65536]).sort((u,v)=>(tam[u[0]]+tam[u[1]])-(tam[v[0]]+tam[v[1]]));const tt=Int32Array.from(tam);
+    for(const [a,b] of L){const ra=raiz(a),rb=raiz(b);if(ra===rb)continue;if(Math.min(tt[ra],tt[rb])<SM&&tt[ra]+tt[rb]<JUN){pai[rb]=ra;tt[ra]+=tt[rb];tt[rb]=0;}}
+    let mud=0;for(let p=0;p<N;p++){const d=dono[p];if(d){const r=raiz(d);if(r!==d){dono[p]=r;mud=1;}}}
+    if(mud){tam.fill(0);rep.fill(-1);for(let p=0;p<N;p++){const d=dono[p];if(d){tam[d]++;if(rep[d]<0)rep[d]=p;}}}}
   ARTE.mapa={dono,lin,tam,rep};}
 const PAG_UNE={'colorir19.webp':[[40,220,600,60]]}; // áreas que o balde pinta juntas: [x,y da área 1, x,y da área 2] (pixels da página 800x600)
 // qual área pintar no toque (x,y)
