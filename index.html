@@ -2412,8 +2412,9 @@ function updateRace(dt,lx){
   // 1.38: os rivais falam quando passam o Leo ou ficam para trás (um de cada vez, sem encher a tela)
   race.falaT=(race.falaT||0)-dt;
   if(race.go&&!race.done)for(const r of race.racers){const frente=r.x>lx;if(r.frente===undefined){r.frente=frente;continue;}
-    if(frente!==r.frente){r.frente=frente;if(race.falaT<=0&&Math.abs(r.x-lx)<VW*.6){race.falaT=3.2;const F=RIVAL_FALA[r.a.img]||['Corre!','Espera!'];r.fala={t:F[frente?0:1],T:2};}}
-    if(r.fala&&(r.fala.T-=dt)<=0)r.fala=null;} // 1.38 (R4): a fala vai num balãozinho preso ao rival (desenhado em falaRivais), não nasce em cima do Leo
+    if(frente!==r.frente){r.frente=frente;if(race.falaT<=0&&race.falaR!==r&&Math.abs(r.x-lx)<VW*.6){race.falaT=3.2;race.falaR=r;const F=RIVAL_FALA[r.a.img]||['Corre!','Espera!'];r.fala={t:F[frente?0:1],T:2,w:1};}}
+    // o balão espera o rival sair de trás do Leo (até 1 s) e o mesmo bicho não fala duas vezes seguidas
+    if(r.fala){if(r.fala.w>0&&Math.abs(r.x-lx)<42)r.fala.w-=dt;else{r.fala.w=0;if((r.fala.T-=dt)<=0)r.fala=null;}}} // 1.38 (R4): a fala vai num balãozinho preso ao rival (desenhado em falaRivais), não nasce em cima do Leo
   if(!race.done&&lx>=race.finish){
     race.done=true; race.doneT=1.1;
     race.place=1+race.racers.filter(r=>r.x>=race.finish).length;
@@ -3680,7 +3681,7 @@ function lblParts(txt){let r=LBLC.get(txt);if(r)return r;r=[];const RE=ICO.RE;RE
 // 'z' de soninho: letra fina, contorno marrom suave (o contorno verde grosso do label virava um borrão)
 function zzz(x,y,size){ctx.save();ctx.font='italic 700 '+size+'px '+FONT;ctx.lineJoin='round';ctx.lineWidth=Math.max(1.5,size*.12);ctx.strokeStyle='rgba(90,60,40,.6)';ctx.fillStyle='#fff';ctx.strokeText('z',x,y);ctx.fillText('z',x,y);ctx.restore();}
 // 1.38 (R4): balãozinho branco com rabinho apontando para a cabeça do rival que está falando; acompanha o rival enquanto ele corre
-function falaRivais(){for(const r of race.racers){if(!r.fala)continue;const x=r.x-cam;if(x<-60||x>VW+60)continue;
+function falaRivais(){for(const r of race.racers){if(!r.fala||r.fala.w>0)continue;const x=r.x-cam;if(x<-60||x>VW+60)continue;
   const a=clamp(r.fala.T*3,0,1)*clamp((2-r.fala.T)*6,0,1),sz=17;ctx.save();ctx.globalAlpha=a;ctx.font='900 '+sz+'px '+FONT;
   const w=ctx.measureText(r.fala.t).width+20,h=sz+14,hy=GY-r.y-62,bx=clamp(x,w/2+4+popEsq,VW-w/2-4),by=hy-h-12;
   ctx.fillStyle='#fff';ctx.strokeStyle='#5b3a1e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(clamp(x,bx-w/2+12,bx+w/2-12)-7,by+h-1);ctx.lineTo(clamp(x,bx-w/2+6,bx+w/2-6),hy);ctx.lineTo(clamp(x,bx-w/2+12,bx+w/2-12)+7,by+h-1);ctx.closePath();ctx.fill();ctx.stroke();
