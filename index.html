@@ -1415,9 +1415,11 @@ const I={
 const MAP={'⏸️':'pausa','🍓':'morango','⭐':'estrela','🌟':'estrela','❤️':'coracao','💗':'coracao','💖':'coracao','💔':'partido','⚙️':'engrenagem','📷':'camera','🖼️':'fotos','🙈':'esconde','🏠':'casa','▶':'play','🏁':'chegada','🚩':'bandeira','♾️':'infinito',
  '🐾':'pata','⚡':'raio','📖':'livro','🙂':'feliz','💪':'forte','🔥':'fogo','🔒':'cadeado','🔓':'aberto','🏆':'trofeu','🎁':'presente','🧲':'ima','🛡️':'escudo','🎉':'festa',
  '🏅':'medalha','🥇':'medalha','👑':'coroa','🎀':'laco','👤':'pessoa','🔊':'som','🎵':'musica','📲':'celular','📱':'celular','⤵️':'rolar','🌳':'arvore','🏖️':'praia','❄️':'neve',
- '🦒':'savana','🔮':'mistica','🍭':'doces','🔁':'repetir','⏰':'relogio','🎒':'mochila','➕':'mais','✨':'brilho','💫':'brilho','📒':'album','🎈':'balao','🏡':'casa','🗣':'voz','⏫':'cima','⏬':'baixo','⬆':'seta','👆':'dedo','👉':'dedo_lado','🗑':'lixo','🛠':'ferramenta','🥈':'prata','🥉':'bronze','🐦':'passaro','💨':'vento','📏':'regua','🍀':'trevo','🌧':'nuvem_chuva','⚠':'aviso','🚪':'porta','💻':'computador','🚧':'obra'};
+ '🦒':'savana','🔮':'mistica','🍭':'doces','🔁':'repetir','⏰':'relogio','🎒':'mochila','➕':'mais','✨':'brilho','💫':'brilho','📒':'album','🎈':'balao','🏡':'casa','🗣':'voz','⏫':'cima','⏬':'baixo','⬆':'seta','👆':'dedo','👉':'dedo_lado','🗑':'lixo','🛠':'ferramenta','🥈':'prata','🥉':'bronze','🐦':'passaro','💨':'vento','📏':'regua','🍀':'trevo','🌧':'nuvem_chuva','⚠':'aviso','🚪':'porta','💻':'computador','🚧':'obra','🎯':'alvo'};
 // 1.36: ícones principais pintados em aquarela (os outros continuam em SVG)
-const AQ_IC={pausa:'ui/ic_pausa',engrenagem:'ui/ic_engrenagem',casa:'ui/ic_casa',livro:'ui/ic_livro',camera:'ui/ic_camera',fotos:'ui/ic_fotos',esconde:'ui/ic_lupa',rolar:'ui/ic_desce2',cima:'ui/ic_pulo2',baixo:'ui/ic_desce2',morango:'frutas/morango'};
+const AQ_IC={pausa:'ui/ic_pausa',engrenagem:'ui/ic_engrenagem',casa:'ui/ic_casa',livro:'ui/ic_livro',camera:'ui/ic_camera',fotos:'ui/ic_fotos',esconde:'ui/ic_lupa',rolar:'ui/ic_desce2',cima:'ui/ic_pulo2',baixo:'ui/ic_desce2',morango:'frutas/morango',
+ // 1.38: ícones dos itens e das dicas também em aquarela
+ ima:'ui/ic_ima',estrela:'ui/ic_estrela',escudo:'ui/ic_escudo',coracao:'ui/ic_coracao',dedo:'ui/ic_dedo',dedo_lado:'ui/ic_dedo_lado',regua:'ui/ic_regua',alvo:'ui/ic_alvo',trofeu:'ui/ic_trofeu',relogio:'ui/ic_relogio',raio:'ui/ic_raio',presente:'ui/ic_presente',medalha:'ui/ic_medalha',bandeira:'ui/ic_bandeira',chegada:'ui/ic_chegada',mochila:'ui/ic_mochila'};
 const svg=n=>AQ_IC[n]?'<img class="ic aq" src="img/'+AQ_IC[n]+'.webp?v=a1" alt="" aria-hidden="true">':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g stroke="'+O+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+I[n]+'</g></svg>';
 const keys=Object.keys(MAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const RE=new RegExp('('+keys.join('|')+')️?','gu');
@@ -2583,10 +2585,15 @@ function drawRunners(){
   for(const r of runners){const sx=r.wx-cam*.75;ctx.globalAlpha=.9;
     drawLeopard(ctx,sx,PLT.m-10,.36,r.sk,{phase:r.ph,air:false,vy:0,stumble:0,blink:0,t:T,flip:r.v<0});ctx.globalAlpha=1;}
 }
+// 1.38: cipó em aquarela sem esticar: corta do desenho o pedaço do tamanho certo (e repete o meio quando é comprido)
+function cipoV(c,x,y,w,len){const im=flImg('cipo');if(!im||!im.width)return;const k=w/im.width,full=im.height*k;
+  if(len<=full){c.drawImage(im,0,0,im.width,len/k,x-w/2,y,w,len);return;}
+  const a=im.height*.1,b=im.height*.9,seg=(b-a)*k;let yy=y;c.drawImage(im,0,0,im.width,b,x-w/2,yy,w,b*k);yy+=b*k;
+  while(yy<y+len){const r=Math.min(seg,y+len-yy);c.drawImage(im,0,a,im.width,r/k,x-w/2,yy-1,w,r+1);yy+=r;}}
 function drawMonkey(bx,by,i){
   const sw=Math.sin(T*1.8+i)*.45, len=34;
   if(FL.ok){const k=i%2?'macaco_2':'macaco_1',im=FL.im[k],hh=50,ww=hh*im.width/im.height;
-    ctx.save();ctx.translate(bx,by);ctx.rotate(sw*.6);ctx.drawImage(flImg('cipo'),-8.5,-4,18,len+8);ctx.drawImage(flImg(k),-ww*.5,len-4,ww,hh);ctx.restore();macVis.push({x:bx,y:GY-(by+len+hh*.5)});return;}
+    ctx.save();ctx.translate(bx,by);ctx.rotate(sw*.6);cipoV(ctx,0,-4,13,len+8);ctx.drawImage(flImg(k),-ww*.5,len-4,ww,hh);ctx.restore();macVis.push({x:bx,y:GY-(by+len+hh*.5)});return;}
   ctx.save();ctx.translate(bx,by);ctx.rotate(sw);
   ctx.strokeStyle=tc(70,140,70);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,len);ctx.stroke();
   ctx.translate(0,len);
@@ -3028,7 +3035,7 @@ function drawObstacle(o){
     ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(x,y+3,w*.5,6,0,0,TAU);ctx.fill();
     if(FL.ok){ // tronco pendurado ilustrado: cipós esticados do alto da tela até os nós
       const im=FL.im.galho_pendurado,W=w*1.04,Hh=W*im.height/im.width,top=b+2-Hh,L=x-W/2,ci=flImg('cipo'),cw=18;
-      for(const f of [.173,.845]){const vx=L+f*W;if(top>-6)ctx.drawImage(ci,vx-cw*.47+sw*.3,-8,cw,top+14);}
+      for(const f of [.173,.845]){const vx=L+f*W;if(top>-6)cipoV(ctx,vx+sw*.3,-8,cw,top+14);}
       ctx.drawImage(flImg('galho_pendurado'),L,top,W,Hh);
       icoSelo('baixo',x-4,b-26,24,24);
       return;}
@@ -3198,11 +3205,13 @@ function drawItem(it){
   const g=ctx.createRadialGradient(x,y,6,x,y,38);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.6,'rgba(255,245,170,.7)');g.addColorStop(1,'rgba(255,245,170,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,38,0,TAU);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,24,0,TAU);ctx.stroke();
-  if(it.kind==='estrela'){ctx.fillStyle='hsl('+((T*160)%360|0)+',95%,62%)';ctx.save();ctx.translate(x,y);ctx.rotate(T*2);
-    ctx.beginPath();for(let k=0;k<10;k++){const a=k*PI/5-PI/2,r=k%2?8:18;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();}
-  else if(it.kind==='chuva'){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-8,y-6,8,0,TAU);ctx.arc(x+2,y-10,10,0,TAU);ctx.arc(x+11,y-5,7,0,TAU);ctx.fill();
+  if(it.kind==='estrela'){ // 1.38: estrela em aquarela girando devagar, com um brilho que troca de cor em volta
+    ctx.fillStyle='hsla('+((T*160)%360|0)+',95%,70%,.55)';ctx.beginPath();ctx.arc(x,y,21,0,TAU);ctx.fill();
+    const sc=1+.08*Math.sin(T*6);ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(T*2)*.35);ctx.scale(sc,sc);ctx.drawImage(icoImg('estrela'),-20,-20,40,40);ctx.restore();}
+  else if(it.kind==='chuva'){const nv=CASA.nuvem;if(nv&&nv.width){const nw=38,nh=nw*nv.height/nv.width;ctx.drawImage(nv,x-nw/2+1,y-6-nh*.62,nw,nh);} // 1.38: nuvenzinha em aquarela
+    else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-8,y-6,8,0,TAU);ctx.arc(x+2,y-10,10,0,TAU);ctx.arc(x+11,y-5,7,0,TAU);ctx.fill();}
     drawFruit(ctx,'morango',x-7,y+10,.45,T);drawFruit(ctx,'morango',x+6,y+12,.45,T);}
-  else ctx.drawImage(icoImg(icoOf(PICON[it.kind])),x-16,y-15,32,32);
+  else ctx.drawImage(icoImg(icoOf(PICON[it.kind])),x-19,y-19,38,38);
 }
 
 /* ---------- Leo novo por imagem (versão de testes) ----------
@@ -3703,7 +3712,7 @@ function drawRecorde(){ // 1.38: bandeira dourada onde fica o recorde da Corrida
   ctx.fillStyle='#7a5230';ctx.fillRect(x-3,y0-150,6,152);
   ctx.fillStyle='#FFC93C';ctx.strokeStyle='#8a5a12';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+3,y0-148);ctx.quadraticCurveTo(x+36,y0-140+wave,x+66,y0-128);ctx.lineTo(x+3,y0-104);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y0-152,6,0,TAU);ctx.fill();
-  ctx.font='900 18px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏆',x+26,y0-128);
+  ctx.drawImage(icoImg('trofeu'),x+14,y0-140,24,24);
   label('RECORDE '+best+' m',x,y0-170,15,'#FFD54A','rgba(60,30,10,.8)');}
 function drawCheckpoints(){
   if(mode==='infinito'){drawRecorde();return;}
@@ -4012,15 +4021,12 @@ function borbUpdate(dt){const b=borb,hx=px+30*LK,hy=GY-leo.y-96*LK;b.ph+=dt*(b.s
     if(d<6){b.st=2;b.t=4.5;figurinha('borboleta');pop(cam+px,leo.y+150,'Que fofa!','#FFD6F0',24);}}
   else if(b.st===2){b.x=hx;b.y=hy;b.t-=dt;if(b.t<=0||leo.stumble>0){b.st=3;}}
   else{b.x+=120*dt;b.y-=90*dt;if(b.y<-30||b.x>VW+30){b.st=0;b.t=18+Math.random()*14;}}}
+// 1.38: borboletas em aquarela (3 desenhos); o bater de asas é o desenho apertado de lado
+const BORB_IM={};['rosa','amarela','azul'].forEach(k=>{const im=new Image();im.src='img/vivo/borb_'+k+'.webp?v=1';BORB_IM[k]=im;});
 function drawBorb(x,y,s,ph,pousada,cs){cs=cs||BORB_COR[0];const f=pousada?.55+.45*Math.abs(Math.sin(ph)):.25+.75*Math.abs(Math.sin(ph));
-  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineWidth=1.6;ctx.strokeStyle='#5b3a1e';
-  for(const sg of [-1,1]){ctx.save();ctx.scale(sg*f,1);
-    ctx.fillStyle=cs[0];ctx.beginPath();ctx.ellipse(7,-5,8,6.5,-.5,0,TAU);ctx.fill();ctx.stroke();
-    ctx.fillStyle=cs[1];ctx.beginPath();ctx.ellipse(6,5,5.5,4.5,.5,0,TAU);ctx.fill();ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(8,-6,2,0,TAU);ctx.fill();ctx.restore();}
-  ctx.fillStyle='#6b4a2e';ctx.beginPath();ctx.ellipse(0,0,2,8,0,0,TAU);ctx.fill();
-  ctx.strokeStyle='#5b3a1e';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-7);ctx.quadraticCurveTo(-3,-13,-5,-14);ctx.moveTo(0,-7);ctx.quadraticCurveTo(3,-13,5,-14);ctx.stroke();
-  ctx.restore();}
+  const im=BORB_IM[cs[0]==='#FFD166'?'amarela':cs[0]==='#8ECDF7'?'azul':'rosa'];
+  if(!im.width)return;const w=36,h=w*im.height/im.width;
+  ctx.save();ctx.translate(x,y);ctx.scale(s*f,s);ctx.drawImage(im,-w/2,-h*.55,w,h);ctx.restore();}
 
 /* --- desenho --- */
 function drawSurpresas(){
@@ -4338,27 +4344,22 @@ function drawBalao(){
   const im=CASA.balao,x=px,by=GY-bal.y,sk=skinOf(save.sel);
   for(const b of bal.aves){const bx=b.x-cam;aveVoa(bx,GY-b.h,30,true,b.ph,b.fuga?-.35:0);}
   if(!im.width)return;const H=balH(),W=H*im.width/im.height,rot=Math.sin(T*1.4)*.04+clamp(bal.vy/2600,-.07,.07)+(bal.bump>0?Math.sin(bal.bump*30)*.08:0);
-  const BW=W*.66,BH=H*.17,rope=H*.25,EH=H-BH-rope,cut=.715; // envelope = parte de cima da arte (sem a cestinha pequena)
+  // 1.38: balão todo em aquarela: tecido, cordas e cesta de vime (cesta em duas partes: o Leo fica sentado dentro dela)
+  const E=BAL_IM.env,F=BAL_IM.frente,Tr=BAL_IM.tras;if(!E.width||!F.width||!Tr.width)return;
+  const BW=W*.62,BH=BW*F.height/F.width,rope=H*.2,EH=H-BH-rope,EW=EH*E.width/E.height,rim=-BH*.79;
   ctx.save();ctx.translate(x,by);ctx.rotate(rot);
-  ctx.drawImage(im,0,0,im.width,im.height*cut,-W/2,-H,W,EH);
-  const ey=-H+EH-2,rim=-BH;
-  ctx.strokeStyle='#5b3a1e';ctx.lineWidth=2.4;ctx.beginPath();
-  for(const [a1,a2] of [[-.2,-.46],[-.07,-.17],[.07,.17],[.2,.46]]){ctx.moveTo(W*a1,ey);ctx.lineTo(BW*a2*1.02,rim+2);}ctx.stroke();
-  // fundo da cesta (por dentro)
-  ctx.fillStyle='#8a5a2b';rr(ctx,-BW/2+3,rim-4,BW-6,10,5);ctx.fill();
+  ctx.drawImage(E,-EW/2,-H,EW,EH);
+  const ey=-H+EH-EH*.035;
+  ctx.strokeStyle='#6b4a2e';ctx.lineWidth=2.4;ctx.beginPath();
+  for(const [a1,a2] of [[-.17,-.36],[-.06,-.12],[.06,.12],[.17,.36]]){ctx.moveTo(EW*a1,ey);ctx.lineTo(BW*a2,rim+2);}ctx.stroke();
+  ctx.drawImage(Tr,-BW/2,-BH,BW,BH);
   // Leo na cesta: só a cabecinha aparece por cima da borda
-  const hr=BW*.3,hx=BW*.02,hy=rim-hr*.62;
+  const hr=BW*.27,hx=BW*.02,hy=rim-hr*.55;
   leoCabeca(ctx,hx,hy,hr,sk,false,-.05,rim+2,{cx:34,cy:-78,r:31});
-  // cesta de vime
-  const g=ctx.createLinearGradient(0,rim,0,0);g.addColorStop(0,'#E0A867');g.addColorStop(1,'#B97A3C');
-  ctx.fillStyle=g;ctx.strokeStyle='#5b3a1e';ctx.lineWidth=2.6;ctx.beginPath();
-  ctx.moveTo(-BW/2,rim);ctx.lineTo(BW/2,rim);ctx.lineTo(BW*.42,-3);ctx.quadraticCurveTo(BW*.4,0,BW*.36,0);ctx.lineTo(-BW*.36,0);ctx.quadraticCurveTo(-BW*.4,0,-BW*.42,-3);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.save();ctx.clip();ctx.strokeStyle='rgba(120,70,25,.55)';ctx.lineWidth=1.6;ctx.beginPath();
-  for(let i=1;i<4;i++){const yy=rim+BH*i/4;ctx.moveTo(-BW/2,yy);ctx.lineTo(BW/2,yy);}
-  for(let i=-5;i<=5;i++){const xx=i*BW/11;ctx.moveTo(xx,rim);ctx.lineTo(xx*.86,0);}ctx.stroke();ctx.restore();
-  ctx.fillStyle='#C98B4B';rr(ctx,-BW/2-4,rim-5,BW+8,10,5);ctx.fill();ctx.stroke(); // borda
+  ctx.drawImage(F,-BW/2,-BH,BW,BH);
   ctx.restore();
 }
+const BAL_IM={};['env','tras','frente'].forEach(k=>{const im=new Image();im.src='img/vivo/balao_'+(k==='env'?'env':'cesta_'+k)+'.webp?v=1';BAL_IM[k]=im;});
 
 /* ---------- Casinha do Leo: comer, banho, dormir e bola ---------- */
 const casa={drag:null,clima:'sol',climaT:20,wp:[],raio:0,saraT:0,acao:null,t:0,fel:0,bub:[],fr:[],zz:[],bola:{x:0,y:0,vx:0,vy:0},hop:0,hv:0,x:0,face:1,ph:0,coracoes:[]};
