@@ -1035,6 +1035,8 @@
   .bcRod button{font:inherit;font-weight:800;border:0;cursor:pointer;height:38px;border-radius:19px;padding:0 13px;white-space:nowrap}
   .bcVolta{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;color:#FFF3D6;text-shadow:0 1.5px 0 #5b3a1e,1.5px 0 0 #5b3a1e,-1.5px 0 0 #5b3a1e,0 -1.5px 0 #5b3a1e;font-size:15px;min-width:84px}
   #bcOk{display:flex;flex:1;justify-content:flex-end;min-width:0}
+  /* a mesa fica encostada na beirada de baixo da tela, com o bolo no meio da toalha */
+  #bolo{padding-bottom:0}#bolo .arteBox{max-height:none;height:100%;padding-bottom:0}#bolo .arteMeio{align-items:flex-end}#bolo #boloCad{align-self:center;height:calc(100% - 22px)}
   #bcOk button{background:linear-gradient(#9BE07F,#4DB552);color:#fff;text-shadow:0 1.5px 0 #2e7a33;box-shadow:0 0 0 2px #2e6b31,0 3px 0 2px #2e6b31;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   #bcOk button.rosa{background:linear-gradient(#FFB3D1,#FF7FB0);text-shadow:0 1.5px 0 #b34d78;box-shadow:0 0 0 2px #9c3f66,0 3px 0 2px #9c3f66}
   @media (max-height:519px){#boloCad{border-width:34px 11px 11px 11px;border-image-width:34px 11px 11px 11px}#boloTit{font-size:15px}.bcRod button{height:34px;font-size:14px}#bcOk button{font-size:14px}.bcVolta{min-width:74px}}
@@ -5463,8 +5465,8 @@ function boloPainel(){const e=BOLO.e,b=BOLO.b,ops=$('bcOps'),ok=$('bcOk'),abas=$
   if(e==='velas'){const d=document.createElement('div');d.className='conta';const n=document.createElement('b');n.textContent=b.velas;
     d.append(mk('−',()=>{b.velas=Math.max(1,b.velas-1);n.textContent=b.velas;},'pg','Menos velas'),n,mk('+',()=>{b.velas=Math.min(5,b.velas+1);n.textContent=b.velas;},'pg','Mais velas'));
     const v=document.createElement('img');v.src='img/casinha/bolo/vela.webp?v=2';v.alt='';d.prepend(v);ops.appendChild(d);
-    OK('Acender e cantar',()=>{b.acesas=Array(b.velas).fill(true);boloParabens();boloEtapa('sopro');});}
-  if(e==='sopro'||e==='festa')OK('Servir para o Leo',()=>{if(!b.cob)b.cob=COBERTURAS[0];if(e==='sopro')b.acesas=[];boloServe();},'rosa');}
+    OK('Acender velas',()=>{b.acesas=Array(b.velas).fill(true);boloParabens();boloEtapa('sopro');});}
+  if(e==='sopro'||e==='festa')OK('Servir o bolo',()=>{if(!b.cob)b.cob=COBERTURAS[0];if(e==='sopro')b.acesas=[];boloServe();},'rosa');}
 // amostras pequenas das estampas e bordas (desenhadas com o mesmo código do bolo)
 function amostraEst(cv,cor,k){const c=cv.getContext('2d');c.clearRect(0,0,80,56);c.save();c.beginPath();rr(c,4,6,72,44,12);c.fillStyle=cor;c.fill();c.clip();boloEstampa(c,{est:k,cob:cor},4,6,72,44,.62,3,false);c.restore();c.lineWidth=2;c.strokeStyle='#7a5236';c.beginPath();rr(c,4,6,72,44,12);c.stroke();}
 function amostraBorda(cv,cor,k){const c=cv.getContext('2d');c.clearRect(0,0,80,56);c.beginPath();rr(c,4,14,72,38,10);c.fillStyle=cor;c.fill();c.lineWidth=2;c.strokeStyle='#7a5236';c.stroke();
@@ -5509,9 +5511,10 @@ function boloTigela(c,b,t){const G=tigelaGeo(),im=BOLO_IM.tigela,ol='#5b3a1e';
   // ingredientes que já caíram aparecem boiando na massa um tempinho
   for(const p of BOLO.pingo){p.t-=1/30;p.x+=p.vx/30;p.y+=p.vy/30;p.vy+=600/30;c.fillStyle=p.cor;c.globalAlpha=clamp(p.t*2,0,1);c.beginPath();c.arc(p.x,p.y,p.r,0,TAU);c.fill();c.globalAlpha=1;}
   BOLO.pingo=BOLO.pingo.filter(p=>p.t>0);}
+let BOLO_MESA=[0,454,800];// mesa com toalha: x, y e largura no canvas 800x600
 function boloDesenha(dt){const c=BOLO.c,b=BOLO.b;if(!c||!b)return;const t=T;
   c.clearRect(0,0,800,600); // 1.33: a cozinha aparece atrás; o canvas só tem a mesa com toalha xadrez
-  {const me=BOLO_IM.mesa;if(me.width)c.drawImage(me,-6,484,812,812*me.height/me.width);else{c.fillStyle='#FFFFFF';c.fillRect(0,520,800,80);c.fillStyle='rgba(255,120,160,.35)';for(let i=0;i<20;i++){c.fillRect(i*40,520,20,80);}for(let j=0;j<4;j++){c.fillRect(0,520+j*20,800,10);}}}
+  {const me=BOLO_IM.mesa;if(me.width)c.drawImage(me,BOLO_MESA[0],BOLO_MESA[1],BOLO_MESA[2],BOLO_MESA[2]*me.height/me.width);else{c.fillStyle='#FFFFFF';c.fillRect(0,520,800,80);c.fillStyle='rgba(255,120,160,.35)';for(let i=0;i<20;i++){c.fillRect(i*40,520,20,80);}for(let j=0;j<4;j++){c.fillRect(0,520+j*20,800,10);}}}
   const ol='#5b3a1e';
   if(BOLO.e==='modelo'){const ks=Object.keys(MODELOS);ks.forEach((k,i)=>{const px=200+(i%2)*400,py=200+Math.floor(i/2)*230,sel=b.modelo===k;
       c.fillStyle=sel?'rgba(255,240,168,.9)':'rgba(255,255,255,.7)';c.strokeStyle=ol;c.lineWidth=3;rr(c,px-170,py-105,340,210,24);c.fill();c.stroke();
