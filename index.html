@@ -1251,7 +1251,7 @@
       </div>
     </div>
     <!--DEV-FIM-->
-    <div class="ver" id="ver">versão 1.39</div>
+    <div class="ver" id="ver">versão 1.40</div>
     <div class="cred">Fonte Fredoka: Copyright 2016 The Fredoka Project Authors, licenciada sob a SIL Open Font License 1.1 (texto completo em fonts/OFL.txt).</div>
   </div>
     <!-- 1.38 (T7): botões fora da rolagem, sempre à vista -->
@@ -2153,15 +2153,17 @@ function burst(x,h,col,n,star){
 // 1.35 (A4): cada aviso guarda o lugar na TELA (antes escorregava com o cenário e empilhava na borda) e, ao nascer,
 // procura um lugar livre: longe dos outros avisos, da dica ("Toque para pular!") e da fileira de corações e poderes.
 let popEsq=0,hudFim=0;
-function pop(x,h,txt,col,size){size=size||22;const hw=size*.32*[...txt].length+8,hh=size*.6,passo=size*1.15;
+// 1.40 (pedido do Gabriel, 11/12): avisos mais discretos: "+1" das frutas bem menor e mais rápido, frases 25% menores e nunca por cima do Leo
+function pop(x,h,txt,col,size){size=size||22;const fruta=/^\+\d+$/.test(txt);size=Math.round(size*(fruta?.66:.76));const hw=size*.32*[...txt].length+8,hh=size*.6,passo=size*1.15;
   const sx0=clamp(x-cam,Math.min(popEsq+hw,VW/2),Math.max(VW-hw,VW/2));
   const teto=sx=>(Math.abs(sx-VW/2)<hw+75?hudFim:44)+hh+50; // 50 = o quanto o aviso sobe até sumir
   // nota do lugar: 0 = livre; cada aviso por baixo conta 1; fora da tela ou em cima dos corações não serve
-  const nota=(sx,y)=>(sx-hw<popEsq-2||sx+hw>VW+2||y<teto(sx)||y>GY+20)?99:pops.filter(p=>p.life>.12&&Math.abs(p.sx-sx)<p.hw+hw-4&&Math.abs(p.sy-y)<p.hh+hh).length;
+  const leoY=GY-(typeof leo!=='undefined'?(leo.y||0)+(mode!=='chuva'&&typeof gAt==='function'?gAt(cam+px):0):0),sobreLeo=(sx,y)=>Math.abs(sx-px)<hw+58&&y>leoY-150-hh&&y<leoY+hh;
+  const nota=(sx,y)=>(sx-hw<popEsq-2||sx+hw>VW+2||y<teto(sx)||y>GY+20)?99:(sobreLeo(sx,y)?6:0)+pops.filter(p=>p.life>.12&&Math.abs(p.sx-sx)<p.hw+hw-4&&Math.abs(p.sy-y)<p.hh+hh).length;
   const y0=Math.max(GY-h,teto(sx0));let sx=sx0,sy=y0,melhor=nota(sx,sy);
   const lados=hw<40?[0,hw*2+6,-(hw*2+6),hw*4+12]:[0,hw*1.3,hw*2.4]; // também pode nascer ao lado (os textos grandes, para a frente do Leo)
   for(let n=1;n<=8&&melhor>0;n++)for(const dx of lados)for(const d of [-n,n]){const y=y0+d*passo,q=nota(sx0+dx,y);if(q<melhor){melhor=q;sx=sx0+dx;sy=y;}}
-  pops.push({x,sx,sy,hw,hh,h,txt,col:col||'#fff',size,life:.9})}
+  pops.push({x,sx,sy,hw,hh,h,txt,col:col||'#fff',size,life:fruta?.6:.9})}
 
 /* ---------- controles ---------- */
 function powUsable(id){
@@ -6666,7 +6668,8 @@ function draw(){FL.bud=2;macVis.length=0;
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   {const sb=$('slotBar');popEsq=sb.classList.contains('on')?sb.getBoundingClientRect().right/S+6:0;} // a coluna da mochila cobre a beira esquerda: o aviso nasce à direita dela
   if(mode==='corrida')falaRivais();
-  for(const p of pops){ctx.globalAlpha=clamp(p.life*2.2,0,1);label(p.txt,p.sx,p.sy,p.size,p.col,'rgba(60,30,10,.75)');} // 1.35: lugar fixo na tela, escolhido em pop()
+  {const ly=GY-(leo.y||0)-(mode!=='chuva'?gAt(cam+px):0);for(const p of pops)p.emLeo=Math.abs(p.sx-px)<p.hw+50&&p.sy>ly-150&&p.sy<ly+10;} // 1.40: se o Leo passa por baixo de um aviso, o aviso fica clarinho
+  for(const p of pops){ctx.globalAlpha=clamp(p.life*2.2,0,1)*(p.emLeo?.3:1);label(p.txt,p.sx,p.sy,p.size,p.col,'rgba(60,30,10,.75)');} // 1.35: lugar fixo na tela, escolhido em pop()
   ctx.globalAlpha=1;
   if(state!=='play') return;
   if(ocioso){ctx.fillStyle='rgba(30,20,10,.45)';ctx.fillRect(0,0,VW,VH);ctx.globalAlpha=.75+.25*Math.sin(T*4);label('Cadê você?',VW/2,VH*.42,40,'#FFD54A');label('👆 Toque para continuar!',VW/2,VH*.42+50,26,'#fff');ctx.globalAlpha=1;return;}
