@@ -715,7 +715,7 @@
   #cmpCad img{height:64px;width:auto;display:block;margin:0 auto 2px;filter:drop-shadow(0 3px 2px rgba(60,30,10,.25))}
   .cad img.ic{object-fit:contain}
   /* 1.39: janela do cadeado com a fotinho do que a criança tocou (fases, modos, cômodos, leopardos, melhorias) */
-  .cmpKidTopo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3.5vw,28px);margin:2px 0 6px}
+  .cmpKidTopo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3.5vw,28px);margin:6px 0 12px}
   .cmpKidTx{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
   #cmpKid.comFoto .cmpKidTx{align-items:flex-start;text-align:left;flex:1 1 0;max-width:270px}
   #cmpKid.comFoto #cmpKidTit{margin:0 0 4px!important;white-space:nowrap}
@@ -735,11 +735,11 @@
   .cmpFotoIc[hidden]{display:none}
   #cmpFotoIc .ic{width:60%!important;height:62%!important;max-width:none;max-height:none;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(60,30,10,.2))}
   #cmpFotoIc>span{display:contents}
-  .cmpFotoCad{position:absolute;right:-16px;bottom:-14px;width:48px;height:auto;z-index:3;filter:drop-shadow(0 3px 2px rgba(60,30,10,.3));transform:rotate(8deg);transform-origin:50% 0;animation:cmpCadBalanca 2.6s ease-in-out .5s infinite}
+  .cmpFotoCad{position:absolute;right:-15px;top:-16px;width:44px;height:auto;z-index:3;filter:drop-shadow(0 3px 2px rgba(60,30,10,.3));transform:rotate(8deg);transform-origin:50% 0;animation:cmpCadBalanca 2.6s ease-in-out .5s infinite}
   @keyframes cmpFotoEntra{from{transform:rotate(-9deg) scale(.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
   @keyframes cmpCadBalanca{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-6deg)}}
   @media (prefers-reduced-motion:reduce){.cmpFoto,.cmpFotoCad{animation:none}}
-  @media (max-height:470px){.cmpFoto{width:clamp(150px,30vw,210px)}#cmpKid #cmpKidTxt{font-size:14px}#cmpKid .cmpKidSub{font-size:12px}.cmpFotoCad{width:38px;right:-12px;bottom:-10px}.cmpKidTopo{margin:4px 0 2px}}
+  @media (max-height:470px){.cmpFoto{width:clamp(150px,30vw,210px)}#cmpKid #cmpKidTxt{font-size:14px}#cmpKid .cmpKidSub{font-size:12px}.cmpFotoCad{width:36px;right:-12px;top:-12px}.cmpKidTopo{margin:6px 0 8px}}
   @media (max-aspect-ratio:1/1){.cmpKidTopo{flex-direction:column}#cmpKid.comFoto .cmpKidTx{align-items:center;text-align:center}}
   #cmpAdulto{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:14.5em;aspect-ratio:720/342;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .25em .65em!important;line-height:1;font-size:15px!important;white-space:nowrap;margin:0 0 8px;flex:none}
   #cmpVolta{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#FFF3D6;text-shadow:var(--ol);font-size:16px!important;padding:.55em 1.4em .65em!important;margin:0 0 8px}
