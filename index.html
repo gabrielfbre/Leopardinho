@@ -714,6 +714,33 @@
   #completa #cmpKid .linha{align-items:center;gap:14px}
   #cmpCad img{height:64px;width:auto;display:block;margin:0 auto 2px;filter:drop-shadow(0 3px 2px rgba(60,30,10,.25))}
   .cad img.ic{object-fit:contain}
+  /* 1.39: janela do cadeado com a fotinho do que a criança tocou (fases, modos, cômodos, leopardos, melhorias) */
+  .cmpKidTopo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3.5vw,28px);margin:2px 0 6px}
+  .cmpKidTx{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  #cmpKid.comFoto .cmpKidTx{align-items:flex-start;text-align:left;flex:1 1 0;max-width:270px}
+  #cmpKid.comFoto #cmpKidTit{margin:0 0 4px!important;white-space:nowrap}
+  #completa .panel.cmp:has(#cmpKid.comFoto:not([hidden])){max-width:720px;width:min(94vw,720px)}
+  #cmpKid #cmpKidTxt{margin:0;color:#4a3520;font-size:clamp(15px,2.6vw,18px);line-height:1.3;font-weight:700}
+  #cmpKid .cmpKidSub{margin:2px 0 0;color:#8a6a48;font-size:13px!important;line-height:1.3;display:flex;align-items:center;gap:5px}
+  #cmpKid .cmpKidSub::before{content:'';flex:none;width:15px;height:18px;background:url(img/ui/cadeado.webp) center/contain no-repeat}
+  .cmpFoto{position:relative;flex:none;width:clamp(170px,38vw,250px);aspect-ratio:16/10;background:#fffdf6;padding:7px 7px 9px;box-sizing:border-box;transform:rotate(-3deg);box-shadow:0 3px 8px rgba(60,35,10,.28),0 0 0 1px rgba(120,90,50,.15);animation:cmpFotoEntra .45s cubic-bezier(.3,1.5,.5,1) both}
+  .cmpFoto[hidden]{display:none}
+  .cmpFoto::before{content:'';position:absolute;left:50%;top:-9px;width:72px;height:20px;margin-left:-36px;background:rgba(244,226,168,.82);transform:rotate(4deg);box-shadow:0 1px 2px rgba(80,50,10,.18);z-index:2} /* fitinha de papel */
+  .cmpFoto>img:first-child,.cmpFoto>canvas{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+  .cmpFoto>img:first-child[hidden]{display:none}
+  .cmpFoto.leo{background:linear-gradient(#cfeaf6 0,#e9f6ee 58%,#b9dc92 58%,#a6d07e 100%) content-box,#fffdf6}
+  #cmpFoto #cmpCv{width:100%;height:100%;margin:0;object-fit:contain}
+  .cmpFoto.ico{background:radial-gradient(circle at 50% 45%,#fff7d8,#f3e3b8 70%) content-box,#fffdf6}
+  .cmpFotoIc{position:absolute;inset:7px 7px 9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:64px;line-height:1}
+  .cmpFotoIc[hidden]{display:none}
+  #cmpFotoIc .ic{width:60%!important;height:62%!important;max-width:none;max-height:none;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(60,30,10,.2))}
+  #cmpFotoIc>span{display:contents}
+  .cmpFotoCad{position:absolute;right:-16px;bottom:-14px;width:48px;height:auto;z-index:3;filter:drop-shadow(0 3px 2px rgba(60,30,10,.3));transform:rotate(8deg);transform-origin:50% 0;animation:cmpCadBalanca 2.6s ease-in-out .5s infinite}
+  @keyframes cmpFotoEntra{from{transform:rotate(-9deg) scale(.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+  @keyframes cmpCadBalanca{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-6deg)}}
+  @media (prefers-reduced-motion:reduce){.cmpFoto,.cmpFotoCad{animation:none}}
+  @media (max-height:470px){.cmpFoto{width:clamp(150px,30vw,210px)}#cmpKid #cmpKidTxt{font-size:14px}#cmpKid .cmpKidSub{font-size:12px}.cmpFotoCad{width:38px;right:-12px;bottom:-10px}.cmpKidTopo{margin:4px 0 2px}}
+  @media (max-aspect-ratio:1/1){.cmpKidTopo{flex-direction:column}#cmpKid.comFoto .cmpKidTx{align-items:center;text-align:center}}
   #cmpAdulto{background:url(img/ui/folha2.webp?v=1) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#4a3520;text-shadow:0 1px 0 rgba(255,250,225,.75);width:14.5em;aspect-ratio:720/342;display:inline-flex;align-items:center;justify-content:center;padding:0 0 .25em .65em!important;line-height:1;font-size:15px!important;white-space:nowrap;margin:0 0 8px;flex:none}
   #cmpVolta{background:url(img/menu/m_pilula.webp) center/100% 100% no-repeat;box-shadow:none;border:0;border-radius:0;color:#FFF3D6;text-shadow:var(--ol);font-size:16px!important;padding:.55em 1.4em .65em!important;margin:0 0 8px}
   @media (max-height:470px){#completa .panel.cmp:has(#cmpKid:not([hidden])){padding:3vh 8% 2vh!important}#completa #cmpKid h2{font-size:18px}#cmpAdulto{font-size:13px!important}#cmpCad img{height:40px;margin-bottom:2px}#completa #cmpKid h2{font-size:20px}#cmpVolta{font-size:14px!important}}
@@ -1081,7 +1108,7 @@
 
 <div id="salaBar" class="fechada"></div>
 <div id="casaSetas"><button class="cs" data-d="-1" aria-label="Andar para a esquerda">◀</button><button class="cs" data-d="1" aria-label="Andar para a direita">▶</button></div>
-<div id="casaBar"><button class="cb" data-a="comer"><img src="img/casinha/tigela.webp?v=1" alt=""><span>Comer</span></button><button class="cb" data-a="banho" hidden><img src="img/casinha/banheira.webp?v=1" alt=""><span>Banho</span></button><button class="cb" data-a="historia"><img src="img/ui/livro.webp" alt=""><span>Historinha</span></button><button class="cb" data-a="dormir"><img src="img/casinha/caminha.webp?v=1" alt=""><span>Dormir</span></button><button class="cb" data-a="bola"><img src="img/casinha/bola.webp?v=1" alt=""><span>Bola</span></button></div>
+<div id="casaBar"><button class="cb" data-a="comer"><img loading="lazy" src="img/casinha/tigela.webp?v=1" alt=""><span>Comer</span></button><button class="cb" data-a="banho" hidden><img loading="lazy" src="img/casinha/banheira.webp?v=1" alt=""><span>Banho</span></button><button class="cb" data-a="historia"><img src="img/ui/livro.webp" alt=""><span>Historinha</span></button><button class="cb" data-a="dormir"><img loading="lazy" src="img/casinha/caminha.webp?v=1" alt=""><span>Dormir</span></button><button class="cb" data-a="bola"><img loading="lazy" src="img/casinha/bola.webp?v=1" alt=""><span>Bola</span></button></div>
 <button id="rollBtn" aria-label="Rolar">⤵️<small>rolar</small></button>
 <div id="slotBar"></div>
 
@@ -1145,7 +1172,7 @@
   <div class="arteBox" style="position:relative">
     <div id="arteCores"></div>
     <div id="artePag"><h2>🖍️ Escolha um desenho para colorir</h2><div class="pags" id="artePags"></div><button class="big" id="artePagSai">Voltar</button></div>
-    <div class="arteMeio"><canvas id="arteCv" width="800" height="600"></canvas><img class="fita f1" alt="" src="img/casinha/arte_fita1.webp?v=1"><img class="fita f2" alt="" src="img/casinha/arte_fita2.webp?v=1"></div>
+    <div class="arteMeio"><canvas id="arteCv" width="800" height="600"></canvas><img loading="lazy" class="fita f1" alt="" src="img/casinha/arte_fita1.webp?v=1"><img loading="lazy" class="fita f2" alt="" src="img/casinha/arte_fita2.webp?v=1"></div>
     <div class="arteLado"><div id="arteFormas"></div>
       <div class="lin"><button data-f="pincel" class="on" aria-label="Pincel"><img class="aqt" alt="" src="img/ui/ic_pincel.webp?v=1"></button><button data-f="balde" aria-label="Balde de tinta"><img class="aqt" alt="" src="img/ui/ic_balde.webp?v=1"></button><button data-f="borracha" aria-label="Borracha"><img class="aqt" alt="" src="img/ui/ic_borracha.webp?v=1"></button>
         <button data-f="estrela" aria-label="Carimbo de estrela"><img class="aqt" alt="" src="img/ui/ic_estrela.webp?v=1"></button><button data-f="coracao" aria-label="Carimbo de coração"><img class="aqt" alt="" src="img/ui/ic_coracao.webp?v=1"></button><button data-t="10" aria-label="Traço fino"><svg viewBox="0 0 24 24" fill="none" stroke="#5b3a1e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="2.6" fill="#5b3a1e"/></svg></button>
@@ -1224,7 +1251,7 @@
       </div>
     </div>
     <!--DEV-FIM-->
-    <div class="ver" id="ver">versão 1.38</div>
+    <div class="ver" id="ver">versão 1.39</div>
     <div class="cred">Fonte Fredoka: Copyright 2016 The Fredoka Project Authors, licenciada sob a SIL Open Font License 1.1 (texto completo em fonts/OFL.txt).</div>
   </div>
     <!-- 1.38 (T7): botões fora da rolagem, sempre à vista -->
@@ -1313,9 +1340,11 @@
   <div class="panel cmp">
     <div id="cmpKid">
       <div class="grande" id="cmpCad"><img src="img/ui/cadeado.webp" alt=""></div>
-      <canvas id="cmpCv" width="360" height="260" hidden></canvas>
-      <h2 id="cmpKidTit">Versão completa</h2>
-      <p id="cmpKidTxt">Essa brincadeira é da versão completa.</p>
+      <div class="cmpKidTopo"><!-- 1.39: fotinho do que está trancado, presa no papel com fita, e o texto ao lado -->
+        <div class="cmpFoto" id="cmpFoto" hidden><img id="cmpFotoIm" alt=""><canvas id="cmpCv" width="360" height="260" hidden></canvas><i class="cmpFotoIc" id="cmpFotoIc" hidden></i><img class="cmpFotoCad" src="img/ui/cadeado.webp" alt=""></div>
+        <div class="cmpKidTx"><h2 id="cmpKidTit">Versão completa</h2>
+        <p id="cmpKidTxt">Essa brincadeira é da versão completa.</p><p class="cmpKidSub" id="cmpKidSub" hidden></p></div>
+      </div>
       <div class="linha"><button class="big azul" id="cmpAdulto">Área dos adultos</button><button class="big cinza" id="cmpVolta">Voltar</button></div>
     </div>
     <div id="cmpPais" hidden>
@@ -1509,6 +1538,11 @@ new MutationObserver(ms=>{for(const m of ms){
 <script>
 (function(){
 'use strict';
+// 1.39: as imagens da Casinha (~8 MB) só carregam quando a criança abre a Casinha (ou a tela de descanso), e não mais na abertura do jogo
+const ADIA={fila:[],ok:false};
+function srcCasa(im,src){if(ADIA.ok)im.src=src;else ADIA.fila.push([im,src]);}
+function casaPreCarrega(){if(ADIA.ok)return;ADIA.ok=true;for(const [im,s] of ADIA.fila)im.src=s;ADIA.fila.length=0;}
+setTimeout(casaPreCarrega,30000); // e de qualquer jeito 30 s depois de abrir, com o jogo já rodando (para a Casinha abrir pronta)
 const $=id=>document.getElementById(id);
 const cv=$('game'), ctx=cv.getContext('2d');
 const PI=Math.PI, TAU=PI*2;
@@ -2015,7 +2049,7 @@ function clearWorld(){hills=[];sur=[];esp=null;espFeito=0;aves=[];amigoRun=null;
   leo.y=0;leo.vy=0;leo.air=false;leo.jumps=0;leo.stumble=0;leo.face=1;leo.falling=0;leo.roll=0;leo.rollQ=false;}
 function startGame(m,keepLives){
   if(!keepLives&&!limiteOk()){descansa();return;}
-  if(!modoLivre(m)&&!keepLives){abreCompleta();return;}
+  if(!modoLivre(m)&&!keepLives){abreCompleta('',m);return;}
   if(!keepLives&&save.ultModo!==m){save.ultModo=m;persist();} // 1.33: a folha Jogar continua o último modo
   if(m==='balao'&&!completa())save.balaoDia=hojeStr();
   if(!keepLives&&amostraLivre(m)){if(!save.amostra||typeof save.amostra!=='object')save.amostra={};save.amostra[m]=1;persist();AMOSTRA.on=m;} // 1.37: gastou a amostra
@@ -2039,7 +2073,7 @@ function startGame(m,keepLives){
   if(m==='infinito'){TH=THEMES[save.fase];THEME_IDS.forEach(id=>artPronto(THEMES[id].style));race.start=cam+px;race.finish=Infinity;race.done=false;race.cp=race.start;
     inf.idx=THEME_IDS.indexOf(save.fase);inf.next=race.start+3200;inf.flash=0;speed=150;inf.nMis=0;inf.misT=0;inf.passou=false;novaMissao();}
   if(m==='balao'){startBalao();race.finish=Infinity;}
-  if(m==='casa'){startCasa();race.finish=Infinity;}
+  if(m==='casa'){casaPreCarrega();startCasa();race.finish=Infinity;}
   if(m==='chuva'){rain.wait=true;rain.hearts=maxLives();rain.over=false;rain.time=30;rain.magT=5;rain.grande=0;rain.forte=0;rain.nMag=0;rain.stun=0;rain.spawn=.3;rain.lastX=VW/2;rain.target=VW/2;px=VW/2;spawnX=Infinity;}
   setState('play'); sfx.tap();
 }
@@ -3281,7 +3315,14 @@ const leoCasa=()=>mode==='casa'&&!!LEOI.imgC;
 const LEO_PINT={leo:'img/casinha/leo_aquarela.webp?v=1',abelha:'img/leo/abelha.webp?v=1',azul:'img/leo/azul.webp?v=1',chiclete:'img/leo/chiclete.webp?v=1',choco:'img/leo/choco.webp?v=1',dalmata:'img/leo/dalmata.webp?v=1',doce:'img/leo/doce.webp?v=1',iris:'img/leo/iris.webp?v=1',joaninha:'img/leo/joaninha.webp?v=1',limao:'img/leo/limao.webp?v=1',melancia:'img/leo/melancia.webp?v=1',menta:'img/leo/menta.webp?v=1',neve:'img/leo/neve.webp?v=1',noite:'img/leo/noite.webp?v=1',ouro:'img/leo/ouro.webp?v=1',pessego:'img/leo/pessego.webp?v=1',rosa:'img/leo/rosa.webp?v=1',roxo:'img/leo/roxo.webp?v=1',tigre:'img/leo/tigre.webp?v=1',verde:'img/leo/verde.webp?v=1',fogo:'img/leo/fogo.webp?v=1',pipoca:'img/leo/pipoca.webp?v=1',galax:'img/leo/galax.webp?v=1',estrela:'img/leo/estrela.webp?v=1',zebra:'img/leo/zebra.webp?v=1',oceano:'img/leo/oceano.webp?v=1',porsol:'img/leo/porsol.webp?v=1',aurora:'img/leo/aurora.webp?v=1',bianca:'img/leo/bianca.webp?v=1',sara:'img/leo/sara.webp?v=1',campeao:'img/leo/campeao.webp?v=1',colecionador:'img/leo/colecionador.webp?v=1'},LEO_FOLHA={};
 function leoFolha(id){const src=LEO_PINT[id];if(!src)return null;let im=LEO_FOLHA[id];if(!im){im=LEO_FOLHA[id]=new Image();im.onload=()=>{for(const k in LEOI.caches)for(const key of [...LEOI.caches[k].keys()])if(key.split('|')[1]===id)LEOI.caches[k].delete(key);};im.src=src;}return im.complete&&im.naturalWidth?im:null;}
 // 1.38 (R7): desenha agora e de novo quando a folha pintada do leopardo terminar de carregar (senão fica o desenho antigo)
-function quandoPint(id,fn){fn();if(LEO_PINT[id]&&!leoFolha(id))LEO_FOLHA[id].addEventListener('load',()=>setTimeout(fn,0),{once:true});}
+// 1.39: miniatura só do quadro parado (img/leo/mini, ~25 KB) para Loja, Presente e página dos pais: a folha inteira (~350 KB, 13 MB na memória) só carrega quando o leopardo corre
+const LEO_MINI={};
+function leoMini(id){if(!LEO_PINT[id])return null;let im=LEO_MINI[id];if(!im){im=LEO_MINI[id]=new Image();im.onload=()=>{for(const k in LEOI.caches)for(const key of [...LEOI.caches[k].keys()])if(key.split('|')[1]===id)LEOI.caches[k].delete(key);};im.src='img/leo/mini/'+id+'.webp?v=1';}return im.complete&&im.naturalWidth?im:null;}
+const folhaPronta=id=>{const f=LEO_FOLHA[id];return !!(f&&f.complete&&f.naturalWidth);};
+// de onde vem o quadro q pintado: a folha inteira, ou (quadro parado, folha ainda não carregada) a miniatura
+function leoFonte(id,q){if(!LEO_PINT[id])return null;if(q===0&&!folhaPronta(id)){const m=leoMini(id);return m?[m,0,0]:null;}const f=leoFolha(id);return f?[f,(q%LEOI.cols)*LEOI.W,Math.floor(q/LEOI.cols)*LEOI.H]:null;}
+// 1.38 (R7): desenha agora e de novo quando a arte pintada do leopardo terminar de carregar (senão fica o desenho antigo); usado só com o leopardo parado
+function quandoPint(id,fn){fn();if(LEO_PINT[id]&&!folhaPronta(id)&&!leoMini(id))LEO_MINI[id].addEventListener('load',()=>setTimeout(fn,0),{once:true});}
 function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
   if(d>1e-6){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360;}return[h,s,l];}
 function rgbOf(h,s,l){h/=360;if(s<1e-6)return[l*255,l*255,l*255];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,
@@ -3294,7 +3335,7 @@ function mapCor(src,ref,alvo){const[h,s,l]=src,[,rs,rl]=ref,[th,ts,tl]=alvo;
 // recolore um quadro do Leo para a skin sk (mesmas regras do Recolor.cs)
 function leoPaint(sk,q,fz){
   const R=LEOI,w=Math.round(R.W*fz),h=Math.round(R.H*fz),cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
-  const fo=leoFolha(sk.id);c.imageSmoothingQuality='high';c.drawImage(fo||(leoCasa()?R.imgC:R.img),(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
+  const F=leoFonte(sk.id,q),fo=F&&F[0];c.imageSmoothingQuality='high';if(F)c.drawImage(F[0],F[1],F[2],R.W,R.H,0,0,w,h);else c.drawImage(leoCasa()?R.imgC:R.img,(q%R.cols)*R.W,Math.floor(q/R.cols)*R.H,R.W,R.H,0,0,w,h);
   if(fo||sk.id==='leo') return cv;
   const k=R.R*fz/4,a0=sk.eye&&q<11?c.getImageData(0,0,w,h).data.slice():null;
   leoRecolor(c,w,h,sk,k,fz);if(a0)leoOlhos(c,w,h,a0,k,sk);return cv;
@@ -3437,7 +3478,7 @@ function leoOlhos(c,w,h,a0,k,sk){const ec=hexRgb(sk.eye);
 const leoFz=sc=>sc>2.2?1:sc<.5?.25:.5;
 function leoFrame(sk,q,fz){if(!LEOI.img||!sk.id||!LEOI.ids.has(sk.id))return null;fz=fz||.5;
   // um cache por tamanho: os leopardinhos do fundo não expulsam os quadros do leopardo principal (isso causava travadas periódicas)
-  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=(leoCasa()?'c|':'f|')+sk.id+'|'+q+(leoFolha(sk.id)?'|p':'');let f=C.get(key);
+  const C=LEOI.caches[fz]||(LEOI.caches[fz]=new Map()), lim=fz===1?24:fz===.5?70:260, key=(leoCasa()?'c|':'f|')+sk.id+'|'+q+(leoFonte(sk.id,q)?'|p':'');let f=C.get(key);
   if(f){C.delete(key);C.set(key,f);return f;}
   f=leoPaint(sk,q,fz);C.set(key,f);
   while(C.size>lim) C.delete(C.keys().next().value);
@@ -3841,7 +3882,7 @@ function vDraw(k,x,by,hh,flip,rot,sy){const im=VIVO.im[k];if(!im||!im.width)retu
   ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,sy||1);if(CONT){const o=contorno(im,hh),m=o.p*hh;ctx.drawImage(o.c,-w/2-m,-hh-m,w+2*m,hh+2*m);}else ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
 const SARA={};['acena','pula','bochecha','em_pe','abraco','retrato','boneca','coelho','carinho3','ursinho','leopardo_pel','dalmata','passo1','passo2','passo3','passo4'].forEach(k=>{const im=new Image();im.src='img/sara/'+k+'.webp?v='+(k==='retrato'?3:k==='leopardo_pel'?2:1);SARA[k]=im;});
 // Casinha: Sara pintada em aquarela (Gemini) para combinar com os fundos; nas fases continua a arte de sempre
-const SARA_C={};Object.keys(SARA).forEach(k=>{const im=new Image();im.src='img/casinha/sara/'+k+'.webp?v=1';SARA_C[k]=im;});
+const SARA_C={};Object.keys(SARA).forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/sara/'+k+'.webp?v=1');SARA_C[k]=im;});
 function sDraw(k,x,by,hh,flip,rot){const ic=mode==='casa'&&SARA_C[k],im=ic&&ic.width?ic:SARA[k];if(!im||!im.width)return;const w=hh*im.width/im.height;ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore();}
 let sara=null,saraT=14+Math.random()*10;
 let cena=null,cenaT=12,cenaI=0,sur=[],aves=[],amigoRun=null,toca=null,tocaT=9,macVis=[],macT=7,poeiraT=0,ambT=4;
@@ -4317,7 +4358,7 @@ function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const
       else if(f.cad){x.save();const g=x.createLinearGradient(14,82,74,34);g.addColorStop(0,'rgba(255,214,120,0)');g.addColorStop(1,'rgba(255,214,120,.9)');x.strokeStyle=g;x.lineCap='round';x.lineWidth=10;x.beginPath();x.moveTo(10,90);x.quadraticCurveTo(36,76,68,46);x.stroke();
         x.fillStyle='#FFD54A';x.strokeStyle='#B7791F';x.lineWidth=2.5;x.translate(74,42);x.rotate(.2);x.beginPath();for(let i=0;i<10;i++){const r=i%2?13:30,a=-PI/2+i*PI/5;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.closePath();x.fill();x.stroke();
         x.fillStyle='#5b3a1e';x.beginPath();x.arc(-6,-2,2,0,TAU);x.arc(6,-2,2,0,TAU);x.fill();x.strokeStyle='#5b3a1e';x.lineWidth=1.6;x.beginPath();x.arc(0,3,4,.3,PI-.3);x.stroke();x.restore();}
-      else if(f.blocos){const ims=[0,4,2].map(i=>{const m=new Image();m.src='img/casinha/bichos/bloco'+i+'.webp';return m;});let ok=0;
+      else if(f.blocos){const ims=[0,4,2].map(i=>{const m=new Image();srcCasa(m,'img/casinha/bichos/bloco'+i+'.webp');return m;});let ok=0;
         const des=()=>{if(++ok<3)return;const L='ABC';ims.forEach((im,i)=>{const b=32,cx=60+(i%2?3:-3),cy=96-b/2-i*b*.9;x.drawImage(im,cx-b/2,cy-b/2,b,b);x.fillStyle=['#E63946','#FFB703','#2F80ED'][i];x.font='700 18px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(L[i],cx,cy+1);});
           if(!has){x.globalCompositeOperation='source-atop';x.fillStyle='#d8cbb6';x.fillRect(0,0,120,100);x.globalCompositeOperation='source-over';}};
         ims.forEach(m=>{if(m.complete&&m.naturalWidth)des();else m.onload=des;});}
@@ -4339,7 +4380,7 @@ function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const
 
 /* ---------- modo Balão: segurar para subir, soltar para descer; sem perder vida ---------- */
 const bal={y:150,vy:0,hold:false,time:40,over:false,spawn:.5,aveT:2.5,aves:[],nuvs:[],bump:0,arg:[],argT:5,seq:0,alvo:null};
-const CASA={};['cama_frente','cama_dorme','quarto','tigela','banheira','caminha','bola','escova','cobertor','balao','nuvem','cama','cobertor2'].forEach(k=>{const im=new Image();im.src='img/casinha/'+k+'.webp?v='+(k==='escova'?3:k==='balao'?4:2);CASA[k]=im;});
+const CASA={};['cama_frente','cama_dorme','quarto','tigela','banheira','caminha','bola','escova','cobertor','balao','nuvem','cama','cobertor2'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/'+k+'.webp?v='+(k==='escova'?3:k==='balao'?4:2));CASA[k]=im;});
 const semPulo=()=>mode==='chuva'||mode==='balao'||mode==='casa';
 const balH=()=>Math.min(175,Math.max(120,GY*.5));
 function startBalao(){Object.assign(bal,{y:GY*.45,vy:0,hold:false,time:40,over:false,spawn:.6,aveT:3,aves:[],nuvs:[],bump:0,arg:[],argT:4,seq:0,alvo:null,nArg:0});speed=150;px=Math.round(VW*.3);spawnX=Infinity;}
@@ -4452,7 +4493,7 @@ function brinqSolta(){const d=casa.drag;if(!d)return;casa.drag=null;const g=casa
     persist();const o=brinqPos(g).find(p=>p.k===d.k);if(o)for(let i=0;i<3;i++)casa.coracoes.push({x:o.x+(Math.random()-.5)*30,y:o.y-o.h*.8,vy:40+Math.random()*30,t:.8});}
   else{const o=brinqPos(g).find(p=>p.k===d.k);if(o)brinqToque(o);}}
 // coisinhas da Sara no quarto (posições na imagem do quarto 1400x781)
-const DECOR={};['mochila_sara','abajur_estrela','desenho1','desenho2','desenho3','desenho4'].forEach(k=>{const im=new Image();im.src='img/casinha/'+k+'.webp?v='+(k==='mochila_sara'?2:1);DECOR[k]=im;});
+const DECOR={};['mochila_sara','abajur_estrela','desenho1','desenho2','desenho3','desenho4'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/'+k+'.webp?v='+(k==='mochila_sara'?2:1));DECOR[k]=im;});
 const PAREDE=[{k:'desenho1',x:258,y:258,h:50,r:-.05},{k:'desenho4',x:944,y:298,h:72,r:.06},{k:'desenho2',x:1060,y:394,h:78,r:-.04},{k:'desenho3',x:930,y:562,h:92,r:.05}];
 const COR_EST=['#FFE066','#FF9EC7','#C3A6FF','#8FD8FF','#9BF0C0','#FFB38A'];
 const ESTRELAS_PROJ=Array.from({length:46},(_,i)=>({a:i*2.399,r:90+((i*97)%560),s:.6+((i*37)%10)/10,f:i*1.7}));
@@ -4473,12 +4514,12 @@ function casaProjetor(g,forte){const J=g.jan,ab=DECOR.abajur_estrela;if(!J||!ab.
   const p=decorPos(g,960,406,112),w=p.h*ab.width/ab.height;ctx.drawImage(ab,p.x-w/2,p.y-p.h,w,p.h);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=forte?.35:.2;const g2=ctx.createRadialGradient(c.x,c.y,2,c.x,c.y,44*k);g2.addColorStop(0,'#FFE7B0');g2.addColorStop(1,'rgba(255,231,176,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(c.x,c.y,44*k,0,TAU);ctx.fill();ctx.restore();}
 /* ---------- cômodos da Casinha: Quarto e Ateliê da Sara ---------- */
-{const im=new Image();im.src='img/casinha/atelie.webp?v=1';CASA.atelie=im;}
+{const im=new Image();srcCasa(im,'img/casinha/atelie.webp?v=1');CASA.atelie=im;}
 // desenho de exemplo já pintado no varal (mostra que dá para pendurar os novos); pode ser tirado e volta pela Área dos pais
-const SARA_REAIS=['exemplo_pintado'].map(k=>{const im=new Image();im.src='img/casinha/'+k+'.webp?v=1';return im;});
+const SARA_REAIS=['exemplo_pintado'].map(k=>{const im=new Image();srcCasa(im,'img/casinha/'+k+'.webp?v=1');return im;});
 // primeiro os 6 desenhos simples (áreas grandes, para começar); depois os mais detalhados
 const PAGINAS=['colorir13','colorir14','colorir15','colorir16','colorir17','colorir18','colorir1','colorir2','colorir3','colorir4','colorir5','colorir6','colorir7','colorir8','colorir9','colorir10','colorir11','colorir12','colorir19','colorir20'];
-const PAG_IM=PAGINAS.map(k=>{const im=new Image();im.src='img/casinha/'+k+'.webp?v=6';return im;});
+const PAG_IM=PAGINAS.map(k=>{const im=new Image();srcCasa(im,'img/casinha/'+k+'.webp?v=6');return im;});
 const VARAL={x0:420,x1:895,y:268,pins:[452,530,617,700,775,845]}; // varal medido na imagem do Ateliê (1400x781)
 const galeriaIm=[];
 // itens do varal: os desenhos de verdade da Sara (que podem ser tirados) e os feitos no jogo
@@ -4551,7 +4592,7 @@ function casaArteToque(g,x,y){const J=g.jan;if(!J)return false;const k=J.k0,I=(i
   return false;}
 
 /* ---------- 1.33: brinquedos e enfeites novos no Ateliê e na Cozinha (Gemini, img/casinha/deco/) ---------- */
-const DECO={};['caixa','bailarina','xilofone','mobile','avental','cuco','passaro_cuco','pote','fruteira','cobertor','chantilly','pratinho','urso_chef','gata_avental','chaleira','giz','urso_pintor','coelha_avental','roda','roda_pe','cobertor3'].forEach(k=>{const im=new Image();im.src='img/casinha/deco/'+k+'.webp?v='+(k==='cuco'?2:1);DECO[k]=im;});
+const DECO={};['caixa','bailarina','xilofone','mobile','avental','cuco','passaro_cuco','pote','fruteira','cobertor','chantilly','pratinho','urso_chef','gata_avental','chaleira','giz','urso_pintor','coelha_avental','roda','roda_pe','cobertor3'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/deco/'+k+'.webp?v='+(k==='cuco'?2:1));DECO[k]=im;});
 // posições na arte do cômodo (1400x781): x = centro; y = base (no chão/prateleira) ou topo (pendurados); h = altura
 const DECO_POS={caixa:{x:418,y:583,h:94},xil:{x:338,y:716,h:64},mobile:{x:461,y:46,h:200},avental:{x:1252,y:156,h:170},
   cuco:{x:505,y:244,h:156},prat:{x0:392,x1:628,y:432},pote:{x:456,y:432,h:80},frut:{x:568,y:432,h:46},
@@ -4701,12 +4742,12 @@ function decoToque(g,x,y){const J=g.jan;if(!J)return false;const den=(p,w,base)=
 /* ---------- 1.33: cômodos novos (banheiro, sala da TV, brinquedos, jardim e varanda). Posições na arte 1400x781 ---------- */
 const NS={tv:0,pip:[],pipT:0,piao:null,cav:0,blocos:0,cai:0,esc:0,constel:-1,conT:0,cad:null,cadT:8,teles:0,tv2:0,gotas:[],abaj:0,lan:0,lanP:[],usou:{},bj:null,reg:null,dente:0};
 const PLANTAS=['morango','maca','laranja'];
-const BICHO_IM={};['cavalo','piao','coruja','esquilo','gatinho','passaro1','passaro2','pisco','borboleta','pato','aquario','barco','bolhas','cachorro','ourico','girassol','radio','bloco0','bloco1','bloco2','bloco3','bloco4','bloco5','bloco6','bloco7','bloco8','esquilo_corre0','esquilo_corre1','ourico_a0','ourico_a1','ourico_a2','ourico_a3'].forEach(k=>{const im=new Image();im.src='img/casinha/bichos/'+k+'.webp?v=1';BICHO_IM[k]=im;});
-const HIST_IM=[1,2,3,4].map(n=>{const im=new Image();im.src='img/casinha/historia/p'+n+'.webp?v=1';return im;});
-const VAR_DIA=new Image();VAR_DIA.src='img/casinha/sala_varanda_dia.webp?v=1';
-{const im=new Image();im.src='img/sara/deitada.webp?v=1';SARA.deitada=im;const c=new Image();c.src='img/casinha/deco/cobertor_varanda.webp?v=1';SARA.cobVar=c;}
+const BICHO_IM={};['cavalo','piao','coruja','esquilo','gatinho','passaro1','passaro2','pisco','borboleta','pato','aquario','barco','bolhas','cachorro','ourico','girassol','radio','bloco0','bloco1','bloco2','bloco3','bloco4','bloco5','bloco6','bloco7','bloco8','esquilo_corre0','esquilo_corre1','ourico_a0','ourico_a1','ourico_a2','ourico_a3'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/bichos/'+k+'.webp?v=1');BICHO_IM[k]=im;});
+const HIST_IM=[1,2,3,4].map(n=>{const im=new Image();srcCasa(im,'img/casinha/historia/p'+n+'.webp?v=1');return im;});
+const VAR_DIA=new Image();srcCasa(VAR_DIA,'img/casinha/sala_varanda_dia.webp?v=1');
+{const im=new Image();im.src='img/sara/deitada.webp?v=1';SARA.deitada=im;const c=new Image();srcCasa(c,'img/casinha/deco/cobertor_varanda.webp?v=1');SARA.cobVar=c;}
 const bImg=(k,x,y,h,flip,rot,sy)=>{const im=BICHO_IM[k];if(!im||!im.width)return;const w=h*im.width/im.height;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.scale(flip?-1:1,sy||1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();};
-const JARD_IM={};['mor1','mor2','mor3','mac1','mac2','mac3','lar1','lar2','lar3','regador'].forEach(k=>{const im=new Image();im.src='img/casinha/jardim/'+k+'.webp?v=1';JARD_IM[k]=im;}); // 1.33: plantinhas e regador ilustrados
+const JARD_IM={};['mor1','mor2','mor3','mac1','mac2','mac3','lar1','lar2','lar3','regador'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/jardim/'+k+'.webp?v=1');JARD_IM[k]=im;}); // 1.33: plantinhas e regador ilustrados
 // Sara deitada na varanda (arte 1400x781): hx,hy = centro da cabeça (no meio do travesseiro); cx,cy,cw = canto e largura do cobertorzinho
 const VAR_SARA={hx:300,hy:565,cx:168,cy:562,cw:430};
 // 1.38 (N2): guarda-chuva de bolinhas fincado ao lado da Sara (x,y = ponta do cabo no chão; r = raio da copa)
@@ -4806,9 +4847,9 @@ function tvMolde(){const im=SALA_IM.tv;if(!im||!im.width)return null;if(TV_MOLD)
   x.putImageData(d,0,0);TV_MOLD={c,X0,Y0,W,H};return TV_MOLD;}
 function tvMolduraDraw(g){const M=tvMolde();if(!M)return;const a=aP(g,M.X0,M.Y0),k=g.jan.k0;ctx.drawImage(M.c,a[0],a[1],M.W*k,M.H*k);}
 /* ---------- 1.33: TV "As aventuras do Leopardinho" (um canal só; tocar na TV amplia), aquário da sala e cômoda do banheiro ---------- */
-const TVI={};['floresta','parquinho','praia','noite'].forEach(k=>{const im=new Image();im.src='img/casinha/tv/'+k+'.webp?v=1';TVI[k]=im;});
-const AQI={};['aquario_grande','comoda0','comoda1'].forEach(k=>{const im=new Image();im.src='img/casinha/deco/'+k+'.webp?v=1';AQI[k]=im;});
-for(let i=0;i<8;i++){const im=new Image();im.src='img/casinha/bichos/peixe'+i+'.webp?v=1';AQI['peixe'+i]=im;}
+const TVI={};['floresta','parquinho','praia','noite'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/tv/'+k+'.webp?v=1');TVI[k]=im;});
+const AQI={};['aquario_grande','comoda0','comoda1'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/deco/'+k+'.webp?v=1');AQI[k]=im;});
+for(let i=0;i<8;i++){const im=new Image();srcCasa(im,'img/casinha/bichos/peixe'+i+'.webp?v=1');AQI['peixe'+i]=im;}
 const TVS={L:60,W:480,H:270,cv:null};
 function tvImg(c,im,x,by,h,flip,rot){if(!im||!im.width)return;const w=h*im.width/im.height;c.save();c.translate(x,by);if(rot)c.rotate(rot);c.scale(flip?-1:1,1);c.drawImage(im,-w/2,-h,w,h);c.restore();}
 function tvTxt(c,t,x,y,fs,cor){c.font='900 '+fs+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=fs*.22;c.strokeStyle='#5b3a1e';c.strokeText(t,x,y);c.fillStyle=cor||'#FFF3C4';c.fillText(t,x,y);}
@@ -4896,7 +4937,7 @@ function comodaDraw(g){const k=g.jan.k0,C=NS.com||(NS.com={t:0});if(C.t>0)C.t=Ma
 function comodaToque(x,y){const C=NS.com;if(!C||!C.box)return false;const [x0,y0,w,h]=C.box;if(x<x0||x>x0+w||y<y0||y>y0+h)return false;
   NS.usou.comoda=1;C.t=3;petSom('miau');falar('Achou! A gatinha estava na gaveta!');for(let i=0;i<4;i++)casa.coracoes.push({x:x0+w/2+(Math.random()-.5)*w*.6,y:y0+h*.25,vy:50+Math.random()*30,t:1.1});casaFeliz(.03);return true;}
 /* ---------- 1.33: esconde-esconde, presente do dia, câmera de fotos e banda (ideias aprovadas na rodada 6) ---------- */
-const EXT_IM={};['presente','tambor','piano','chocalho'].forEach(k=>{const im=new Image();im.src='img/casinha/deco/'+k+'.webp?v=1';EXT_IM[k]=im;});
+const EXT_IM={};['presente','tambor','piano','chocalho'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/deco/'+k+'.webp?v=1');EXT_IM[k]=im;});
 function eImg(k,x,by,h,rot,sy){const im=EXT_IM[k];if(!im||!im.width)return 0;const w=h*im.width/im.height;ctx.save();ctx.translate(x,by);if(rot)ctx.rotate(rot);if(sy)ctx.scale(1,sy);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();return w;}
 
 // ----- esconde-esconde: a Sara se esconde atrás de um móvel de outro cômodo; no cômodo certo ela dá risadinhas
@@ -4915,7 +4956,7 @@ const ESC_SPOT={quarto:{x:447,pe:515,h:250,vis:'dir',e:455},
 const ESC={on:false,sala:null,t:0,ri:0,ach:0,mex:0,ult:null,dica:0};
 const ESC_NOME={quarto:'no Quarto',arte:'no Ateliê',cozinha:'na Cozinha',banheiro:'no Banheiro',tv:'na Sala da TV',brinquedos:'no quarto de Brinquedos',jardim:'no Jardim',varanda:'na Varanda'};
 function escBtn(){const b=$('escBtn');if(b)b.classList.toggle('on',ESC.on);}
-function escInicia(){if(mode!=='casa'||state!=='play')return;if(!completa()){abreCompleta();return;}
+function escInicia(){if(mode!=='casa'||state!=='play')return;if(!completa()){abreCompleta('',{ico:'🙈',tit:'Esconde-esconde',txt:'Achar a Sara escondida pela casa!'});return;}
   if(ESC.on){if(ESC.ach>0)return;casa.aviso={t:3.5,txt:'Dica: a Sara está '+ESC_NOME[ESC.sala]+'!'};sfx.tap();return;} // tocar de novo dá uma dica
   if(casa.sv||['dormir','historia','banho'].includes(casa.acao)){sfx.bonk();return;}
   const ops=Object.keys(ESC_SPOT).filter(s=>s!==(casa.sala||'quarto'));Object.assign(ESC,{on:true,sala:ops[ri(ops.length)],t:0,ri:2.5,ach:0,mex:0,ult:casa.sala||'quarto',dica:0});
@@ -5287,11 +5328,11 @@ function comodosAbre(){const gr=$('comodosGrid');gr.innerHTML='';for(const r of 
   show('comodos',true);sfx.tap();}
 $('comodosSai').onclick=()=>{sfx.tap();show('comodos',false);};
 /* ---------- Cozinha: fazer um bolo com o Leo ---------- */
-{const im=new Image();im.src='img/casinha/cozinha.webp?v=2';CASA.cozinha=im;}
+{const im=new Image();srcCasa(im,'img/casinha/cozinha.webp?v=2');CASA.cozinha=im;}
 const PLAQ={im:new Image()};PLAQ.im.src='img/ui/plaquinha.webp';
 const SALAS=[{id:'quarto',t:'🛏️ Quarto'},{id:'arte',t:'🎨 Ateliê'},{id:'cozinha',t:'🧁 Cozinha'},{id:'banheiro',t:'🛁 Banheiro'},{id:'tv',t:'📺 Sala da TV'},{id:'brinquedos',t:'🧸 Brinquedos'},{id:'jardim',t:'🌱 Jardim'},{id:'varanda',t:'🌙 Varanda'}];
 const SALA_V={brinquedos:3,banheiro:3,tv:3,varanda:2}; // versão das artes dos cômodos (aumentar a cada troca)
-const SALA_IM={};['banheiro','tv','brinquedos','jardim','varanda'].forEach(k=>{const im=new Image();im.src='img/casinha/sala_'+k+'.webp?v='+(SALA_V[k]||1);SALA_IM[k]=im;});
+const SALA_IM={};['banheiro','tv','brinquedos','jardim','varanda'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/sala_'+k+'.webp?v='+(SALA_V[k]||1));SALA_IM[k]=im;});
 const MASSAS={chocolate:{n:'🍫 Chocolate',c:'#7B4A2A',m:'#5E3720'},morango:{n:'🍓 Morango',c:'#F49AB2',m:'#D9728F'},baunilha:{n:'🍰 Baunilha',c:'#F4D58E',m:'#D9B467'},
   cenoura:{n:'🥕 Cenoura',c:'#F0A04B',m:'#D27F2C'},redvelvet:{n:'❤️ Red velvet',c:'#C8384A',m:'#9E2433'},arco:{n:'🌈 Arco-íris',c:'#FFB0C8',m:'#E98AA8',arco:['#FF6B8A','#FFA94D','#FFE066','#69DB7C','#4DABF7','#B197FC']}};
 // formatos: largura de cada andar (de baixo para cima)
@@ -5301,8 +5342,8 @@ const ESTAMPAS=[['lisa','Lisa'],['granulado','Granulado'],['bolinhas','Bolinhas'
 const BORDAS=[['nada','Sem borda'],['chantilly','Chantilly'],['perolas','Pérolas'],['confete','Confete']];
 const ENFEITES=['morango','cereja','estrela','coracao','mirtilo','kiwi','laranja','chocolate','biscoito','macaron','pirulito','marshmallow','florzinha','patinha','borboleta','chantilly','granulado'];
 const ENF_TAM={pirulito:1.45,biscoito:1.1,macaron:1.1,chocolate:.95,mirtilo:1,kiwi:1.05,laranja:1.05,chantilly:1.15,marshmallow:.9,morango:1.05,cereja:1.15,borboleta:1.1};
-const ENF_IMG={};ENFEITES.forEach(k=>{if(k==='granulado')return;const im=new Image();im.src='img/casinha/bolo/'+k+'.webp?v=2';ENF_IMG[k]=im;});
-const BOLO_IM={};['forno','tigela','colher','forno2','relogio','mesa'].forEach(k=>{const im=new Image();im.src='img/casinha/bolo/'+k+'.webp?v=2';BOLO_IM[k]=im;});
+const ENF_IMG={};ENFEITES.forEach(k=>{if(k==='granulado')return;const im=new Image();srcCasa(im,'img/casinha/bolo/'+k+'.webp?v=2');ENF_IMG[k]=im;});
+const BOLO_IM={};['forno','tigela','colher','forno2','relogio','mesa'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/bolo/'+k+'.webp?v=2');BOLO_IM[k]=im;});
 const INGRED=[['🥚','ovos'],['🥛','leite'],['🌾','farinha'],['🧈','manteiga'],['🍬','açúcar']];
 const ING_IC=['casinha/bolo/ing_ovos','casinha/bolo/ing_leite','casinha/bolo/ing_farinha','casinha/bolo/ing_manteiga','casinha/bolo/ing_acucar']; // 1.38: ingredientes em aquarela (antes: emoji)
 const ING_IM=ING_IC.map(k=>{const im=new Image();im.src='img/'+k+'.webp?v=2';return im;});
@@ -5452,7 +5493,7 @@ function boloPainel(){const e=BOLO.e,b=BOLO.b,ops=$('bcOps'),ok=$('bcOk'),abas=$
   if(e==='massa'){grade(Object.keys(MASSAS).map(k=>()=>mk(img(MASSA_IC[k])+MASSAS[k].n.replace(/^\S+\s/,''),()=>{b.massa=k;b.mexe=0;b.ing=[];sfx.splash();boloEtapa('ingred');},'op'+(b.massa===k?' on':''))),Math.round(cel*1.25));}
   if(e==='ingred'){const d=document.createElement('div');d.className='ings';INGRED.forEach((q,i)=>{const im=document.createElement('img');im.src='img/'+ING_IC[i]+'.webp?v=2';im.alt=q[1];if(b.ing.includes(i))im.className='ok';d.appendChild(im);});ops.appendChild(d);
     OK('Pular ➜',()=>boloEtapa('mexe'));}
-  if(e==='mexe'){const d=document.createElement('div');d.className='ings';d.innerHTML='<img class="ok" alt="" src="img/casinha/bolo/colher.webp?v=2" style="width:64px;height:64px">';ops.appendChild(d);}
+  if(e==='mexe'){const d=document.createElement('div');d.className='ings';d.innerHTML='<img loading="lazy" class="ok" alt="" src="img/casinha/bolo/colher.webp?v=2" style="width:64px;height:64px">';ops.appendChild(d);}
   if(e==='forno'){ops.appendChild(mk(img('casinha/bolo/forno2')+'Assar!',x=>{if(BOLO.assaT>0)return;BOLO.assaT=.001;x.disabled=true;},'grande'));}
   if(e==='cob'){const S=BOLO.sub,ab=(k,n)=>{const x=mk(n,()=>{BOLO.sub=k;BOLO.pg=0;boloEtapa('cob',k);});if(S===k)x.className='on';abas.appendChild(x);};ab('cor','Cor');ab('est','Estampa');ab('borda','Borda');
     const garante=()=>{if(!b.cob){b.cob=COBERTURAS[0];BOLO.cobT=0;}};
@@ -5464,7 +5505,7 @@ function boloPainel(){const e=BOLO.e,b=BOLO.b,ops=$('bcOps'),ok=$('bcOk'),abas=$
     L.push(()=>mk(img('ui/ic_desfazer'),()=>{b.enf.pop();},'op so','Desfazer'));grade(L,cel);OK('Pronto ➜',()=>boloEtapa('velas'));}
   if(e==='velas'){const d=document.createElement('div');d.className='conta';const n=document.createElement('b');n.textContent=b.velas;
     d.append(mk('−',()=>{b.velas=Math.max(1,b.velas-1);n.textContent=b.velas;},'pg','Menos velas'),n,mk('+',()=>{b.velas=Math.min(5,b.velas+1);n.textContent=b.velas;},'pg','Mais velas'));
-    const v=document.createElement('img');v.src='img/casinha/bolo/vela.webp?v=2';v.alt='';d.prepend(v);ops.appendChild(d);
+    const v=document.createElement('img');srcCasa(v,'img/casinha/bolo/vela.webp?v=2');v.alt='';d.prepend(v);ops.appendChild(d);
     OK('Acender velas',()=>{b.acesas=Array(b.velas).fill(true);boloParabens();boloEtapa('sopro');});}
   if(e==='sopro'||e==='festa')OK('Servir o bolo',()=>{if(!b.cob)b.cob=COBERTURAS[0];if(e==='sopro')b.acesas=[];boloServe();},'rosa');}
 // amostras pequenas das estampas e bordas (desenhadas com o mesmo código do bolo)
@@ -5576,7 +5617,7 @@ function pratinho(x,y,w){const im=DECO.pratinho;if(im&&im.width){const h=w*.42;c
   ctx.fillStyle='rgba(0,0,0,.1)';ctx.beginPath();ctx.ellipse(x,y+w*.05,w*.5,w*.14,0,0,TAU);ctx.fill();
   ctx.fillStyle='#fff';ctx.strokeStyle='#5b3a1e';ctx.lineWidth=Math.max(1.5,w*.04);ctx.beginPath();ctx.ellipse(x,y,w*.5,w*.15,0,0,TAU);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#FF9EC7';ctx.lineWidth=Math.max(1,w*.035);ctx.beginPath();ctx.ellipse(x,y,w*.38,w*.1,0,0,TAU);ctx.stroke();}
-const SUCO={};['jarra_suco','copo_suco'].forEach(k=>{const im=new Image();im.src='img/casinha/'+k+'.webp?v=1';SUCO[k]=im;});
+const SUCO={};['jarra_suco','copo_suco'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/'+k+'.webp?v=1');SUCO[k]=im;});
 // jarra e copinho de suco ilustrados; (x,y) = centro da base, h = altura do corpo (o canudo e a rodela de laranja ficam acima)
 function sucoIm(im,x,y,hTot,dx){const w=hTot*im.width/im.height;ctx.drawImage(im,x-w/2+dx*w,y-hTot,w,hTot);}
 function copoSuco(x,y,h){const im=SUCO.copo_suco;if(im.complete&&im.width){sucoIm(im,x,y+h*.04,h*1.6,.06);return;}
@@ -5690,7 +5731,7 @@ function arteInit(){if(ARTE.cv)return;ARTE.cv=$('arteCv');ARTE.ctx=ARTE.cv.getCo
   $('arteLimpa').onclick=()=>{arteGuarda();ARTE.cc.clearRect(0,0,800,600);artePinta();sfx.splash();};
   $('arteSai').onclick=()=>{arteFecha(false);};$('artePagSai').onclick=()=>{arteFecha(false);};
   $('artePronto').onclick=()=>{arteFecha(true);};
-  const ps=$('artePags');PAGINAS.forEach((k,i)=>{const b=document.createElement('button');b.className='pg';b.innerHTML='<img alt="" src="img/casinha/'+k+'.webp?v=6">';b.onclick=()=>{if(performance.now()-(ARTE.pagT||0)<500)return;sfx.tap();$('artePag').classList.remove('on');arteAbre(i);};ps.appendChild(b);});
+  const ps=$('artePags');PAGINAS.forEach((k,i)=>{const b=document.createElement('button');b.className='pg';b.innerHTML='<img loading="lazy" alt="" src="img/casinha/'+k+'.webp?v=6">';b.onclick=()=>{if(performance.now()-(ARTE.pagT||0)<500)return;sfx.tap();$('artePag').classList.remove('on');arteAbre(i);};ps.appendChild(b);});
   const pt=e=>{const r=ARTE.cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*800,(e.clientY-r.top)/r.height*600];};
   ARTE.dedos=new Map(); // dedos encostados no desenho: 1 dedo pinta; 2 dedos aproximam e arrastam
   ARTE.cv.addEventListener('pointerdown',e=>{e.preventDefault();try{ARTE.cv.setPointerCapture(e.pointerId);}catch(_){}ARTE.dedos.set(e.pointerId,[e.clientX,e.clientY]);
@@ -5876,17 +5917,17 @@ function arteFecha(guardar){arteZoom(0);show('arte',false);$('artePag').classLis
     sfx.yay();figurinha('artista');falar('Pendurei no varal!');casaFeliz(.15);for(let i=0;i<10;i++)casa.coracoes.push({x:VW*.5+(Math.random()-.5)*200,y:VH*.4,vy:50+Math.random()*50,t:1.3});}}
 
 /* bichinhos da família passeando pela casinha */
-const PET_IM={};['gato','cachorro','gatinho','porquinho','laranja1','laranja2','laranjas','laranja1_anda'].forEach(k=>{const im=new Image();im.src='img/casinha/pet_'+k+'.webp?v=1';PET_IM[k]=im;});
+const PET_IM={};['gato','cachorro','gatinho','porquinho','laranja1','laranja2','laranjas','laranja1_anda'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/pet_'+k+'.webp?v=1');PET_IM[k]=im;});
 const PETS=[{k:'cachorro',sala:'quarto',h:84,fx:.3,som:'au',fig:'cachorro',base:-1},{k:'gato',sala:'quarto',h:66,fx:.62,som:'miau',fig:'gato'},
   {k:'gatinho',sala:'arte',h:52,fx:.62,som:'miau2',fig:'gatinho'},{k:'porquinho',sala:'arte',h:46,fx:.72,som:'ui',fig:'porquinho',base:-1},
   {k:'laranja1',sala:'cozinha',h:56,fx:.25,som:'miau2',fig:'laranjas',anda:'laranja1_anda'},{k:'laranja2',sala:'cozinha',h:50,fx:.8,som:'miau2',fig:'laranjas'}];
 // poses de lado (olhando para a direita): 4 quadros de andar, sentado e deitado; todas na mesma escala da folha
 const PET_POSES=['anda1','anda2','anda3','anda4','senta','deita'];
-const PET_SPR={};['cachorro','gato','gatinho','porquinho','laranja1','laranja2'].forEach(k=>{PET_SPR[k]={};PET_POSES.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'.webp?v=2';PET_SPR[k][q]=im;});});
+const PET_SPR={};['cachorro','gato','gatinho','porquinho','laranja1','laranja2'].forEach(k=>{PET_SPR[k]={};PET_POSES.forEach(q=>{const im=new Image();srcCasa(im,'img/casinha/pets/'+k+'_'+q+'.webp?v=2');PET_SPR[k][q]=im;});});
 // carinho: o bichinho fecha um olhinho (o gato deitado já pisca na própria arte; o porquinho, todo preto, só ganha coraçõezinhos)
-[['cachorro',['senta','deita']],['gato',['senta']],['gatinho',['senta','deita']],['laranja1',['senta','deita']],['laranja2',['senta','deita']]].forEach(([k,qs])=>qs.forEach(q=>{const im=new Image();im.src='img/casinha/pets/'+k+'_'+q+'_pisca.webp?v=2';PET_SPR[k][q+'_pisca']=im;}));
+[['cachorro',['senta','deita']],['gato',['senta']],['gatinho',['senta','deita']],['laranja1',['senta','deita']],['laranja2',['senta','deita']]].forEach(([k,qs])=>qs.forEach(q=>{const im=new Image();srcCasa(im,'img/casinha/pets/'+k+'_'+q+'_pisca.webp?v=2');PET_SPR[k][q+'_pisca']=im;}));
 // dormindo: deitado com os olhinhos fechados (o porquinho já dorme de olhos fechados na arte)
-['cachorro','gato','gatinho','laranja1','laranja2'].forEach(k=>{const im=new Image();im.src='img/casinha/pets/'+k+'_dorme.webp?v=2';PET_SPR[k].dorme=im;});
+['cachorro','gato','gatinho','laranja1','laranja2'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/pets/'+k+'_dorme.webp?v=2');PET_SPR[k].dorme=im;});
 function petDorme(p){return p.alvo==null&&p.st==='deita'&&!(p.cari>0)&&(casa.acao==='dormir'&&p.sala==='quarto'||p.esp>9||p.cama);}
 // altura de referência dos quadros de andar (a folha do Gemini veio com tamanhos diferentes); o porquinho não senta: fica parado em pé
 const PET_ALT={gatinho:220,porquinho:178};
@@ -5901,7 +5942,7 @@ function petQuadro(p,g){const sk=PET_SPR[p.k];
   const im0=PET_IM[p.k];if(!im0.width)return null;const im=p.alvo!=null&&p.anda&&PET_IM[p.anda].width?PET_IM[p.anda]:im0,h=p.h*g.s;return {im,w:h*im.width/im.height,h,lado:false,pose:'velho'};}
 // caminhas dos bichinhos (x na arte do cômodo 1400x781; almofada medida na imagem: centro e raios em fração)
 const CAMINHA={arte:{f:'caminha_arte',x:1010,w:112,al:{cx:209.5/420,cy:114/221,rx:120/420,ry:42/221}},cozinha:{f:'caminha_coz',x:300,w:132,al:{cx:216/420,cy:100/213,rx:135/420,ry:48/213}}};
-for(const k in CAMINHA){const im=new Image();im.src='img/casinha/'+CAMINHA[k].f+'.webp?v=1';CAMINHA[k].im=im;}
+for(const k in CAMINHA){const im=new Image();srcCasa(im,'img/casinha/'+CAMINHA[k].f+'.webp?v=1');CAMINHA[k].im=im;}
 function caminhaGeo(g,sala){const C=CAMINHA[sala],J=g.jan;if(!C||!J||!C.im.width)return null;const w=C.w*g.s,h=w*C.im.height/C.im.width,x=J.ox+C.x*J.k0,yb=g.fy-6*g.s;
   return {C,x,w,h,x0:x-w/2,y0:yb-h,yb,py:yb-h+h*(C.al.cy+C.al.ry*.2)};} // py = onde as patinhas ficam, dentro da almofada
 // faixa da caminha: quem só está de passagem anda por trás dela (mais ao fundo) e não para em cima
@@ -6116,9 +6157,9 @@ const CLIMAS=['sol','chuva','neve','noite','arco','vento','tarde'];
 function casaClimaTroca(c){casa.clima=c||CLIMAS[(CLIMAS.indexOf(casa.clima)+1)%CLIMAS.length];casa.wp=[];casa.climaT=22+Math.random()*10;}
 // janela de cada cômodo (coordenadas da imagem 1400x781) e máscara do "lado de fora" (céu e folhas vistos pelas janelas e aberturas)
 const JANELA={quarto:{x:695,y:327,r:160},arte:{x:1027,y:352,r:56},cozinha:{x:1231,y:356,r:52},banheiro:{x:707,y:204,r:84},tv:{x:704,y:207,r:85},brinquedos:{x:707,y:139,r:74}}; // 1.38 (N1): a janela redonda dos cômodos novos também mostra o clima
-const FORA={};[['quarto','quarto'],['arte','atelie'],['cozinha','cozinha']].forEach(([k,f])=>{const im=new Image();im.src='img/casinha/'+f+'_fora.webp?v=4';FORA[k]=im;});
-const CEU_M={};[['quarto','quarto'],['arte','atelie'],['cozinha','cozinha']].forEach(([k,f])=>{const im=new Image();im.src='img/casinha/'+f+'_ceu.webp?v=3';CEU_M[k]=im;});
-['banheiro','tv','brinquedos'].forEach(k=>{const im=new Image();im.src='img/casinha/sala_'+k+'_ceu.webp?v=1';FORA[k]=im;CEU_M[k]=im;}); // 1.38 (N1): máscara só do vidro (atrás da cruz de madeira) // só o céu visto pela janela (sem as folhas)
+const FORA={};[['quarto','quarto'],['arte','atelie'],['cozinha','cozinha']].forEach(([k,f])=>{const im=new Image();srcCasa(im,'img/casinha/'+f+'_fora.webp?v=4');FORA[k]=im;});
+const CEU_M={};[['quarto','quarto'],['arte','atelie'],['cozinha','cozinha']].forEach(([k,f])=>{const im=new Image();srcCasa(im,'img/casinha/'+f+'_ceu.webp?v=3');CEU_M[k]=im;});
+['banheiro','tv','brinquedos'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/sala_'+k+'_ceu.webp?v=1');FORA[k]=im;CEU_M[k]=im;}); // 1.38 (N1): máscara só do vidro (atrás da cruz de madeira) // só o céu visto pela janela (sem as folhas)
 const CEU_EST=Array.from({length:70},(_,i)=>({x:(Math.sin(i*12.9898)*.5+.5),y:(Math.cos(i*78.233)*.5+.5)*.6,s:1.4+(i%3)}));
 let climaCv=null,mascCv=null,climaCv2=null;
 function casaClimaUpd(dt){const g=casaGeo(),J=g.jan;if(!J)return;
@@ -6753,7 +6794,7 @@ function buildFases(){
 }
 THEME_IDS.forEach((id,i)=>{const b=document.createElement('button');b.className='fase';b.dataset.id=id;b.style.setProperty('--f','url(img/menu/f'+i+'.webp)');b.setAttribute('aria-label',THEMES[id].name);
   b.addEventListener('click',()=>{audioInit();
-    if(!faseLivre(id)){abreCompleta('Essa fase é da versão completa.');return;}
+    if(!faseLivre(id)){abreCompleta('Essa fase é da versão completa.',id);return;}
     if(i>=save.fasesOk){sfx.bonk();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
       $('h1sub').textContent=(b.dataset.id==='savana'&&save.completa&&save.fasesOk>=2)?'🔒 Termine a Praia!':'🔒 Faça ★★ na fase anterior!';$('h1sub').classList.add('aviso');clearTimeout(b._t);b._t=setTimeout(()=>{$('h1sub').textContent=TH.name;$('h1sub').classList.remove('aviso');},1600);return;}
     sfx.tap();setFase(id);});$('fases').appendChild(b);});
@@ -6854,7 +6895,7 @@ function buildUpg(g){
     el.querySelector('b').textContent=u.name;el.querySelector('p').textContent=u.desc;
     const buy=el.querySelector('.buy');buy.textContent=max?'✓ Máximo':'🍓 '+cost;
     if(pago){buy.textContent=(lv?'Próximo nível: ':'')+'versão completa';el.insertAdjacentHTML('beforeend',CAD());
-      el.addEventListener('click',()=>{audioInit();abreCompleta('Essa melhoria é da versão completa.');});g.appendChild(el);continue;}
+      el.addEventListener('click',()=>{audioInit();abreCompleta('Essa melhoria é da versão completa.',{ico:u.icon,tit:u.name,txt:u.desc});});g.appendChild(el);continue;}
     el.addEventListener('click',()=>{audioInit(); if(max) return;
       if(save.total<cost){sfx.bonk();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');buy.textContent='Faltam 🍓 '+(cost-save.total);return;}
       if(!el.classList.contains('ask')){el.classList.add('ask');txtCompra(buy);sfx.tap();clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('ask');buy.textContent='🍓 '+cost;},3000);return;}
@@ -6891,10 +6932,10 @@ function confetti(){
 }
 $('mAv').addEventListener('click',()=>{audioInit();startGame('aventura');});
 $('mJo').addEventListener('click',()=>{const id={aventura:'mAv',corrida:'mCo',chuva:'mCh',infinito:'mIn',balao:'mBa',casa:'mCa'}[save.ultModo]||'mAv';$(id).click();}); // 1.33: continua o último modo jogado (na primeira vez, a Aventura)
-$('mCo').addEventListener('click',()=>{audioInit();if(!modoLivre('corrida'))return abreCompleta();startGame('corrida');});
-$('mCh').addEventListener('click',()=>{audioInit();if(!modoLivre('chuva'))return abreCompleta();startGame('chuva');});
-$('mIn').addEventListener('click',()=>{audioInit();if(!modoLivre('infinito'))return abreCompleta();startGame('infinito');});
-$('mBa').addEventListener('click',()=>{audioInit();if(!modoLivre('balao'))return abreCompleta('Hoje o passeio de balão grátis já foi. Amanhã tem mais! O balão à vontade é da versão completa.');startGame('balao');});
+$('mCo').addEventListener('click',()=>{audioInit();if(!modoLivre('corrida'))return abreCompleta('','corrida');startGame('corrida');});
+$('mCh').addEventListener('click',()=>{audioInit();if(!modoLivre('chuva'))return abreCompleta('','chuva');startGame('chuva');});
+$('mIn').addEventListener('click',()=>{audioInit();if(!modoLivre('infinito'))return abreCompleta('','infinito');startGame('infinito');});
+$('mBa').addEventListener('click',()=>{audioInit();if(!modoLivre('balao'))return abreCompleta('Hoje o passeio de balão grátis já foi. Amanhã tem mais! O balão à vontade é da versão completa.','balao');startGame('balao');});
 $('mCa').addEventListener('click',()=>{audioInit();startGame('casa');});
 $('qGira').addEventListener('click',()=>{const i=casa.vsel;if(i==null)return;varalGira(i);casa['vw'+i]=1;sfx.boing();quadroPinta();});
 $('qTira').addEventListener('click',()=>{const b=$('qTira'),i=casa.vsel;if(i==null)return;
@@ -6997,14 +7038,14 @@ const amostraLivre=m=>!completa()&&!!AMOSTRA_MODOS[m]&&!(save.amostra&&save.amos
 function modoLivre(m){if(completa())return true;if(AMOSTRA_MODOS[m])return amostraLivre(m);if(m==='infinito')return false;if(m==='balao')return save.balaoDia!==hojeStr();return true;}
 function salaLivre(id){return true;} // 1.37: na versão grátis a criança entra em todos os cômodos para olhar e brincar com os enfeites; a brincadeira principal de cada um pede a versão completa (brincaTrava)
 const BRINCA_TXT={arte:'Pintar no Ateliê faz parte da versão completa.',cozinha:'Fazer bolo faz parte da versão completa.',banheiro:'O banho de espuma faz parte da versão completa.',tv:'Ver desenho na TV faz parte da versão completa.',brinquedos:'A torre de blocos faz parte da versão completa.',jardim:'Plantar no jardim faz parte da versão completa.',varanda:'A luneta faz parte da versão completa.'};
-function brincaTrava(sala){if(completa())return false;abreCompleta(BRINCA_TXT[sala]||'Essa brincadeira faz parte da versão completa.');return true;}
+function brincaTrava(sala){if(completa())return false;abreCompleta(BRINCA_TXT[sala]||'Essa brincadeira faz parte da versão completa.',sala);return true;}
 // na versão grátis: Leo e os 4 primeiros leopardos, os 4 primeiros acessórios e o nível 1 de Ímã, Estrela e Baú
 const ITENS_GRATIS={L:['leo','neve','rosa','azul','verde'],A:['laco','oculos','festa','cachecol'],U:['ima','estrela','bau']};
 function itemLivre(tipo,id,nivel){if(completa())return true;if(tipo==='U')return ITENS_GRATIS.U.includes(id)&&(nivel|0)===0;return ITENS_GRATIS[tipo].includes(id);}
 // prévia do item pago: o leopardo correndo, ou o leopardo da criança usando o acessório
 const PREVIA={on:null};
-function previaPaga(tipo,item){PREVIA.on={tipo,item};$('cmpCad').hidden=true;$('cmpCv').hidden=false;
-  abreCompleta(tipo==='L'?'Esse leopardo faz parte da versão completa.':'Esse acessório faz parte da versão completa.');$('cmpKidTit').textContent=item.name;} // 1.37: só o nome (antes "Quer o Pêssego?": pergunta direta à criança, que a política de famílias desaconselha)
+function previaPaga(tipo,item){PREVIA.on={tipo,item};
+  abreCompleta(tipo==='L'?'Esse leopardo faz parte da versão completa.':'Esse acessório faz parte da versão completa.',tipo==='L'?'leo':'acc');$('cmpKidTit').textContent=item.name;} // 1.37: só o nome (antes "Quer o Pêssego?": pergunta direta à criança, que a política de famílias desaconselha)
 const ARTIGO={rosa:'a',roxo:'a',noite:'a',menta:'a',galax:'a',bianca:'a',sara:'a',oculos:'os',gravata:'a',flores:'a',fones:'os',capa:'a',coracao:'os',asas:'as',coleira:'a',flor:'a',coroinha:'a',presilha:'a',borboleta:'a',medalha:'a',bolsinha:'a'};
 function previaDesenha(){const P=PREVIA.on;if(!P||!$('completa').classList.contains('on')||$('cmpKid').hidden)return;const c=$('cmpCv').getContext('2d');
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,360,260);c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(180,238,90,12,0,0,TAU);c.fill();
@@ -7030,8 +7071,20 @@ function pintaCadeados(){
     const am=amostraLivre(m),e=b.querySelector('.exp');if(am&&!e)b.insertAdjacentHTML('beforeend','<i class="exp">Experimente!</i>');else if(!am&&e)e.remove();});
   document.querySelectorAll('.fase').forEach(b=>{const pago=!faseLivre(b.dataset.id),tr=pago||b.classList.contains('lock');b.classList.toggle('pago',pago);
     const c=b.querySelector('.cad');if(tr&&!c)b.insertAdjacentHTML('beforeend',CAD());else if(!tr&&c)c.remove();});} // trancada por ★★ também ganha o selo de cadeado
-function abreCompleta(txt){if(!PREVIA.on||!txt||!/leopardo|acessório/.test(txt)){PREVIA.on=null;$('cmpCad').hidden=false;$('cmpCv').hidden=true;$('cmpKidTit').textContent='Versão completa';}
-  $('cmpKidTxt').textContent=txt||'Essa brincadeira faz parte da versão completa.';$('cmpKid').hidden=false;$('cmpPais').hidden=true;$('cmpMsg').textContent='';show('completa',true);sfx.tap();} // 1.37: sem "Peça para um adulto!"
+// 1.39: o que mostrar na fotinho de cada cadeado: [título, frase para a criança]; a foto é a mesma da página dos pais (img/ui/vitrine2)
+const CAD_FOTO={savana:['Savana','O Leo sobe no pescoço da girafa e salta lá de cima!'],neve:['Neve','O Leo desce o morro de trenó, bem rapidinho!'],mistica:['Floresta Mística','O Leo flutua dentro de uma bolha mágica!'],doces:['Terra dos Doces','O Leo pula nas gelatinas que fazem boing!'],
+  corrida:['Corrida','Apostar corrida com os bichinhos e ganhar troféus!'],chuva:['Chuva de frutas','Pegar as frutas que caem do céu!'],infinito:['Corrida sem fim','Correr, correr e bater o próprio recorde!'],balao:['Balão','Passear de balão pelo céu quantas vezes quiser!'],
+  arte:['Ateliê','Pintar desenhos, usar carimbos e giz na parede!'],cozinha:['Cozinha','Fazer um bolo do jeito que quiser, passo a passo!'],banheiro:['Banheiro','Banho de espuma e escovar os dentinhos!'],tv:['Sala da TV','Ver o desenho do Leopardinho com pipoca!'],
+  brinquedos:['Brinquedos','Montar a torre de blocos e tocar na bandinha!'],jardim:['Jardim','Plantar, regar e colher frutinhas!'],varanda:['Varanda','Olhar a lua e as estrelas pela luneta!']};
+function cmpFoto(k){const F=$('cmpFoto'),im=$('cmpFotoIm'),cv=$('cmpCv'),ic=$('cmpFotoIc');F.className='cmpFoto';im.hidden=cv.hidden=ic.hidden=true;
+  if(k==='leo'||k==='acc'){F.classList.add('leo');cv.hidden=false;$('cmpKidTxt').textContent=k==='leo'?'Um leopardo novo para correr com você!':'Um enfeite novo para o seu leopardo!';return true;}
+  if(k&&k.ico){F.classList.add('ico');ic.hidden=false;ic.innerHTML='';const s=document.createElement('span');s.textContent=k.ico;ic.appendChild(s);$('cmpKidTit').textContent=k.tit;$('cmpKidTxt').textContent=k.txt;return true;}
+  const d=CAD_FOTO[k];if(!d)return false;im.src='img/ui/vitrine2/'+k+'.webp?v=2';im.hidden=false;$('cmpKidTit').textContent=d[0];$('cmpKidTxt').textContent=d[1];return true;}
+function abreCompleta(txt,k){if(!PREVIA.on||!txt||!/leopardo|acessório/.test(txt)){PREVIA.on=null;$('cmpKidTit').textContent='Versão completa';}
+  $('cmpKidTxt').textContent=txt||'Essa brincadeira faz parte da versão completa.';
+  {const foto=cmpFoto(k);$('cmpFoto').hidden=!foto;$('cmpCad').hidden=foto;$('cmpKid').classList.toggle('comFoto',foto);const sb=$('cmpKidSub');sb.hidden=!foto;
+   if(foto)sb.textContent=k==='balao'&&!completa()?'Hoje o passeio grátis já foi. Amanhã tem mais!':'Faz parte da versão completa.';
+}$('cmpKid').hidden=false;$('cmpPais').hidden=true;$('cmpMsg').textContent='';show('completa',true);sfx.tap();} // 1.37: sem "Peça para um adulto!"
 function compraPais(){try{vitrine();}catch(e){}codFecha();$('cmpKid').hidden=true;$('cmpPais').hidden=false;$('cmpMsg').textContent='';COMPRA.mostraPreco();show('completa',true);
   if(window.LeoLoja&&!COMPRA.preco)LeoLoja.preco().then(p=>{if(p){COMPRA.preco=p;COMPRA.mostraPreco();}}).catch(()=>{});}
 function liberaCompleta(){const novo=!save.completa;save.completa=true;
@@ -7103,7 +7156,7 @@ function descansoDraw(){const cv=$('descCv');if(!cv)return;const c=cv.getContext
   if(cb.width){const w=C.w*k,h=w*cb.height/cb.width,p0=B(C.x0,C.yb);c.save();c.translate(p0[0],p0[1]);c.scale(1,C.sy||1);c.drawImage(cb,0,-h,w,h);c.restore();}
   const co=SARA.coelho;if(co&&co.width){const hh=46*bw/172,w=hh*co.width/co.height,b=B(118,196);c.save();c.translate(b[0],b[1]);c.scale(-1,1);c.drawImage(co,-w/2,-hh,w,hh);c.restore();}
   if(fr.width)c.drawImage(fr,ox,oy,bw,bh);}
-function descansa(){descansoDraw();show('descanso',true);falar('Hora de descansar!');}
+function descansa(){casaPreCarrega();descansoDraw();setTimeout(descansoDraw,700);setTimeout(descansoDraw,2000);show('descanso',true);falar('Hora de descansar!');}
 $('descAdulto').addEventListener('click',()=>{sfx.tap();portaoPais(()=>{save.limiteLib=hojeStr();persist();show('descanso',false);});});
 const minTxt=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');};
 function abrePais(){
