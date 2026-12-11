@@ -324,6 +324,8 @@
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   .ic{width:1.2em;height:1.2em;vertical-align:-.22em;display:inline-block;flex:none;overflow:visible}
   .rbtn .ic{width:30px;height:30px;vertical-align:middle}
+  /* 1.38: botões redondos do canto menores no celular deitado (ocupavam muito da tela) */
+  @media (max-height:520px){.rbtn{width:40px;height:40px;font-size:20px}}
   .big .ic{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.1em}
   .fase .ic{width:72%;height:72%;vertical-align:middle}
   .ds .ic{width:1.3em;height:1.3em}
@@ -1415,7 +1417,7 @@ const MAP={'⏸️':'pausa','🍓':'morango','⭐':'estrela','🌟':'estrela','�
  '🏅':'medalha','🥇':'medalha','👑':'coroa','🎀':'laco','👤':'pessoa','🔊':'som','🎵':'musica','📲':'celular','📱':'celular','⤵️':'rolar','🌳':'arvore','🏖️':'praia','❄️':'neve',
  '🦒':'savana','🔮':'mistica','🍭':'doces','🔁':'repetir','⏰':'relogio','🎒':'mochila','➕':'mais','✨':'brilho','💫':'brilho','📒':'album','🎈':'balao','🏡':'casa','🗣':'voz','⏫':'cima','⏬':'baixo','⬆':'seta','👆':'dedo','👉':'dedo_lado','🗑':'lixo','🛠':'ferramenta','🥈':'prata','🥉':'bronze','🐦':'passaro','💨':'vento','📏':'regua','🍀':'trevo','🌧':'nuvem_chuva','⚠':'aviso','🚪':'porta','💻':'computador','🚧':'obra'};
 // 1.36: ícones principais pintados em aquarela (os outros continuam em SVG)
-const AQ_IC={pausa:'ui/ic_pausa',engrenagem:'ui/ic_engrenagem',casa:'ui/ic_casa',livro:'ui/ic_livro',camera:'ui/ic_camera',fotos:'ui/ic_fotos',esconde:'ui/ic_lupa',rolar:'ui/ic_bolinha',cima:'ui/ic_pulo2',baixo:'ui/ic_rolar2',morango:'frutas/morango'};
+const AQ_IC={pausa:'ui/ic_pausa',engrenagem:'ui/ic_engrenagem',casa:'ui/ic_casa',livro:'ui/ic_livro',camera:'ui/ic_camera',fotos:'ui/ic_fotos',esconde:'ui/ic_lupa',rolar:'ui/ic_desce2',cima:'ui/ic_pulo2',baixo:'ui/ic_desce2',morango:'frutas/morango'};
 const svg=n=>AQ_IC[n]?'<img class="ic aq" src="img/'+AQ_IC[n]+'.webp?v=a1" alt="" aria-hidden="true">':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g stroke="'+O+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+I[n]+'</g></svg>';
 const keys=Object.keys(MAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const RE=new RegExp('('+keys.join('|')+')️?','gu');
@@ -3675,6 +3677,7 @@ const ACC_CAB={
 };
 /* ---------- desenho geral ---------- */
 const LBLC=new Map();
+const PLAQ_HUD=new Image();PLAQ_HUD.src='img/ui/plaquinha_hud.webp?v=a1';
 function lblParts(txt){let r=LBLC.get(txt);if(r)return r;r=[];const RE=ICO.RE;RE.lastIndex=0;let last=0,m;
   while((m=RE.exec(txt))){if(m.index>last)r.push(txt.slice(last,m.index));r.push({ic:ICO.MAP[m[1]]});last=RE.lastIndex;}
   if(last<txt.length)r.push(txt.slice(last));if(LBLC.size>300)LBLC.clear();LBLC.set(txt,r);return r;}
@@ -6548,7 +6551,10 @@ function draw(){FL.bud=2;macVis.length=0;
     if(best>0){ctx.globalAlpha=.9;label('🏆 '+best+' m',cx,hy+30,16,'#fff');ctx.globalAlpha=1;}
     rowY+=best>0?50:28;
     const ms=inf.mis;if(ms){const yy=hy+(best>0?54:30);
-      label(inf.misT>0?'🎯 Missão cumprida!':'🎯 '+ms.txt+'  '+Math.min(ms.c,ms.n)+'/'+ms.n,cx,yy,16,inf.misT>0?'#FFE066':'#fff');rowY+=24;}
+      // 1.38: a missão numa plaquinha de madeira clara, com letra escura e maior (antes: letra branca pequena sobre o céu)
+      const tx=inf.misT>0?'🎯 Missão cumprida!':'🎯 '+ms.txt+'  '+Math.min(ms.c,ms.n)+'/'+ms.n,fs=19;ctx.font='900 '+fs+'px '+FONT;const tw=ctx.measureText(tx).width+fs*1.3+34,th=fs+22,yy2=yy+8;
+      if(PLAQ_HUD.width)ctx.drawImage(PLAQ_HUD,cx-tw/2,yy2-th/2,tw,th);else{ctx.fillStyle='#FFF3D6';rr(ctx,cx-tw/2,yy2-th/2,tw,th,th/2);ctx.fill();}
+      label(tx,cx,yy2+1,fs,inf.misT>0?'#B5651D':'#5b3a1e','rgba(255,248,230,.9)');rowY+=36;}
   }
   if(mode==='aventura'){
     const x0=cx-cw/2, q=clamp((cam+px-race.start)/(race.finish-race.start),0,1);
@@ -6605,7 +6611,7 @@ function updateHud(bump){
   $('count').textContent=save.total; $('gold').textContent=save.gold;
   if(bump){const el=$('pill');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
   const nx=nextSkin();
-  if(!nx){$('next').style.display='none';return;}
+  if(!nx||state==='play'){$('next').style.display='none';return;} // 1.38: durante o jogo e na Casinha a barrinha do próximo leopardo some (mais tela livre); fica no menu
   $('next').style.display='flex';
   $('nextBar').style.width=clamp(save.gold/nx.need*100,4,100)+'%';
   if(updateHud.last!==nx.id){updateHud.last=nx.id;
@@ -6624,7 +6630,7 @@ function fitMenu(){const st=document.documentElement.style, l=$('hud').firstElem
   document.body.classList.toggle('apertado',innerWidth-mL-mR<300);}
 if(window.ResizeObserver) new ResizeObserver(fitMenu).observe($('hud').firstElementChild);
 addEventListener('resize',fitMenu);
-function setState(s){if(s!=='play'){varalMenuFecha();show('quadro',false);show('fotos',false);if(pausado){pausado=false;$('pausa').classList.remove('on');}}
+function setState(s){setTimeout(()=>{try{updateHud();}catch(e){}},0);if(s!=='play'){varalMenuFecha();show('quadro',false);show('fotos',false);if(pausado){pausado=false;$('pausa').classList.remove('on');}}
   state=s;if(s==='menu')fundoMenu=true;else if(s==='play'||s==='result')fundoMenu=false;
   for(const id of ['menu','shop','unlock','result','config']) show(id,s===id);
   show('pinBox',false);show('portao',false);if(s==='menu')requestAnimationFrame(fitMenu);
