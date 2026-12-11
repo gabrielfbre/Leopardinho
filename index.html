@@ -6412,11 +6412,13 @@ function menuLeoPinta(){menuAssento();const box=$('leoMenu'),ims=[...box.querySe
   if(MLP.sk!==id){MLP.sk=id;const P=['rabo','braco','gato','palp'];ims.forEach((im,n)=>{im.src=id==='leo'?MLP.orig[n]:'img/menu/sk/'+id+'_'+P[n]+'.webp';});}
   menuAcc();}
 // acessório escolhido no Leo do menu (desenho de frente): cada grupo leva um ponto do Leo da fase (de lado) para o ponto certo do Leo sentado
-const MACC_A={ore:[37.5,-107,615,25],olho:[44.8,-76.4,590,180],pesc:[32,-51,640,330]},MACC_OLHO=new Set(['oculos','coracao']),MACC_PESC=new Set(['coleira','lencinho','bolsinha','medalha','havaiano','perolas','cachecol','gravata']),MACC_DY={mago:-45,palha:-40,boina:-15},MACC_FORA=new Set(['asas','laco_rabo','passarinho']);
+// 1.38: ajuste fino de cada acessório no Leo sentado [dx, dy, giro em graus, escala], em volta do meio dos olhos (636,400) do quadro do menu
+const MACC_FIX={oculos:[6,-24,-5,1.06],coracao:[14,-30,-5,1.1],mago:[5,-60,0,.85],coroinha:[-15,22,-10,1.05],palha:[25,-55,5,.9],gravata:[-38,-28],laco:[-25,-30,-15],flor:[-25,-30,-15]};
+const MACC_A={ore:[37.5,-107,615,25],olho:[44.8,-76.4,590,180],pesc:[32,-51,640,330]},MACC_OLHO=new Set(['oculos','coracao']),MACC_PESC=new Set(['coleira','lencinho','bolsinha','medalha','havaiano','perolas','cachecol','gravata']),MACC_DY={mago:-45,palha:-40,boina:-15},MACC_FORA=new Set(['asas','laco_rabo','passarinho','fones']);
 function menuAcc(){const k=save.acc||'',cv=document.querySelector('#leoMenu canvas.acc');if(!cv)return;const im=ACC_IMG[k],pronto=!!(im&&im.width),chave=k+(pronto?'1':'0');if(cv.dataset.k===chave)return;
   if(im&&!pronto&&!im.dataset.mac){im.dataset.mac=1;im.addEventListener('load',menuAcc,{once:true});}
   cv.dataset.k=chave;const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);if(!pronto||!ACC_FIG[k]||MACC_FORA.has(k))return;
-  const a=MACC_A[MACC_OLHO.has(k)?'olho':MACC_PESC.has(k)?'pesc':'ore'];c.save();c.translate(a[2],a[3]+250+(MACC_DY[k]||0));c.rotate(-12.5*Math.PI/180);c.scale(5.2,5.2);c.translate(-a[0],-a[1]);accImg(c,k,{t:0});c.restore();}
+  const a=MACC_A[MACC_OLHO.has(k)?'olho':MACC_PESC.has(k)?'pesc':'ore'];c.save();const f=MACC_FIX[k];if(f){c.translate(636+f[0],400+f[1]);c.rotate((f[2]||0)*Math.PI/180);c.scale(f[3]||1,f[3]||1);c.translate(-636,-400);}c.translate(a[2],a[3]+250+(MACC_DY[k]||0));c.rotate(-12.5*Math.PI/180);c.scale(5.2,5.2);c.translate(-a[0],-a[1]);accImg(c,k,{t:0});c.restore();}
 function menuVivo(){menuLeoPinta();const dt=MV.t<0?0:clamp(T-MV.t,0,.05);MV.t=T;const st=TH.style,P=MV.p,rr=Math.random;
   const taxa={selva:1.6,savana:1.4,neve:7,mistica:4.4,doces:2.4,praia:2}[st]||1;MV.acc+=dt*taxa;
   while(MV.acc>1&&P.length<60){MV.acc-=1;
