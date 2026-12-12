@@ -4382,7 +4382,7 @@ function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const
 
 /* ---------- modo Balão: segurar para subir, soltar para descer; sem perder vida ---------- */
 const bal={y:150,vy:0,hold:false,time:40,over:false,spawn:.5,aveT:2.5,aves:[],nuvs:[],bump:0,arg:[],argT:5,seq:0,alvo:null};
-const CASA={};['cama_frente','cama_dorme','quarto','tigela','banheira','caminha','bola','escova','cobertor','balao','nuvem','cama','cobertor2'].forEach(k=>{const im=new Image();srcCasa(im,'img/casinha/'+k+'.webp?v='+(k==='escova'?3:k==='balao'?4:2));CASA[k]=im;});
+const CASA={};['cama_frente','cama_dorme','quarto','tigela','banheira','caminha','bola','escova','cobertor','balao','nuvem','cama','cobertor2'].forEach(k=>{const im=new Image(),u='img/casinha/'+k+'.webp?v='+(k==='escova'?3:k==='balao'?4:2);if(k==='balao'||k==='nuvem')im.src=u;else srcCasa(im,u);CASA[k]=im;}); // 1.40: balão e nuvem são usados nos modos Balão e Chuva, carregam já
 const semPulo=()=>mode==='chuva'||mode==='balao'||mode==='casa';
 const balH=()=>Math.min(175,Math.max(120,GY*.5));
 function startBalao(){Object.assign(bal,{y:GY*.45,vy:0,hold:false,time:40,over:false,spawn:.6,aveT:3,aves:[],nuvs:[],bump:0,arg:[],argT:4,seq:0,alvo:null,nArg:0});speed=150;px=Math.round(VW*.3);spawnX=Infinity;}
