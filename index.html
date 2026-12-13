@@ -1734,6 +1734,13 @@ function lerSave(k){try{return saveOk(localStorage.getItem(k));}catch(e){return 
 function lerArquivo(){try{return window.LeoArquivo?saveOk(LeoArquivo.ler()):null;}catch(e){return null;}}
 function gravaArquivo(){try{if(window.LeoArquivo)LeoArquivo.gravar(JSON.stringify(save));}catch(e){}}
 {const s=lerSave(KEY)||lerSave(KEY_COPIA)||lerArquivo();if(s)save=Object.assign(save,s);}
+// 1.41: os desenhos do varal (as imagens, que são o grosso do save) ficam numa chave própria, gravada só quando o varal muda.
+// O save principal e a cópia ficam leves. O arquivo do app continua com tudo, como cópia de segurança.
+// Se o save carregado ainda tem os desenhos (versão antiga ou arquivo do app), vale o que veio nele.
+const KEY_GAL=KEY+'-galeria';let galJs=null;
+if(!Array.isArray(save.galeria)){try{const t=localStorage.getItem(KEY_GAL),g=JSON.parse(t||'null');if(Array.isArray(g)&&g.every(x=>typeof x==='string')){save.galeria=g;galJs=t;}}catch(e){}}
+function galGrava(){const js=JSON.stringify(Array.isArray(save.galeria)?save.galeria:[]);if(js===galJs)return true;try{localStorage.setItem(KEY_GAL,js);galJs=js;return true;}catch(e){return false;}}
+function semGaleria(k,v){return k==='galeria'&&this===save?undefined:v;}
 for(const k of ['total','gold','trof'])if(typeof save[k]==='number'&&(!isFinite(save[k])||save[k]<0))save[k]=0; // número estragado não derruba o jogo
 for(const k of ['owned','accOwned','recs'])if(!Array.isArray(save[k]))save[k]=k==='owned'?['leo']:[];
 save.accOwned=save.accOwned.map(a=>a==='capa'?'coelhinho':a);if(save.acc==='capa')save.acc='coelhinho'; // 1.33: a capa de herói saiu
@@ -1756,11 +1763,11 @@ if(save.mute){save.vfx=0;save.vmus=0;save.mute=false;}
 if(save.music===false){save.vmus=0;save.music=true;}
 save.fasesOk=clamp(Math.max(save.fasesOk|0,1,THEME_IDS.indexOf(save.fase)+1),1,THEME_IDS.length);
 let dirty=false,pausado=false; // pausado: partida parada até tocar em Continuar
-function persist(){dirty=false;const js=JSON.stringify(save);
+function persist(){dirty=false;const js=galGrava()?JSON.stringify(save,semGaleria):JSON.stringify(save);
   for(let i=0;i<13;i++){try{localStorage.setItem(KEY,js);break;}catch(e){ // memória cheia: o progresso vale mais que as fotos; tira a foto mais antiga e tenta de novo
     let L;try{L=JSON.parse(localStorage.getItem(KEY+'-fotos')||'[]');}catch(e2){L=[];}if(!Array.isArray(L)||!L.length)break;L.shift();try{localStorage.setItem(KEY+'-fotos',JSON.stringify(L));}catch(e3){break;}}}
   gravaArquivo();}
-function salvaCopia(){try{localStorage.setItem(KEY_COPIA,JSON.stringify(save))}catch(e){}}
+function salvaCopia(){try{localStorage.setItem(KEY_COPIA,galGrava()?JSON.stringify(save,semGaleria):JSON.stringify(save))}catch(e){}}
 salvaCopia(); // a cópia guarda o progresso validado do começo da sessão
 document.addEventListener('visibilitychange',()=>{if(document.hidden){persist();salvaCopia();}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){} // pede ao navegador para não apagar os dados sozinho
@@ -2456,8 +2463,8 @@ function update(dt){
         if(emb&&leo.roll>0&&leo.roll<.2&&!leo.air)leo.roll=.2; // 1.41 (M7): quem entrou rolando fica abaixado até sair de baixo do galho
         const top=leo.y-(o.g||0)+((leo.roll>0&&!leo.air)?32:88);hit=emb&&top>o.over;}
       else if(o.k==='torre') hit=lx+28>o.x-o.w/2&&lx-24<o.x+o.w/2&&leo.y-(o.g||0)<o.h-14;
-      else{const f=save.dif==='facil'&&mode==='aventura'?1:0; // 1.41 (M7): no Fácil a batida conta o obstáculo um pouco mais baixo e mais estreito (mais folga para o pulo simples)
-        hit=lx+34-14*f>o.x-o.w/2&&lx-30+12*f<o.x+o.w/2&&leo.y-(o.g||0)-(o.hy||0)<o.h-14-8*f&&leo.y-(o.g||0)+70>(o.hy||0);}
+      else{const f=save.dif==='facil'&&mode==='aventura'?1:0; // 1.41 (M7): no Fácil a batida conta o obstáculo um pouco mais baixo e mais estreito (mais folga para o pulo simples; aumentada de novo a pedido do Gabriel)
+        hit=lx+34-20*f>o.x-o.w/2&&lx-30+16*f<o.x+o.w/2&&leo.y-(o.g||0)-(o.hy||0)<o.h-14-14*f&&leo.y-(o.g||0)+70>(o.hy||0);}
       if(!o.hinted&&(o.k==='torre'?o.x-cam<VW-30:o.k==='galho'&&o.x-lx<Math.max(300,speed*1.5))){ /* 1.41 (M7): o "Role!" aparece mais perto do galho (antes, quase 3 s antes, e quem rolava logo batia) */o.hinted=true;pop(o.x,o.k==='torre'?235:150,o.k==='torre'?'⏫ Pulo duplo!':'⏬ Role!','#FFF59D',26);falar(o.k==='torre'?'Pulo duplo!':'Rola!');}
       if(hit&&esp){o.passed=true;continue;} // 1.38: durante a surpresa da fase nada faz tropeçar
       const prot=star||starGrace>0||shield>0;
