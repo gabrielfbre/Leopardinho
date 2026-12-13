@@ -42,6 +42,10 @@ function verificaArquivos() {
     const a = (html.match(new RegExp(b + '-INICIO', 'g')) || []).length, f = (html.match(new RegExp(b + '-FIM', 'g')) || []).length;
     if (a !== f) anota('blocos', `${a} ${b}-INICIO e ${f} ${b}-FIM`);
   }
+  // 1.41: arquivos.json (o que o site guarda para funcionar sem internet) tem que bater com as imagens da pasta
+  try { const L = JSON.parse(fs.readFileSync(path.join(RAIZ, 'arquivos.json'), 'utf8')), A = require('./lista-arquivos').lista();
+    if (JSON.stringify(L) !== JSON.stringify(A)) anota('arquivos.json', 'lista velha: rode node testes/lista-arquivos.js'); }
+  catch (e) { anota('arquivos.json', 'não consegui ler: ' + e.message); }
   console.log(`✓ arquivos: ${refs.size} imagens citadas, versão 1.${v && v[1]}`);
 }
 
@@ -60,14 +64,16 @@ async function canvasDesenhado(page) {
 async function joga(page, nome, comeca) {
   etapa = nome;
   await comeca();
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('home')).display !== 'none', null, { timeout: 8000 })
+  // 1.41: nas fases e modos o botão Início saiu do canto; a partida começou quando aparece o Início (Casinha) ou o Pausar
+  await page.waitForFunction(() => ['home', 'pauseBtn'].some(id => getComputedStyle(document.getElementById(id)).display !== 'none'), null, { timeout: 8000 })
     .catch(() => anota('não começou', 'o botão de voltar ao menu não apareceu'));
   const fim = Date.now() + SEGUNDOS * 1000;
   while (Date.now() < fim) { await page.keyboard.press('Space'); await page.waitForTimeout(450); }
   if (!(await canvasDesenhado(page))) anota('tela', 'o canvas parece vazio');
   await page.screenshot({ path: path.join(__dirname, 'telas', nome.replace(/\W+/g, '_') + '.png') });
   // volta ao menu (fecha resultado/pausa se tiverem aberto)
-  await page.evaluate(() => { for (const id of ['resHome', 'home']) { const b = document.getElementById(id); if (b && b.offsetParent) { b.click(); return; } } });
+  await page.evaluate(() => { for (const id of ['resHome', 'home']) { const b = document.getElementById(id); if (b && b.offsetParent) { b.click(); return; } }
+    const p = document.getElementById('pauseBtn'); if (p && p.offsetParent) { p.click(); const s = document.getElementById('pausaMenu'); if (s) s.click(); } });
   await page.waitForFunction(() => document.getElementById('menu').classList.contains('on'), null, { timeout: 5000 })
     .catch(() => anota('menu', 'não voltou para o menu'));
   console.log(`✓ ${nome}`);
