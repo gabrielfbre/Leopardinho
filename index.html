@@ -1283,7 +1283,7 @@
       </div>
     </div>
     <!--DEV-FIM-->
-    <div class="ver" id="ver">versão 1.43</div>
+    <div class="ver" id="ver">versão 1.44</div>
     <div class="cred">Fonte Fredoka: Copyright 2016 The Fredoka Project Authors, licenciada sob a SIL Open Font License 1.1 (texto completo em fonts/OFL.txt).</div>
   </div>
     <!-- 1.38 (T7): botões fora da rolagem, sempre à vista -->
@@ -4537,14 +4537,20 @@ function updateBalao(dt){
     showResult('🎈',est===3?'Pouso perfeito!':'Que passeio!','Pouso '+'★'.repeat(est)+'☆'.repeat(3-est)+' (+'+bon+')  •  '+(bal.nArg||0)+' argolas  •  '+frutas(runGot)+bau(),true);}
 }
 // argola de arco-íris: metade de trás antes do balão, metade da frente depois (o balão passa por dentro)
+const ARG_HUD=54; // 1.44: altura (do alto da tela) da faixa do relógio e dos botões no modo Balão
 function drawArgolas(frente){const A=argGeo(),{ry,rx}=A,cols=['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'];
   for(const a of bal.arg){const x=a.x-cam,y=GY-a.h,dentro=!a.miss;
     // por dentro: metade de trás antes do balão e metade da frente depois. Se o balão passou por fora (a.miss), a argola fica inteira atrás dele
     // (o balão passa na frente dela), em vez de parecer que o tecido fura o arco-íris.
     if(!dentro&&frente)continue;
-    ctx.save();ctx.beginPath();ctx.rect(-40,-40,VW+80,GY+41.5);ctx.clip(); // nunca por cima da terra: quando desce junto com o balão, fica fincada no chão, como um arco
-    ctx.globalAlpha=a.miss?.45:1;ctx.lineCap='round';
+    // 1.44: perto do alto da tela (relógio, contadores e botões) a argola fica clarinha, em degraus, para não brigar com eles
+    const al0=a.miss?.45:1,faixas=y-ry-14<ARG_HUD?[[-40,ARG_HUD-24,.3],[ARG_HUD-24,ARG_HUD-16,.45],[ARG_HUD-16,ARG_HUD-8,.62],[ARG_HUD-8,ARG_HUD,.8],[ARG_HUD,GY+41.5,1]]:[[-40,GY+41.5,1]];
+    for(const [y0,y1,f] of faixas){
+    ctx.save();ctx.beginPath();ctx.rect(-40,y0,VW+80,y1-y0);ctx.clip(); // nunca por cima da terra: quando desce junto com o balão, fica fincada no chão, como um arco
+    ctx.globalAlpha=al0*f;ctx.lineCap='round';
     cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();if(dentro)ctx.ellipse(x,y,rx-i*3.4+8,ry-i*3.4+8,0,frente?-PI/2:PI/2,frente?PI/2:PI*1.5);else ctx.ellipse(x,y,rx-i*3.4+8,ry-i*3.4+8,0,0,TAU);ctx.stroke();});
+    ctx.restore();}
+    ctx.save();
     if(a.ok&&frente&&a.t<9){ctx.fillStyle='#FFF3B0';for(let i=0;i<5;i++){const u=i/5*TAU+T*3;star(ctx,x+Math.cos(u)*rx*1.4,y+Math.sin(u)*ry*.9,3.5);}}
     ctx.restore();}}
 function drawAlvo(){const A=bal.alvo;if(!A)return;const x=A.x-cam,y=GY+4;if(x<-200||x>VW+200)return;
