@@ -1283,7 +1283,7 @@
       </div>
     </div>
     <!--DEV-FIM-->
-    <div class="ver" id="ver">versão 1.42</div>
+    <div class="ver" id="ver">versão 1.43</div>
     <div class="cred">Fonte Fredoka: Copyright 2016 The Fredoka Project Authors, licenciada sob a SIL Open Font License 1.1 (texto completo em fonts/OFL.txt).</div>
   </div>
     <!-- 1.38 (T7): botões fora da rolagem, sempre à vista -->
@@ -3944,7 +3944,7 @@ const SAPO_FACIL=55;const MOVEIS=['sapo','abelha','ourico','rolante','pedracai',
 const MV_VAR={pinha:'pedracai',coco:'rolante',capim:'rolante',bolaneve:'rolante',jujuba:'sapo',cogumola:'cogumola'};
 const FASE_MOVEL={selva:'pinha',praia:'coco',savana:'capim',neve:'bolaneve',mistica:'cogumola',doces:'jujuba'};
 Object.assign(OBS,{pinha:{w:46,h:44},coco:{w:44,h:44},capim:{w:52,h:50},bolaneve:{w:46,h:46},jujuba:{w:44,h:42},cogumola:{w:52,h:72}});
-const NOVO={im:{}};['pinha','coco','capim','bolaneve','jujuba','cogumola','tartaruga','golfinho','elefante','suricato','raposa_neve','coruja','ursinho_goma','passaro_doce','cogluz'].forEach(k=>{const im=new Image();im.src='img/vivo/'+k+'.webp?v='+(k==='raposa_neve'||k==='coruja'?2:1);NOVO.im[k]=im;});
+const NOVO={im:{}};['pinha','coco','capim','bolaneve','jujuba','cogumola','tartaruga','golfinho','elefante','suricato','raposa_neve','coruja','ursinho_goma','passaro_doce','cogluz'].forEach(k=>{const im=new Image();im.src='img/vivo/'+k+'.webp?v='+(k==='raposa_neve'||k==='coruja'?3:1);NOVO.im[k]=im;});
 const novoOk=k=>{const im=NOVO.im[k];return !!(im&&im.complete&&im.naturalWidth);};
 function mvConv(o){if(MV_VAR[o.k]&&!o.v){o.v=o.k;o.k=MV_VAR[o.k];if(o.v==='cogumola'){o.h0=o.h;o.t=Math.random()*3;o.sq=1;}}}
 const movelFase=()=>{const k=FASE_MOVEL[TH.style];return k&&novoOk(k)?k:null;}; // só entra quando a arte já carregou
@@ -4016,12 +4016,18 @@ function espSpawn(k,x){
     spawnX=fim+240;}
 }
 // gelatinas: altura dos pés do Leo (acima do chão da primeira gelatina) em cada ponto x do caminho
-// 1.42: o Leo é pego até 44 px antes do meio da 1ª gelatina; antes ele andava em cima dela até o meio e só então pulava ("travada").
-// Agora o 1º salto começa onde ele foi pego (g.xc), saindo da altura em que estava (g.yc).
-function gelY(g,x){const {xs,A,jh,fim}=g,a0=g.xc!=null?Math.min(g.xc,xs[0]):xs[0],y0=g.yc!=null?g.yc:jh;if(x<a0)return y0;
-  if(x<xs[1]){const u=(x-a0)/(xs[1]-a0);return y0*(1-u)+jh*u+A[0]*4*u*(1-u);}
-  for(let i=1;i<2;i++)if(x<xs[i+1]){const u=(x-xs[i])/(xs[i+1]-xs[i]);return jh+A[i]*4*u*(1-u);}
-  const u=clamp((x-xs[2])/(fim-xs[2]),0,1);return jh*(1-u)+A[2]*4*u*(1-u);}
+// 1.41 e antes: pego antes do meio da 1ª gelatina, o Leo ia parar em cima dela de uma vez e andava até o meio ("travada").
+// 1.42: o 1º salto saía do chão, de onde ele foi pego, e o Leo passava por cima da 1ª gelatina sem pisar nela.
+// 1.43: entrada (g.en): de onde foi pego (xc, altura y0) ele dá um pulinho (ou termina de cair) até o topo da gelatina (xl) e quica dali;
+// se foi pego baixo e já depois do meio (xl = null), quica direto de onde está, sem tranco.
+function gelY(g,x){const {xs,A,jh,fim}=g,e=g.en,arco=(i,xa)=>{const xb=i<2?xs[i+1]:fim,u=clamp((x-xa)/(xb-xa),0,1);return (i<2?jh:jh*(1-u))+A[i]*4*u*(1-u);};
+  if(e){if(x<=e.xc)return e.y0;const xb=e.i<2?xs[e.i+1]:fim;
+    if(x<xb){if(e.xl==null){const u=(x-e.xc)/(xb-e.xc);return e.y0*(1-u)+(e.i<2?jh:0)*u+A[e.i]*4*u*(1-u);}
+      if(x<e.xl){const u=(x-e.xc)/(e.xl-e.xc);return e.y0>jh?jh+(e.y0-jh)*(1-u*u):e.y0*(1-u)+jh*u+(jh-e.y0)*.45*4*u*(1-u);}
+      return arco(e.i,e.xl);}}
+  if(x<xs[0])return jh;
+  for(let i=0;i<2;i++)if(x<xs[i+1])return arco(i,xs[i]);
+  return arco(2,xs[2]);}
 // substitui a física comum enquanto a surpresa leva o Leo; devolve true quando cuidou do movimento
 function espFis(dt,gl){if(!esp)return false;const lx=cam+px;
   if(esp.k==='girafa'){const s=esp.s,dx=lx-s.x,g0=gAt(s.x);let y,noAr=false;
@@ -4030,7 +4036,7 @@ function espFis(dt,gl){if(!esp)return false;const lx=cam+px;
       if(u>.5&&y<=gl||u>=1){esp=null;leo.air=true;leo.vy=-350;leo.jumps=1;starGrace=Math.max(starGrace,.5);return false;}}
     leo.vy=clamp((y-leo.y)/Math.max(dt,.001),-900,900);leo.y=y;leo.air=noAr||dx<0;leo.jumps=1;leo.onPlat=false;return true;}
   if(esp.k==='gel'){const g=esp.g,g0=gAt(g.xs[0]),y=g0+gelY(g,lx);
-    for(let i=1;i<3;i++)if(esp.n<i&&lx>=g.xs[i]){esp.n=i;const s=sur.find(s=>s.k==='gel'&&s.i===i);if(s)s.b=.35;tone(220+i*90,.3,{to:700+i*250,type:'triangle',vol:.15});pop(g.xs[i],gAt(g.xs[i])+g.A[i]+120,['Boing!','Boing boing!','Uau!'][i],['#FFD6E8','#D9F7DF','#FFE4C4'][i],30);}
+    for(let i=0;i<3;i++)if(esp.n<i&&lx>=(g.en&&g.en.i===i&&g.en.xl!=null?g.en.xl:g.xs[i])){esp.n=i;const s=sur.find(s=>s.k==='gel'&&s.i===i);if(s)s.b=.35;tone(220+i*90,.3,{to:700+i*250,type:'triangle',vol:.15});pop(g.xs[i],gAt(g.xs[i])+g.A[i]+120,['Boing!','Boing boing!','Uau!'][i],['#FFD6E8','#D9F7DF','#FFE4C4'][i],30);}
     if(lx>=g.fim||lx>g.xs[2]+(g.fim-g.xs[2])*.5&&y<=gl){esp=null;leo.air=true;leo.vy=-350;leo.jumps=1;starGrace=Math.max(starGrace,.5);return false;}
     leo.vy=clamp((y-leo.y)/Math.max(dt,.001),-900,900);leo.y=y;leo.air=true;leo.jumps=1;leo.onPlat=false;return true;}
   if(esp.k==='bolha'){const lo=gl+28,hi=Math.max(lo+90,Math.min(espTopo(),gl+290));const alvo=segura?270:-185;
@@ -4046,8 +4052,12 @@ function espUpdate(dt,lx,gl){
     else if(s.k==='bolha'&&!s.used&&!esp&&Math.abs(lx-s.x)<58&&leo.y-gl<150){s.used=1;esp={k:'bolha',t:5.2};leo.vy=Math.max(leo.vy,180);
       sfx.power();pop(lx+40,leo.y+170,'Segure para subir!','#F3E1FF',26);falar('Uma bolha mágica! Segure para subir!');figurinha('bolha');}
     else if(s.k==='gel'){if(s.b>0)s.b-=dt;
-      if(!s.g.used&&!esp&&Math.abs(lx-s.x)<44&&leo.y-gAt(s.x)<s.g.jh+40&&(leo.vy<=0||!leo.air)){s.g.used=1;s.b=.35;if(s.i===0){s.g.xc=Math.min(lx,s.x);s.g.yc=Math.max(0,leo.y-gAt(s.x));}esp={k:'gel',g:s.g,n:s.i};
-        tone(220,.3,{to:700,type:'triangle',vol:.15});pop(s.x,gAt(s.x)+s.g.A[Math.min(s.i,2)]+120,'Boing!','#FFD6E8',30);falar('Gelatinas! Boing!');figurinha('gel');}}
+      if(!s.g.used&&!esp&&lx-s.x>-58&&lx-s.x<44&&leo.y-gAt(s.x)<s.g.jh+40&&(leo.vy<=0||!leo.air)){const g=s.g,y0=Math.max(0,leo.y-gAt(g.xs[0]));let xl=null;g.used=1;
+        // 1.43: o Leo pisa na gelatina antes de quicar. O "Boing!" e o amassado saem no pouso (em espFis), não mais na hora em que ele é pego
+        if(y0>g.jh){if(lx<s.x+25)xl=clamp(lx+(y0-g.jh)*.5,Math.max(s.x,lx+2),s.x+27);}else if(lx<s.x-2)xl=s.x;
+        g.en={i:s.i,xc:lx,y0,xl};esp={k:'gel',g,n:xl!=null?s.i-1:s.i};
+        if(xl==null){s.b=.35;tone(220,.3,{to:700,type:'triangle',vol:.15});pop(s.x,gAt(s.x)+g.A[Math.min(s.i,2)]+120,'Boing!','#FFD6E8',30);}else if(y0<=g.jh)sfx.jump();
+        falar('Gelatinas! Boing!');figurinha('gel');}}
   }
   if(esp&&esp.k==='treno'){esp.t-=dt;
     if(Math.random()<dt*30)parts.push({x:lx-40-Math.random()*20,h:leo.y+4,vx:-120-Math.random()*80,vy:60+Math.random()*90,life:.45,max:.45,col:'#FFFFFF',size:3+Math.random()*4});
@@ -4429,7 +4439,7 @@ function buildAlbum(){const g=document.createDocumentFragment();ALB.els=[];const
           if(f.arco){x.drawImage(im,4,96-h,w,h);x.drawImage(im,116-w,96-h,w,h);}else if(f.fruta){x.drawImage(im,48-w/2,96-h,w,h);drawFruit(x,f.fruta,93,62,1.05,0);}else if(f.tvc){const W=96,H=64,X=12,Y=14;x.fillStyle='#8a5a33';x.strokeStyle='#5b3a1e';x.lineWidth=2.5;rr(x,X-6,Y-6,W+12,H+12,9);x.fill();x.stroke();x.save();rr(x,X,Y,W,H,5);x.clip();const ss=Math.max(W/im.width,H/im.height);x.drawImage(im,X+W/2-im.width*ss/2,Y+H/2-im.height*ss/2,im.width*ss,im.height*ss);x.restore();x.strokeStyle='#5b3a1e';x.beginPath();x.moveTo(44,90);x.lineTo(36,98);x.moveTo(76,90);x.lineTo(84,98);x.stroke();}
           else x.drawImage(im,60-w/2,96-h,w,h);
           if(!has){x.globalCompositeOperation='source-atop';x.fillStyle='#d8cbb6';x.fillRect(0,0,120,100);x.globalCompositeOperation='source-over';}};
-        im.src='img/'+f.img+'.webp?v='+({'casinha/escova':4,'casinha/sala_banheiro':5,'casinha/sala_tv':5}[f.img]||4);}
+        im.src='img/'+f.img+'.webp?v='+({'casinha/escova':4,'casinha/sala_banheiro':5,'casinha/sala_tv':5,'vivo/raposa_neve':5,'vivo/coruja':5}[f.img]||4);}
       if(!has&&!f.img){x.globalCompositeOperation='source-atop';x.fillStyle='#d8cbb6';x.fillRect(0,0,120,100);x.globalCompositeOperation='source-over';}};
     pinta();}
   {const mk=$('albMarcas');mk.replaceChildren(...ALB_CAPS.map(c=>{const b=document.createElement('button');b.dataset.c=c.id;b.style.setProperty('--c',c.cor);b.setAttribute('aria-label',c.n);
@@ -4445,6 +4455,16 @@ const CASA={};['cama_frente','cama_dorme','quarto','tigela','banheira','caminha'
 const semPulo=()=>mode==='chuva'||mode==='balao'||mode==='casa';
 const balH=()=>Math.min(175,Math.max(120,GY*.5));
 const balHt=()=>balH()*1.2; // 1.42: altura desenhada do balão (tecido maior, ~3x a largura da cesta); balH segue valendo para a cesta
+// 1.43: medidas do balão num lugar só (desenho e argolas usam as mesmas). Tecido = 3x a largura da cesta; cordas mais compridas
+// para caber a cabeça do Leo, que ficou maior (na 1.42 a cesta encolheu e o Leo ficou miúdo).
+function balGeo(){const H=balHt(),E=BAL_IM.env,F=BAL_IM.frente,BW=H*.207,BH=BW*(F.width?F.height/F.width:.8333),rope=H*.148,EH=H-BH-rope,EW=EH*(E.width?E.width/E.height:.917);return {H,BW,BH,rope,EH,EW};}
+// Argola: a abertura tem o tamanho do balão mais 6,5 px de folga de cada lado, e a argola nasce sempre inteira dentro do céu (de cLo a cHi).
+// Como o balão ocupa mais da metade do céu, não cabe uma argola parada com folga grande. Então:
+// - chegando, ela se ajeita na direção do balão (até S px para cima ou para baixo de onde nasceu);
+// - quando o balão encosta nela (dx < ent), decide-se de uma vez: se ele está a até S+m px de onde ela nasceu, passa por dentro (a.in),
+//   e daí em diante a argola vai junto com o balão até ele sair do outro lado (sai); se não, ela fica inteira atrás dele, apagada (a.miss).
+// Assim o tecido nunca atravessa o arco-íris, e a folga para a criança (S+m = 45 px para cada lado) é parecida com a de antes do balão crescer.
+function argGeo(){const {H,EW}=balGeo(),ry=H/2+18,rx=EW/2+18,fora=ry+10.5,cLo=fora+3,cHi=Math.max(cLo,GY-fora-5);return {H,EW,ry,rx,cLo,cHi,S:38,m:7,ent:EW/2+8,sai:rx+EW/2+16};}
 function startBalao(){Object.assign(bal,{y:GY*.45,vy:0,hold:false,time:40,over:false,spawn:.6,aveT:3,aves:[],nuvs:[],bump:0,arg:[],argT:4,seq:0,alvo:null,nArg:0});speed=150;px=Math.round(VW*.3);spawnX=Infinity;}
 function updateBalao(dt){
   if(bal.over)return;
@@ -4472,12 +4492,17 @@ function updateBalao(dt){
     if(Math.abs(f.x-lx)<H*.2+20&&Math.abs(f.h-cy)<H*.14+22){collect(f);fruits.splice(i,1);continue;}
     if(f.x<cam-60)fruits.splice(i,1);}
   // 1.38: argolas de arco-íris no céu. Passar por dentro vale +3; três seguidas, +5 de bônus
-  bal.argT-=dt;if(bal.argT<=0&&bal.time>8){const hc=cyMin+Hd*.35+Math.random()*Math.max(10,cyMax-cyMin-Hd*.1);bal.arg.push({x:cam+VW+80,h:hc,ok:0,miss:0,t:0});bal.argT=3.6+Math.random()*2.4;}
-  {const bc=bal.y+Hd*.55;for(const a of bal.arg){a.t+=dt;if(a.ok||a.miss)continue;if(a.x<lx){const den=Math.abs(a.h-bc)<Hd*.34;
-      if(den){a.ok=1;bal.seq++;bal.nArg=(bal.nArg||0)+1;runGot+=3;save.total+=3;sfx.yay();pop(lx,GY-bc-Hd*.6,'Argola! +3','#FFE066',26);
-        if(bal.seq%3===0){runGot+=5;save.total+=5;pop(lx,GY-bc-Hd*.6-30,'3 seguidas! +5','#FF8FC1',28);confetti();}}
-      else{a.miss=1;bal.seq=0;}}}
-    bal.arg=bal.arg.filter(a=>a.x>cam-120);}
+  const AR=argGeo();
+  bal.argT-=dt;if(bal.argT<=0&&bal.time>8){const hc=AR.cLo+Math.random()*(AR.cHi-AR.cLo);bal.arg.push({x:cam+VW+AR.rx+30,h:hc,h0:hc,ok:0,miss:0,in:0,t:0});bal.argT=3.6+Math.random()*2.4;}
+  {const bc=bal.y+Hd*.5; // meio do balão inteiro (da base da cesta ao topo do tecido)
+    for(const a of bal.arg){a.t+=dt;if(a.miss)continue;const dx=a.x-lx,h0=a.h0!=null?a.h0:a.h,cabe=Math.abs(bc-h0)<AR.S+AR.m;
+      if(a.in){ // o balão está por dentro: a argola vai junto com ele; depois que ele sai, ela volta devagar para dentro do céu
+        if(dx>-AR.sai)a.h+=(bc-a.h)*(1-Math.exp(-60*dt));else a.h+=(clamp(a.h,AR.cLo,AR.cHi)-a.h)*(1-Math.exp(-3*dt));
+        if(!a.ok&&a.x<lx){a.ok=1;bal.seq++;bal.nArg=(bal.nArg||0)+1;runGot+=3;save.total+=3;sfx.yay();pop(lx+AR.rx+50,bc+18,'Argola! +3','#FFE066',26);
+          if(bal.seq%3===0){runGot+=5;save.total+=5;pop(lx+AR.rx+50,bc+52,'3 seguidas! +5','#FF8FC1',28);confetti();}}}
+      else if(dx<AR.ent){if(cabe)a.in=1;else{a.miss=1;bal.seq=0;}} // o balão encostou na argola: passa por dentro ou por fora?
+      else if(dx<240){const alvo=cabe?clamp(bc,h0-AR.S,h0+AR.S):h0,k=cabe?5+23*clamp((200-dx)/140,0,1):4;a.h+=(alvo-a.h)*(1-Math.exp(-k*dt));}} // chegando: ela se ajeita
+    bal.arg=bal.arg.filter(a=>a.x>cam-AR.rx-40);}
   // 1.38: no fim, uma ilhinha com alvo para pousar: quanto mais baixo o balão chegar, mais estrelas
   if(!bal.alvo&&bal.time<7){bal.alvo={x:cam+px+speed*bal.time};pop(lx,GY*.3,'Pouse no alvo!','#fff',26);falar('Pouse no alvo!');}
   bal.time-=dt;
@@ -4486,10 +4511,14 @@ function updateBalao(dt){
     showResult('🎈',est===3?'Pouso perfeito!':'Que passeio!','Pouso '+'★'.repeat(est)+'☆'.repeat(3-est)+' (+'+bon+')  •  '+(bal.nArg||0)+' argolas  •  '+frutas(runGot)+bau(),true);}
 }
 // argola de arco-íris: metade de trás antes do balão, metade da frente depois (o balão passa por dentro)
-function drawArgolas(frente){const H=balHt();for(const a of bal.arg){const x=a.x-cam,y=GY-a.h,ry=H*.54,rx=H*.34+14, // 1.42: argola maior que o balão novo (o tecido passa inteiro por dentro, sem "atravessar" o arco-íris)
-    cols=['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'];
-    ctx.save();ctx.globalAlpha=a.miss?.45:1;ctx.lineCap='round';
-    cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y,rx-i*3.4+8,ry-i*3.4+8,0,frente?-PI/2:PI/2,frente?PI/2:PI*1.5);ctx.stroke();});
+function drawArgolas(frente){const A=argGeo(),{ry,rx}=A,cols=['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'];
+  for(const a of bal.arg){const x=a.x-cam,y=GY-a.h,dentro=!a.miss;
+    // por dentro: metade de trás antes do balão e metade da frente depois. Se o balão passou por fora (a.miss), a argola fica inteira atrás dele
+    // (o balão passa na frente dela), em vez de parecer que o tecido fura o arco-íris.
+    if(!dentro&&frente)continue;
+    ctx.save();ctx.beginPath();ctx.rect(-40,-40,VW+80,GY+41.5);ctx.clip(); // nunca por cima da terra: quando desce junto com o balão, fica fincada no chão, como um arco
+    ctx.globalAlpha=a.miss?.45:1;ctx.lineCap='round';
+    cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();if(dentro)ctx.ellipse(x,y,rx-i*3.4+8,ry-i*3.4+8,0,frente?-PI/2:PI/2,frente?PI/2:PI*1.5);else ctx.ellipse(x,y,rx-i*3.4+8,ry-i*3.4+8,0,0,TAU);ctx.stroke();});
     if(a.ok&&frente&&a.t<9){ctx.fillStyle='#FFF3B0';for(let i=0;i<5;i++){const u=i/5*TAU+T*3;star(ctx,x+Math.cos(u)*rx*1.4,y+Math.sin(u)*ry*.9,3.5);}}
     ctx.restore();}}
 function drawAlvo(){const A=bal.alvo;if(!A)return;const x=A.x-cam,y=GY+4;if(x<-200||x>VW+200)return;
@@ -4500,18 +4529,18 @@ function drawBalaoNuvens(frente){const im=CASA.nuvem;if(!im.width)return;for(con
 function drawBalao(){
   const im=CASA.balao,x=px,by=GY-bal.y,sk=skinOf(save.sel);
   for(const b of bal.aves){const bx=b.x-cam;aveVoa(bx,GY-b.h,30,true,b.ph,b.fuga?-.35:0);}
-  if(!im.width)return;const H=balHt(),rot=Math.sin(T*1.4)*.04+clamp(bal.vy/2600,-.07,.07)+(bal.bump>0?Math.sin(bal.bump*30)*.08:0);
+  if(!im.width)return;const rot=Math.sin(T*1.4)*.04+clamp(bal.vy/2600,-.07,.07)+(bal.bump>0?Math.sin(bal.bump*30)*.08:0);
   // 1.38: balão todo em aquarela: tecido, cordas e cesta de vime (cesta em duas partes: o Leo fica sentado dentro dela)
   const E=BAL_IM.env,F=BAL_IM.frente,Tr=BAL_IM.tras;if(!E.width||!F.width||!Tr.width)return;
-  const BW=H*.215,BH=BW*F.height/F.width,rope=H*.085,EH=H-BH-rope,EW=EH*E.width/E.height,rim=-BH*.79; // 1.42: tecido ~3x a largura da cesta (antes: quase da mesma largura)
+  const {H,BW,BH,EH,EW}=balGeo(),rim=-BH*.79; // 1.42: tecido ~3x a largura da cesta (antes: quase da mesma largura)
   ctx.save();ctx.translate(x,by);ctx.rotate(rot);
   ctx.drawImage(E,-EW/2,-H,EW,EH);
   const ey=-H+EH-EH*.035;
   ctx.strokeStyle='#6b4a2e';ctx.lineWidth=2.4;ctx.beginPath();
-  for(const [a1,a2] of [[-.17,-.36],[-.06,-.12],[.06,.12],[.17,.36]]){ctx.moveTo(EW*a1,ey);ctx.lineTo(BW*a2,rim+2);}ctx.stroke();
+  for(const [a1,a2] of [[-.19,-.4],[-.07,-.14],[.07,.14],[.19,.4]]){ctx.moveTo(EW*a1,ey);ctx.lineTo(BW*a2,rim+2);}ctx.stroke();
   ctx.drawImage(Tr,-BW/2,-BH,BW,BH);
   // Leo na cesta: só a cabecinha aparece por cima da borda
-  const hr=BW*.33,hx=BW*.02,hy=rim-hr*.55;
+  const hr=BW*.42,hx=BW*.02,hy=rim-hr*.55; // 1.43: cabeça do Leo maior (1.42: .33 de uma cesta menor, uns 25 px na tela do celular)
   leoCabeca(ctx,hx,hy,hr,sk,false,-.05,rim+2,{cx:34,cy:-78,r:31});
   ctx.drawImage(F,-BW/2,-BH,BW,BH);
   ctx.restore();
@@ -5532,28 +5561,32 @@ function desenhaBoloVet(c,cx,by,w,b,cobT,t,apoio,semChama){if(apoio&&(MODELOS[b.
     if(b.acesas&&b.acesas[i]){if(!semChama)boloChama(c,x,y-vh,u,t,i);}
     else{c.strokeStyle=ol;c.lineWidth=Math.max(1,2*u);c.beginPath();c.moveTo(x,y-vh);c.lineTo(x,y-vh-6*u);c.stroke();}}
   c.restore();return {top:L[L.length-1].top,u,L};}
-function boloChama(c,x,y,u,t,i){const f=1+Math.sin(t*18+i)*.12;c.fillStyle='rgba(255,200,80,.35)';c.beginPath();c.arc(x,y-12*u,16*u,0,TAU);c.fill();
+function boloChama(c,x,y,u,t,i){const f=1+Math.sin(t*18+i)*.12,g=c.createRadialGradient(x,y-12*u,0,x,y-12*u,20*u); // 1.43: brilho da vela esfumado (antes: disco amarelo chapado)
+  g.addColorStop(0,'rgba(255,216,120,.6)');g.addColorStop(.5,'rgba(255,200,80,.24)');g.addColorStop(1,'rgba(255,200,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y-12*u,20*u,0,TAU);c.fill();
   c.fillStyle='#FFB703';c.beginPath();c.ellipse(x,y-11*u,6*u,11*u*f,0,0,TAU);c.fill();c.fillStyle='#FFF3B0';c.beginPath();c.ellipse(x,y-8*u,3*u,6*u*f,0,0,TAU);c.fill();}
 // 1.42 (arte do bolo): o bolo é montado pela criança, então é desenhado por código; para combinar com a aquarela do resto do jogo,
 // ele é desenhado uma vez numa tela à parte e "aquarelado" (borda macia, tinta acumulada na beirada, papel, cor mais suave).
 // Fica guardado e só é refeito quando o bolo muda; as chamas das velas são desenhadas por cima a cada quadro.
 const BOLO_AQ=new Map(),BOLO_FILTRO=(()=>{try{const t=document.createElement('canvas').getContext('2d');t.filter='blur(2px)';return t.filter==='blur(2px)';}catch(e){return false;}})();
 function _tela(w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv;}
-function boloAquarela(O,s){const w=O.width,h=O.height,R=_tela(w,h),r=R.getContext('2d'),E=_tela(w,h),e=E.getContext('2d');
+function boloAquarela(O,s,f){const w=O.width,h=O.height,R=_tela(w,h),r=R.getContext('2d'),E=_tela(w,h),e=E.getContext('2d');
+  // 1.43: f = tamanho do bolo (1 = bolo grande da cozinha). A largura da borda e a força do papel acompanham o tamanho do BOLO, não o da tela:
+  // no bolo pequeno (mesa da Casinha, figurinha do álbum, miniaturas) a borda larga e o papel forte deixavam prato, chantilly e velas cinza.
+  f=f==null?1:clamp(f,.12,1);const sb=s*f,pap=.45*(.25+.75*f);
   // tinta que escorre um pouco para fora (borda macia) + o desenho por cima, com a cor um pouco menos viva
-  if(BOLO_FILTRO){r.filter='blur('+(1.3*s).toFixed(2)+'px)';r.globalAlpha=.35;r.drawImage(O,0,0);r.globalAlpha=1;r.filter='saturate(.93)';}
+  if(BOLO_FILTRO){r.filter='blur('+(1.3*sb).toFixed(2)+'px)';r.globalAlpha=.35;r.drawImage(O,0,0);r.globalAlpha=1;r.filter='saturate('+(1-.07*f).toFixed(3)+')';}
   r.drawImage(O,0,0);r.filter='none';
   // tinta acumulada na beirada de cada mancha (cara de aquarela): beirada = desenho menos o desenho borrado
   if(BOLO_FILTRO){e.drawImage(O,0,0);e.globalCompositeOperation='source-in';e.fillStyle='#7a4a2c';e.fillRect(0,0,w,h);
-    e.globalCompositeOperation='destination-out';e.filter='blur('+(2.6*s).toFixed(2)+'px)';e.drawImage(O,0,0);e.filter='none';
+    e.globalCompositeOperation='destination-out';e.filter='blur('+(2.6*sb).toFixed(2)+'px)';e.drawImage(O,0,0);e.filter='none';
     r.globalCompositeOperation='multiply';r.globalAlpha=.5;r.drawImage(E,0,0);r.globalAlpha=1;r.globalCompositeOperation='source-over';}
   // papel de aquarela e um véu claro, só onde tem bolo
   e.globalCompositeOperation='source-over';e.clearRect(0,0,w,h);
   if(AQ_TEX.width){e.save();e.scale(s*.8,s*.8);e.fillStyle=e.createPattern(AQ_TEX,'repeat');e.fillRect(0,0,w/s/.8+2,h/s/.8+2);e.restore();
-    e.globalCompositeOperation='destination-in';e.drawImage(R,0,0);r.globalCompositeOperation='multiply';r.globalAlpha=.45;r.drawImage(E,0,0);r.globalAlpha=1;}
+    e.globalCompositeOperation='destination-in';e.drawImage(R,0,0);r.globalCompositeOperation='multiply';r.globalAlpha=pap;r.drawImage(E,0,0);r.globalAlpha=1;}
   // manchas de água: partes um pouco mais claras e mais escuras, como tinta que secou desigual
   r.globalCompositeOperation='source-atop';
-  for(let i=0;i<26;i++){const px=sorte(i*5+1)*w,py=sorte(i*5+2)*h,rd=(18+sorte(i*5+3)*34)*s,cl=i%2,g=r.createRadialGradient(px,py,0,px,py,rd);
+  for(let i=0;i<26;i++){const px=sorte(i*5+1)*w,py=sorte(i*5+2)*h,rd=(18+sorte(i*5+3)*34)*s*Math.max(.4,f),cl=i%2,g=r.createRadialGradient(px,py,0,px,py,rd);
     g.addColorStop(0,cl?'rgba(255,250,240,.16)':'rgba(120,70,50,.09)');g.addColorStop(1,cl?'rgba(255,250,240,0)':'rgba(120,70,50,0)');r.fillStyle=g;r.fillRect(px-rd,py-rd,rd*2,rd*2);}
   r.fillStyle='rgba(255,247,232,.06)';r.fillRect(0,0,w,h);r.globalCompositeOperation='source-over';
   return R;}
@@ -5570,7 +5603,7 @@ function desenhaBolo(c,cx,by,w,b,cobT,t,apoio){
   let R=BOLO_AQ.get(key);
   if(!R){const O=_tela(Math.max(1,Math.ceil((x1-x0)*qs)),Math.max(1,Math.ceil((y1-y0)*qy))),o=O.getContext('2d');
     o.setTransform(qs,0,0,qy,-x0*qs,-y0*qy);desenhaBoloVet(o,0,0,w,b,cq/20,t,apoio,true);
-    R=boloAquarela(O,(qs+qy)/2);BOLO_AQ.set(key,R);if(BOLO_AQ.size>14)BOLO_AQ.delete(BOLO_AQ.keys().next().value);}
+    R=boloAquarela(O,(qs+qy)/2,w/315);BOLO_AQ.set(key,R);if(BOLO_AQ.size>14)BOLO_AQ.delete(BOLO_AQ.keys().next().value);}
   else{BOLO_AQ.delete(key);BOLO_AQ.set(key,R);}
   c.drawImage(R,cx+x0,by+y0,x1-x0,y1-y0);
   const n=b.velas||0;if(n){const V=boloVelas(L,n),vh=46*u;for(let i=0;i<n;i++)if(b.acesas&&b.acesas[i])boloChama(c,V[i][0],V[i][1]-vh,u,t,i);}
