@@ -4486,7 +4486,8 @@ function updateBalao(dt){
     showResult('🎈',est===3?'Pouso perfeito!':'Que passeio!','Pouso '+'★'.repeat(est)+'☆'.repeat(3-est)+' (+'+bon+')  •  '+(bal.nArg||0)+' argolas  •  '+frutas(runGot)+bau(),true);}
 }
 // argola de arco-íris: metade de trás antes do balão, metade da frente depois (o balão passa por dentro)
-function drawArgolas(frente){const H=balHt();for(const a of bal.arg){const x=a.x-cam,y=GY-a.h,ry=H*.44,rx=ry*.4,cols=['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'];
+function drawArgolas(frente){const H=balHt();for(const a of bal.arg){const x=a.x-cam,y=GY-a.h,ry=H*.54,rx=H*.34+14, // 1.42: argola maior que o balão novo (o tecido passa inteiro por dentro, sem "atravessar" o arco-íris)
+    cols=['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'];
     ctx.save();ctx.globalAlpha=a.miss?.45:1;ctx.lineCap='round';
     cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y,rx-i*3.4+8,ry-i*3.4+8,0,frente?-PI/2:PI/2,frente?PI/2:PI*1.5);ctx.stroke();});
     if(a.ok&&frente&&a.t<9){ctx.fillStyle='#FFF3B0';for(let i=0;i<5;i++){const u=i/5*TAU+T*3;star(ctx,x+Math.cos(u)*rx*1.4,y+Math.sin(u)*ry*.9,3.5);}}
