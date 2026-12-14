@@ -3540,6 +3540,30 @@ function leoPrep(sk,fz){if(!LEOI.img){setTimeout(()=>leoPrep(sk,fz),300);return;
 function leoQuadro(p){if(p.still)return 0;if(p.stumble>0)return 12;if(p.air)return p.vy>0?9:10;if(p.blink>0)return 11;
   const ph=((p.phase%TAU)+TAU)%TAU;return 1+(Math.floor(ph/TAU*8)%8);}
 
+// 1.43: quadro do leopardo só com a cabeça (cesta do balão). O corpo sai rente à bochecha esquerda e o contorno é refeito ali.
+// CAB_CORTE: meio do traço da bochecha do Leo, do encontro com as costas até debaixo do queixo ([altura, x] nas unidades do leopardo).
+// Os outros leopardos pintados têm a cabeça até 2 unidades mais à direita: a curva é encostada na borda da cabeça de cada um, medida na própria imagem.
+const CAB_CORTE=[[-71,15],[-69,15.1],[-67,15.35],[-65,16],[-63,17],[-61,18.2],[-59,19.9],[-57,22.3],[-55,25.6],[-53.5,29.3],[-52,34]],CAB_REF=14.9,CAB_FEITO=new WeakMap();
+function leoSoCab(SP){let o=CAB_FEITO.get(SP);if(o)return o;
+  const w=SP.width,h=SP.height,k=w/LEOI.W*LEOI.R,ox=LEOI.AX*w/LEOI.W,oy=LEOI.AY*h/LEOI.H; // k: pixels do quadro por unidade do leopardo
+  o=document.createElement('canvas');o.width=w;o.height=h;CAB_FEITO.set(SP,o);const c=o.getContext('2d');
+  let dx=0,cor='#5b3a1e';
+  try{ // borda esquerda da cabeça onde ela encosta no céu (logo acima das costas) e a cor do traço ali
+    const x0=Math.round(ox+4*k),y0=Math.round(oy-80*k),sw=Math.round(24*k),sh=Math.max(2,Math.round(8*k)),t=leoSoCab.t||(leoSoCab.t=document.createElement('canvas'));
+    t.width=sw;t.height=sh;const tc=t.getContext('2d',{willReadFrequently:true});tc.drawImage(SP,x0,y0,sw,sh,0,0,sw,sh);const d=tc.getImageData(0,0,sw,sh).data;
+    let sx=0,n=0,R=0,G=0,B=0;
+    for(let y=0;y<sh;y++){let x=0;while(x<sw&&d[(y*sw+x)*4+3]<128)x++;if(x>sw-4)continue;sx+=x;n++;
+      let m=x,lm=1e9;for(let q=x;q<x+3;q++){const i=(y*sw+q)*4,l=d[i]+d[i+1]+d[i+2];if(l<lm){lm=l;m=q;}}const i=(y*sw+m)*4;R+=d[i];G+=d[i+1];B+=d[i+2];}
+    if(n){dx=clamp((x0+sx/n-ox)/k-CAB_REF,-1,3.5);cor='rgb('+Math.round(R/n)+','+Math.round(G/n)+','+Math.round(B/n)+')';}
+  }catch(e){}
+  o.dx=dx;o.cor=cor; // (só para os robôs de teste conferirem)
+  const P=CAB_CORTE.map(q=>[q[1]+dx-.65,q[0]]),n=P.length-1, // por fora do traço
+    curva=()=>{c.lineTo(P[0][0],P[0][1]);for(let i=1;i<n;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(P[n][0],P[n][1]);};
+  c.save();c.setTransform(k,0,0,k,ox,oy);c.beginPath();c.moveTo(P[0][0]-6,-400);c.lineTo(P[0][0]-6,P[0][1]);curva();c.lineTo(P[n][0],300);c.lineTo(400,300);c.lineTo(400,-400);c.closePath();c.clip();
+  c.setTransform(1,0,0,1,0,0);c.drawImage(SP,0,0);c.restore();
+  c.save();c.setTransform(k,0,0,k,ox,oy);c.globalCompositeOperation='source-atop';c.strokeStyle=cor;c.lineWidth=2.6;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(P[0][0],P[0][1]);curva();c.stroke();c.restore();
+  return o;}
+
 /* ---------- peças ilustradas da Floresta (arte nova) ---------- */
 const FL={ok:false,im:{},tint:new Map(),last:new Map(),bud:3,nomes:['arvore_redonda', 'arvore_pinheiro', 'arvore_cipos', 'arbusto_pequeno', 'arbusto_flores', 'arbusto_frutinhas', 'arbusto_grande', 'planta_costela', 'planta_pequena', 'planta_rosa', 'tufo_1', 'tufo_2', 'tufo_3', 'tufo_4', 'tufo_5', 'tufo_6', 'flor_amarela', 'flor_rosa', 'flor_branca', 'flor_lilas', 'taboa_1', 'taboa_2', 'galho_pendurado','galho_tronco','cipo','macaco_1','macaco_2','folhas_frente_1', 'folhas_frente_2', 'folhas_frente_3', 'tronco', 'pedra', 'toco', 'cogumelo']};
 (function(){let n=0;FL.nomes.forEach(k=>{const im=new Image();im.onload=()=>{if(++n===FL.nomes.length)FL.ok=true;};im.src='img/floresta/'+k+'.webp?v='+(k==='cipo'?'a2':'a1');FL.im[k]=im;});})();
@@ -3636,7 +3660,7 @@ function drawLeopard(c,x,y,sc,sk,p){
     c.fillStyle=g;c.beginPath();c.arc(10,-60,105,0,TAU);c.fill();
     for(let k=0;k<6;k++){const a=p.t*.9+k*TAU/6, rr2=78+Math.sin(p.t*2+k)*6;c.fillStyle=k%2?'rgba(255,255,255,.95)':'rgba(255,215,245,.95)';
       star(c,10+Math.cos(a)*rr2,-60+Math.sin(a)*rr2*.62,3.5+Math.sin(p.t*5+k)*1.5);}}
-  const SP=leoFrame(sk,leoQuadro(p),leoFz(sc));
+  const SP=leoFrame(sk,leoQuadro(p),p.fz||leoFz(sc)),SPd=SP&&p.cab?leoSoCab(SP):SP; // 1.43: p.cab = só a cabeça (cesta do balão); p.fz = resolução do quadro
   if(SP){
     if(acc==='capa'){const fl=Math.sin(p.t*8)*6,f2=Math.sin(p.t*8+1.7)*5,up=air?-10:0; // capa esvoaçando atrás das costas, estreita no pescoço e com a ponta ondulada
       const capa=(dx,dy)=>{c.beginPath();c.moveTo(30+dx,-86+dy);c.quadraticCurveTo(-14,-104+up+dy,-62+dx,-100+fl+up+dy);
@@ -3646,7 +3670,8 @@ function drawLeopard(c,x,y,sc,sk,p){
       c.fillStyle='#FFD43B';star(c,-28,-86+fl*.4+up*.6,8);}
     if(sk.hair&&!RABO_SOB.has(acc)) biancaCabelo(c,sk,p,air,0,SP); // rabo de cavalo fica escondido sob chapéus de aba larga
     if(ACC_IM[acc]&&ACC_IM[acc].back)accImg(c,acc,p); // tiara de coelhinho: atrás da cabeça, só as orelhinhas aparecem
-    {const dw=()=>c.drawImage(SP,-LEOI.AX/LEOI.R,-LEOI.AY/LEOI.R,LEOI.W/LEOI.R,LEOI.H/LEOI.R);if(ACC_ORE.has(acc))semOrelhas(c,dw,acc);else dw();}
+    if(p.corte)p.corte(); // 1.43 (cesta do balão): daqui em diante nada aparece abaixo da borda da cesta
+    {const dw=()=>c.drawImage(SPd,-LEOI.AX/LEOI.R,-LEOI.AY/LEOI.R,LEOI.W/LEOI.R,LEOI.H/LEOI.R);if(ACC_ORE.has(acc))semOrelhas(c,dw,acc);else dw();}
     if(sk.hair) biancaCabelo(c,sk,p,air,1,SP);
     if(ACC_FIG[acc]||ACC_IM[acc]&&!ACC_IM[acc].back)accImg(c,acc,p);
     // leva o sistema da cabeça antiga para o rosto novo (olhos casados)
@@ -3812,6 +3837,7 @@ function drawLeopard(c,x,y,sc,sk,p){
 const ACC_FIG={coleira:{x:11.17,y:-71.33,w:41.83,h:40.0},lencinho:{x:5.67,y:-79.17,w:53.0,h:55.5},laco_rabo:{x:-81.5,y:-91.0,w:34.0,h:43.33},flor:{x:12.33,y:-104.33,w:21.67,h:20.83},bolsinha:{x:5.17,y:-69.0,w:46.33,h:54.0},medalha:{x:10.17,y:-71.17,w:43.83,h:47.33},havaiano:{x:4.33,y:-84.5,w:63.33,h:59.67},perolas:{x:12.17,y:-69.5,w:41.33,h:35.17},borboleta:{x:26.67,y:-119.0,w:27.17,h:20.83},passarinho:{x:-20.67,y:-95.0,w:28.33,h:30.0},presilha:{x:23.17,y:-98.5,w:14.83,h:12.67},oculos:{x:17.18,y:-85.49,w:52.64,h:18.05},fones:{x:5.75,y:-121.25,w:68.5,h:52.0},cachecol:{x:11.75,y:-65.5,w:52.25,h:42.5},gravata:{x:29.25,y:-56.0,w:30.75,h:17.5},coracao:{x:17.25,y:-85.49,w:49.19,h:19.78},festa:{x:16.75,y:-146.25,w:40.0,h:52.25},coelhinho:{x:9.25,y:-146.0,w:69.0,h:62.25},palha:{x:-4.5,y:-121.25,w:87.5,h:51.5},gorro:{x:9.75,y:-139.0,w:56.75,h:61.75},mago:{x:-8.5,y:-146.75,w:94.25,h:75.5},laco:{x:9.0,y:-112.0,w:41.0,h:34.25},flores:{x:4.5,y:-112.25,w:66.5,h:23.0},boina:{x:-3.0,y:-124.25,w:70.5,h:46.5},coroinha:{x:17.0,y:-124.36,w:46.75,h:33.73}};
 // peças soltas (centro x,y e largura w): só as que ficam bem assim
 const CHAPEUS=new Set(['coelhinho','palha','gorro','coroinha','boina','festa','mago','flores','fones']); // com chapéu, a tiara/coroa do próprio leopardo não aparece
+const ACC_CORPO=new Set(['asas','capa','cachecol','gravata','lencinho','coleira','laco_rabo','bolsinha','havaiano','medalha','perolas','passarinho']); // 1.43: o que se usa do pescoço para baixo (e o passarinho das costas) fica dentro da cesta do balão; só a cabeça aparece
 const ACC_IM={asas:{x:-28,y:-78,w:64,back:1,bate:1}}; // asas: peça solta atrás do corpo, batendo
 const ACC_BORDA={palha:[[-4.5,-74.75],[-3.75,-73.75],[-3.0,-73.0],[-2.25,-72.5],[-1.5,-72.0],[-0.75,-71.75],[0.0,-71.5],[0.75,-71.25],[1.5,-71.0],[2.25,-71.0],[3.0,-70.75],[3.75,-70.75],[4.5,-70.5],[5.25,-70.5],[6.0,-70.25],[6.75,-70.25],[7.5,-70.25],[8.25,-70.25],[9.0,-70.25],[9.75,-70.25],[10.5,-70.25],[11.25,-70.5],[12.0,-70.5],[12.75,-70.5],[13.5,-70.25],[14.25,-70.0],[15.0,-72.5],[15.75,-76.25],[16.5,-78.25],[17.25,-78.25],[18.0,-78.25],[18.75,-78.25],[19.5,-78.25],[20.25,-78.0],[21.0,-78.0],[21.75,-78.0],[22.5,-78.0],[23.25,-78.0],[24.0,-78.25],[24.75,-78.25],[25.5,-78.25],[26.25,-78.25],[27.0,-78.5],[27.75,-78.5],[28.5,-78.5],[29.25,-78.25],[30.0,-78.25],[30.75,-78.25],[31.5,-78.0],[32.25,-78.75],[33.0,-79.5],[33.75,-80.25],[34.5,-81.0],[35.25,-80.75],[36.0,-80.0],[36.75,-79.75],[37.5,-80.25],[38.25,-80.75],[39.0,-81.5],[39.75,-82.25],[40.5,-82.5],[41.25,-83.0],[42.0,-83.25],[42.75,-83.75],[43.5,-84.0],[44.25,-84.5],[45.0,-85.0],[45.75,-85.5],[46.5,-85.75],[47.25,-86.25],[48.0,-86.75],[48.75,-87.0],[49.5,-87.5],[50.25,-88.0],[51.0,-88.5],[51.75,-88.75],[52.5,-89.25],[53.25,-89.5],[54.0,-90.0],[54.75,-90.25],[55.5,-90.75],[56.25,-91.0],[57.0,-91.5],[57.75,-91.75],[58.5,-91.5],[59.25,-91.0],[60.0,-90.25],[60.75,-88.5],[61.5,-87.75],[62.25,-86.75],[63.0,-85.25],[63.75,-83.75],[64.5,-82.5],[65.25,-82.25],[66.0,-83.25],[66.75,-83.5],[67.5,-83.75],[68.25,-84.0],[69.0,-84.25],[69.75,-84.75],[70.5,-85.0],[71.25,-85.25],[72.0,-85.75],[72.75,-86.0],[73.5,-86.5],[74.25,-86.75],[75.0,-87.25],[75.75,-87.75],[76.5,-88.25],[77.25,-88.75],[78.0,-89.25],[78.75,-89.75],[79.5,-90.5],[80.25,-91.25],[81.0,-92.0],[81.75,-93.0],[82.5,-94.25],[82.75,-95.0]],gorro:[[9.75,-89.25],[10.25,-86.25],[10.75,-84.75],[11.25,-83.0],[11.75,-81.75],[12.25,-81.0],[12.75,-80.0],[13.25,-79.25],[13.75,-79.0],[14.25,-78.5],[14.75,-78.0],[15.25,-77.25],[15.75,-77.75],[16.25,-78.25],[16.75,-79.5],[17.25,-80.75],[17.75,-81.0],[18.25,-81.25],[18.75,-81.5],[19.25,-82.0],[19.75,-83.0],[20.25,-83.5],[20.75,-84.0],[21.25,-84.25],[21.75,-84.5],[22.25,-84.75],[22.75,-85.0],[23.25,-85.25],[23.75,-85.5],[24.25,-85.75],[24.75,-86.0],[25.25,-86.25],[25.75,-86.25],[26.25,-86.5],[26.75,-86.75],[27.25,-86.75],[27.75,-87.0],[28.25,-87.25],[28.75,-87.5],[29.25,-87.75],[29.75,-88.0],[30.25,-88.0],[30.75,-88.25],[31.25,-88.5],[31.75,-88.5],[32.25,-88.75],[32.75,-89.0],[33.25,-89.0],[33.75,-89.25],[34.25,-89.25],[34.75,-89.5],[35.25,-89.5],[35.75,-89.75],[36.25,-89.75],[36.75,-90.0],[37.25,-90.0],[37.75,-90.25],[38.25,-90.25],[38.75,-90.25],[39.25,-90.25],[39.75,-90.5],[40.25,-90.5],[40.75,-90.5],[41.25,-90.75],[41.75,-90.75],[42.25,-90.75],[42.75,-90.75],[43.25,-91.0],[43.75,-91.0],[44.25,-91.0],[44.75,-91.0],[45.25,-91.0],[45.75,-91.0],[46.25,-91.0],[46.75,-91.0],[47.25,-91.0],[47.75,-91.0],[48.25,-91.0],[48.75,-90.75],[49.25,-90.75],[49.75,-90.75],[50.25,-90.75],[50.75,-90.5],[51.25,-90.5],[51.75,-90.5],[52.25,-90.5],[52.75,-90.25],[53.25,-90.25],[53.75,-90.25],[54.25,-90.0],[54.75,-90.0],[55.25,-90.0],[55.75,-89.75],[56.25,-89.75],[56.75,-89.5],[57.25,-89.5],[57.75,-89.25],[58.25,-89.0],[58.75,-88.75],[59.25,-88.5],[59.75,-88.0],[60.25,-87.75],[60.75,-87.25],[61.25,-87.0],[61.75,-86.5],[62.25,-86.25],[62.75,-85.5],[63.25,-85.0],[63.75,-84.5],[64.25,-85.0],[64.75,-86.0],[65.25,-86.75],[65.75,-87.75],[66.25,-89.25],[66.25,-89.25]],mago:[[-8.5,-72.5],[-7.5,-71.75],[-6.5,-71.5],[-5.5,-71.5],[-4.5,-71.25],[-3.5,-71.25],[-2.5,-71.5],[-1.5,-71.5],[-0.5,-71.5],[0.5,-71.5],[1.5,-71.5],[2.5,-71.5],[3.5,-71.75],[4.5,-71.75],[5.5,-72.0],[6.5,-72.0],[7.5,-72.0],[8.5,-72.25],[9.5,-72.25],[10.5,-72.5],[11.5,-72.75],[12.5,-72.75],[13.5,-72.75],[14.5,-72.25],[15.5,-75.25],[16.5,-79.0],[17.5,-82.25],[18.5,-82.75],[19.5,-83.25],[20.5,-83.5],[21.5,-84.0],[22.5,-84.5],[23.5,-84.75],[24.5,-85.25],[25.5,-85.5],[26.5,-85.75],[27.5,-86.25],[28.5,-86.5],[29.5,-86.75],[30.5,-87.25],[31.5,-87.5],[32.5,-87.75],[33.5,-88.0],[34.5,-88.25],[35.5,-88.5],[36.5,-88.75],[37.5,-89.0],[38.5,-89.25],[39.5,-89.5],[40.5,-89.75],[41.5,-90.0],[42.5,-90.25],[43.5,-90.25],[44.5,-90.5],[45.5,-90.75],[46.5,-90.75],[47.5,-91.0],[48.5,-91.0],[49.5,-91.25],[50.5,-91.25],[51.5,-91.5],[52.5,-91.5],[53.5,-91.75],[54.5,-91.75],[55.5,-92.0],[56.5,-92.25],[57.5,-92.25],[58.5,-91.5],[59.5,-90.75],[60.5,-90.0],[61.5,-87.75],[62.5,-86.5],[63.5,-84.5],[64.5,-82.5],[65.5,-82.5],[66.5,-83.5],[67.5,-84.0],[68.5,-84.25],[69.5,-84.75],[70.5,-85.25],[71.5,-85.5],[72.5,-86.0],[73.5,-86.5],[74.5,-87.0],[75.5,-87.5],[76.5,-88.0],[77.5,-88.75],[78.5,-89.25],[79.5,-90.0],[80.5,-90.5],[81.5,-91.0],[82.5,-91.75],[83.5,-92.5],[84.5,-93.5],[85.5,-94.75],[85.5,-94.75]],boina:[[-3.0,-85.75],[-2.25,-83.5],[-1.5,-82.25],[-0.75,-81.5],[0.0,-80.75],[0.75,-80.25],[1.5,-79.75],[2.25,-79.5],[3.0,-79.0],[3.75,-78.75],[4.5,-78.5],[5.25,-78.5],[6.0,-78.25],[6.75,-78.25],[7.5,-78.25],[8.25,-78.25],[9.0,-78.25],[9.75,-78.25],[10.5,-78.5],[11.25,-78.75],[12.0,-79.0],[12.75,-79.25],[13.5,-79.5],[14.25,-79.75],[15.0,-79.25],[15.75,-78.0],[16.5,-78.5],[17.25,-79.75],[18.0,-81.0],[18.75,-81.75],[19.5,-82.25],[20.25,-83.25],[21.0,-84.5],[21.75,-84.5],[22.5,-85.0],[23.25,-85.25],[24.0,-85.75],[24.75,-86.25],[25.5,-86.5],[26.25,-87.0],[27.0,-87.25],[27.75,-87.75],[28.5,-88.0],[29.25,-88.25],[30.0,-88.5],[30.75,-88.75],[31.5,-89.0],[32.25,-89.25],[33.0,-89.5],[33.75,-89.5],[34.5,-89.75],[35.25,-90.0],[36.0,-90.25],[36.75,-90.5],[37.5,-90.75],[38.25,-91.0],[39.0,-91.0],[39.75,-91.25],[40.5,-91.25],[41.25,-91.5],[42.0,-91.5],[42.75,-91.75],[43.5,-91.75],[44.25,-92.0],[45.0,-92.0],[45.75,-92.0],[46.5,-92.0],[47.25,-92.25],[48.0,-92.25],[48.75,-92.25],[49.5,-92.0],[50.25,-92.0],[51.0,-92.0],[51.75,-92.0],[52.5,-91.75],[53.25,-91.75],[54.0,-91.75],[54.75,-91.5],[55.5,-91.5],[56.25,-91.25],[57.0,-91.0],[57.75,-91.0],[58.5,-90.75],[59.25,-89.5],[60.0,-89.0],[60.75,-89.75],[61.5,-91.0],[62.25,-96.75],[63.0,-97.5],[63.75,-98.5],[64.5,-99.5],[65.25,-100.5],[66.0,-102.0],[66.75,-104.0],[67.25,-105.5]]}; // borda de baixo de cada chapéu (unidades): a orelha só some acima dela
 const ACC_ORE=new Set(['palha','gorro','mago','boina']); // chapéus que escondem as orelhas
@@ -4540,8 +4566,8 @@ function drawBalao(){
   for(const [a1,a2] of [[-.19,-.4],[-.07,-.14],[.07,.14],[.19,.4]]){ctx.moveTo(EW*a1,ey);ctx.lineTo(BW*a2,rim+2);}ctx.stroke();
   ctx.drawImage(Tr,-BW/2,-BH,BW,BH);
   // Leo na cesta: só a cabecinha aparece por cima da borda
-  const hr=BW*.42,hx=BW*.02,hy=rim-hr*.55; // 1.43: cabeça do Leo maior (1.42: .33 de uma cesta menor, uns 25 px na tela do celular)
-  leoCabeca(ctx,hx,hy,hr,sk,false,-.05,rim+2,{cx:34,cy:-78,r:31});
+  const hr=BW*.42,hy=rim-hr*.55; // 1.43: cabeça do Leo maior (1.42: .33 de uma cesta menor, uns 25 px na tela do celular)
+  leoCabeca(ctx,0,hy,hr,sk,false,-.05,rim+2,{cx:43,cy:-78,r:31}); // 1.43: só a cabeça, no meio da cesta (antes sobrava ao lado um pedaço das costas, cortado em arco)
   ctx.drawImage(F,-BW/2,-BH,BW,BH);
   ctx.restore();
 }
@@ -6213,9 +6239,13 @@ function leoCabeca(c,x,y,r,sk,dorme,rot,cortaY,geo){const G=geo||CAMA,ls=r/G.r;c
     drawLeopard(o,-G.cx*ls,-G.cy*ls,ls,sk,{phase:0,air:false,vy:0,stumble:0,blink:dorme?1:leo.blink,t:T,acc:['asas','capa'].includes(save.acc)||dorme&&CHAPEUS.has(save.acc)?'':save.acc,still:!dorme});o.restore(); // para dormir, tira o chapéu
     o.globalCompositeOperation='source-atop';o.strokeStyle='#4b2a14';o.lineWidth=Math.max(1.2,r*.05);o.beginPath();o.ellipse(Q[0],Q[1],Q[2],Q[3],0,PI*.08,PI*.92);o.stroke();o.globalCompositeOperation='source-over';
     c.drawImage(oc,x-n/2/sc,y-n/2/sc,n/sc,n/sc);c.restore();return;}
-  else{if(cortaY!==undefined){c.beginPath();c.rect(x-r*3,y-r*3,r*6,cortaY-(y-r*3));c.clip();}
-  c.translate(x,y);c.rotate(rot||0);c.beginPath();c.arc(0,-r*.06,r*(geo?1.2:1.03),0,TAU);if(geo&&save.acc&&(ACC_FIG[save.acc]||ACC_IM[save.acc]))c.rect(-1.7*r,-3*r,3.5*r,2.7*r); /* balão: espaço acima da cabeça para o chapéu não ser cortado */c.clip();}
-  drawLeopard(c,-G.cx*ls,-G.cy*ls,ls,sk,{phase:0,air:false,vy:0,stumble:0,blink:dorme?1:leo.blink,t:T,acc:['asas','capa'].includes(save.acc)?'':save.acc,still:!dorme});c.restore();}
+  // 1.43 (balão): so = só a cabeça, inteira (orelhas, bigodes e chapéu sem corte). O corpo sai do próprio quadro (leoSoCab) e o que se usa do pescoço para baixo fica dentro da cesta.
+  const so=!!(geo&&LEOI.img&&LEOI.ids.has(sk.id)),m0=c.getTransform(),
+    borda=cortaY===undefined?null:()=>{const m=c.getTransform();c.setTransform(m0.a,m0.b,m0.c,m0.d,m0.e,m0.f);c.beginPath();c.rect(x-r*3.2,y-r*3.4,r*6.4,cortaY-(y-r*3.4));c.clip();c.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);}; // tudo some abaixo da borda da cesta
+  if(borda&&!so)borda(); // só a cabeça: o corte na borda entra depois do rabo de cavalo da Bianca, que fica pendurado para fora da cesta (antes era cortado reto no ar)
+  c.translate(x,y);c.rotate(rot||0);
+  if(!so){c.beginPath();c.arc(0,-r*.06,r*(geo?1.2:1.03),0,TAU);if(geo&&save.acc&&(ACC_FIG[save.acc]||ACC_IM[save.acc]))c.rect(-1.7*r,-3*r,3.5*r,2.7*r); /* balão sem a arte carregada: espaço acima da cabeça para o chapéu não ser cortado */c.clip();}
+  drawLeopard(c,-G.cx*ls,-G.cy*ls,ls,sk,{phase:0,air:false,vy:0,stumble:0,blink:dorme?1:leo.blink,t:T,acc:['asas','capa'].includes(save.acc)||so&&ACC_CORPO.has(save.acc)?'':save.acc,still:!dorme,cab:so,fz:so?.5:0,corte:so?borda:null});c.restore();}
 function leoPata(c,x,y,w,sk){const cor=sk.grad?sk.grad[0]:(sk.body||'#F2B451');c.save();c.fillStyle=cor;c.strokeStyle='#5b3a1e';c.lineWidth=Math.max(1.5,w*.09);
   c.beginPath();c.ellipse(x,y,w*.5,w*.36,0,PI,0);c.lineTo(x+w*.5,y+w*.12);c.quadraticCurveTo(x,y+w*.22,x-w*.5,y+w*.12);c.closePath();c.fill();c.stroke();
   c.beginPath();for(const d of [-.17,.17]){c.moveTo(x+w*d,y-w*.12);c.lineTo(x+w*d,y+w*.1);}c.stroke();c.restore();}
