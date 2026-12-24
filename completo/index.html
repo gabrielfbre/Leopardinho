@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Leopardinho na Floresta</title>
+<style>
+@font-face{font-family:Fredoka;src:url(../fonts/fredoka.woff2) format('woff2');font-weight:300 700}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#dfe7cd;color:#4a3520;font:500 18px/1.4 Fredoka,sans-serif}
+main{background:#fff8e6;border-radius:20px;padding:22px 26px;margin:14px;max-width:440px;text-align:center}
+h1{font-size:25px;margin:0 0 6px}p{margin:8px 0 14px}
+input{font:700 20px Fredoka,sans-serif;width:100%;box-sizing:border-box;padding:10px;border:2px solid #b88d5e;border-radius:12px;background:#fff;color:#4a3520;text-align:center;text-transform:uppercase}
+button{font:700 19px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 26px;margin-top:12px;background:#5c9a3c;color:#fff;cursor:pointer}button:disabled{opacity:.5}
+a{display:block;margin-top:14px;color:#6b4a2a}
+</style>
+</head>
+<body>
+<main>
+<h1>Versão completa</h1>
+<p id="txt">Um instante...</p>
+<form id="fm" hidden><input id="cod" aria-label="Código" placeholder="Código" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="ok">Abrir</button></form>
+<a href="../?gratis">Voltar para a versão grátis</a>
+</main>
+<script>(async()=>{const e=e=>document.getElementById(e),o="leopardinho-completo",t=e("txt"),a=e("fm"),r=e=>e.toUpperCase().replace(/[^A-Z0-9]/g,""),n=e=>{t.textContent=e},s=o=>{a.hidden=!1,e("ok").disabled=!1,n(o)};const c=async e=>{try{await async function(e){a.hidden=!0,n("Conferindo o código...");const t=await(async()=>{const e=await fetch("versao.json",{cache:"no-store"});if(404===e.status)throw new Error("saiu");if(!e.ok)throw new Error("rede");return e.json()})(),r=e=>Uint8Array.from(atob(e),e=>e.charCodeAt(0)),s=await crypto.subtle.importKey("raw",(new TextEncoder).encode(e),"PBKDF2",!1,["deriveKey"]),c=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:r(t.sal),iterations:t.voltas},s,{name:"AES-GCM",length:256},!1,["decrypt"]);try{await crypto.subtle.decrypt({name:"AES-GCM",iv:r(t.provaIv)},c,r(t.prova))}catch(e){throw localStorage.removeItem(o),new Error("codigo")}n("Código certo! Baixando o jogo completo...");const i="completo-"+t.v,l=await caches.open(i);for(let e=0;e<t.partes.length;e++){const o=t.partes[e],a=await fetch(o.a,{cache:"no-store"});if(!a.ok)throw new Error("rede");const s=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:r(o.iv)},c,await a.arrayBuffer())),i=new DataView(s.buffer).getUint32(0),d=JSON.parse((new TextDecoder).decode(s.subarray(4,4+i)));let p=4+i;for(const[e,o,t]of d)await l.put(new URL(e,location.href).href,new Response(s.slice(p,p+o),{headers:{"Content-Type":t}})),p+=o;n("Baixando o jogo completo... "+Math.round(100*(e+1)/t.partes.length)+"%")}await l.put(new URL("pronto",location.href).href,new Response(t.v));for(const e of await caches.keys())e.startsWith("completo-")&&e!==i&&await caches.delete(e);for(const e of await caches.keys())if(!e.startsWith("completo-")){const o=await caches.open(e);for(const e of await o.keys())e.url.includes("/completo/")&&await o.delete(e)}await navigator.serviceWorker.register("sw.js",{scope:"./"}),await new Promise(e=>{const o=setInterval(async()=>{const t=await navigator.serviceWorker.getRegistration("./");t&&t.active&&new URL(t.scope).pathname.endsWith("/completo/")&&(clearInterval(o),e())},100)}),localStorage.setItem(o,e),location.reload()}(e)}catch(e){if("saiu"===e.message)return n("A versão completa por código não está disponível agora. O progresso continua guardado aqui.");s("codigo"===e.message?"Esse código não abriu. Confira as letras e tente de novo.":"Não consegui baixar agora. Confira a internet e tente de novo.")}};if(!("serviceWorker"in navigator)||!window.crypto||!crypto.subtle)return n("Este navegador não consegue abrir a versão completa. Tente pelo Chrome, fora da aba anônima.");a.onsubmit=o=>{o.preventDefault();const t=r(e("cod").value);t&&(e("ok").disabled=!0,c(t))};const i=r(location.hash.slice(1));i&&history.replaceState(null,"",location.pathname);const l=i||localStorage.getItem(o);l?c(l):s("Digite o código que você recebeu.")})();</script>
+</body>
+</html>

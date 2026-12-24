@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Guardar o progresso - Leopardinho na Floresta</title>
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format('woff2');font-weight:300 700}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#dfe7cd;color:#4a3520;font:500 18px/1.4 Fredoka,sans-serif}
+main{background:#fff8e6;border-radius:20px;padding:24px 26px;margin:16px;max-width:440px;text-align:center}
+h1{font-size:25px;margin:0 0 8px}
+button{font:700 19px Fredoka,sans-serif;border:0;border-radius:14px;padding:14px 24px;background:#5c9a3c;color:#fff;cursor:pointer}
+p{margin:10px 0 16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Levar o progresso para o app</h1>
+<p id="txt">Procurando o progresso neste aparelho...</p>
+<button id="bt" hidden>Baixar o progresso</button>
+</main>
+<script>!async function(){const e="leopardinho-v1",o=document.getElementById("txt"),t=document.getElementById("bt"),n=e=>{try{const o=JSON.parse(localStorage.getItem(e)||"null");return o&&"number"==typeof o.total?o:null}catch(e){return null}},r=n(e)?e:n(e+"-copia")?e+"-copia":null;if(!r)return void(o.textContent="Não achei progresso do Leopardinho aqui. Abra esta página no mesmo aparelho e no mesmo navegador em que a criança joga.");const a=n(r);for(const e of["sel","acc","fase"])a[e+"Antes"]&&(a[e]=a[e+"Antes"],delete a[e+"Antes"]);const s={[e]:JSON.stringify(a)};for(const o of[e+"-galeria",e+"-fotos"]){const e=localStorage.getItem(o);e&&(s[o]=e)}const c=e=>{const o=new Uint8Array(e.buffer,e.byteOffset,e.byteLength);let t="";for(let e=0;e<o.length;e+=8192)t+=String.fromCharCode.apply(null,o.subarray(e,e+8192));return btoa(t)},l=await new Promise(e=>{let o;try{o=indexedDB.open("leopardinho-pinturas",1)}catch(o){return e([])}o.onupgradeneeded=()=>o.result.createObjectStore("f"),o.onerror=()=>e([]),o.onsuccess=()=>{try{const t=o.result.transaction("f","readonly").objectStore("f"),n=t.getAllKeys(),r=t.getAll();r.onsuccess=()=>{const t=[];n.result.forEach((e,o)=>{const n=r.result[o];n&&n.r instanceof Uint32Array&&t.push({k:e,r:c(n.r),mini:n.mini})}),o.result.close(),e(t)},r.onerror=()=>e([])}catch(o){e([])}}});o.textContent="Achei: "+a.total+" moranguinhos e "+(a.owned||[]).length+" leopardos. O arquivo vai para a pasta Downloads deste aparelho.",t.hidden=!1,t.onclick=()=>{const e=document.createElement("a");e.href=URL.createObjectURL(new Blob([JSON.stringify({formato:"leopardinho-progresso",v:1,local:s,pinturas:l})],{type:"application/json"})),e.download="progresso-leopardinho.json",e.click(),o.textContent='Pronto! Agora abra o app de teste, toque 7 vezes no canto de baixo, à esquerda, e escolha "Trazer o progresso do site".'}}();</script>
+</body>
+</html>
