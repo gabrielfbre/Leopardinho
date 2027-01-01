@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://leopardinho-compras.pages.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Leopardinho</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leopardinho">
+<meta name="theme-color" content="#2e8b57">
+
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<style>
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#aebd8e}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;color:#4a3520;font:500 17px/1.4 Fredoka,sans-serif;background:url(img/menu/fundo_floresta.webp) center/cover fixed}
+main{position:relative;width:min(100%,900px);padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.folhona{background:#fff6e0;border:2.5px solid #6b4526;border-radius:14px;box-shadow:0 10px 22px rgba(40,30,10,.3);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.cena{position:relative;height:clamp(150px,27vh,230px);background:url(img/compra/bilheteria.webp) 30% 62%/cover no-repeat}
+.corpo{padding:18px 20px 20px;min-width:0}.preco{font-size:21px;font-weight:700;color:#3b6a24;margin:0 0 8px}.preco:empty{display:none}
+h1{font-size:24px;line-height:1.15;margin:0 0 8px;font-weight:700}h1:focus{outline:none}
+p{margin:0 0 12px}.peq{font-size:14.5px;color:#6a5138}.aviso{background:#f6e3b4;border-radius:8px;padding:9px 12px;font-size:15px}
+ul{margin:0 0 12px;padding:0;list-style:none}li{padding:3px 0 3px 30px;position:relative}
+li::before{content:"";position:absolute;left:0;top:5px;width:20px;height:20px;background:url(img/ui/ic_pata.webp) center/contain no-repeat}
+ol{margin:0 0 14px;padding-left:24px}ol li{padding:4px 0}ol li::before{display:none}
+label{display:block;font-weight:600;margin-bottom:5px}
+input{font:600 18px Fredoka,sans-serif;width:100%;padding:12px;border:2px solid #a77d4e;border-radius:10px;background:#fffdf6;color:#4a3520;margin-bottom:12px}
+input.cod{text-align:center;text-transform:uppercase;letter-spacing:.04em}
+:is(input,button,a):focus-visible{outline:3px solid #2f6fa8;outline-offset:2px}
+button{font:700 18px Fredoka,sans-serif;cursor:pointer;border:0;color:#4a3520;background:none;min-height:46px}
+.folha{display:grid;place-items:center;margin:4px auto 8px;width:min(100%,290px);aspect-ratio:720/266;background:url(img/compra/botao.webp) center/100% 100% no-repeat;text-shadow:0 1px 0 rgba(255,255,240,.8);padding:0 54px;font-size:19px;line-height:1.1;transition:transform .12s}
+.folha:active{transform:scale(.97)}.folha:disabled{opacity:.55;cursor:default}
+.liga{display:block;margin:0 auto;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:16.5px;padding:8px}
+.codigo{display:grid;place-items:center;aspect-ratio:720/266;width:min(100%,420px);margin:0 auto 10px;background:url(img/compra/bilhete.webp) center/100% 100% no-repeat;filter:drop-shadow(0 1.5px 2px rgba(90,60,20,.45));padding-right:14px;font-weight:700;font-size:clamp(14px,4.4vw,21px);user-select:all;-webkit-user-select:all;white-space:nowrap}
+.erro{color:#9c2b1b;font-weight:600;min-height:1.4em;margin:0 0 6px}.erro:empty{min-height:0;margin:0}
+a{color:#3b6a24}.volta{display:block;text-align:center;margin-top:12px;color:#33401f;font-weight:600;padding:8px;background:rgba(255,250,230,.72);border-radius:10px;width:fit-content;margin-inline:auto}
+@media (min-width:640px){.folhona{grid-template-columns:minmax(0,44%) minmax(0,1fr)}.cena{height:auto;min-height:100%;background-position:35% 50%}.corpo{padding:24px 28px;align-self:center}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="folhona">
+  <div class="cena" role="img" aria-label="O Leo"></div>
+  <div class="corpo" id="corpo" aria-live="polite">
+    <section id="t-oferta" hidden>
+      <h1 tabindex="-1">O jogo completo, no navegador</h1>
+      <p class="preco" id="preco"></p>
+      <ul><li>Todas as fases, todos os modos e a Casinha inteira</li><li>Pix ou cartão, sem assinatura</li><li>Abre em até 3 aparelhos: iPhone, iPad ou computador</li></ul>
+      <p class="aviso" id="android" hidden>Esta compra vale no navegador. O app Android é vendido separado, na Google Play.</p>
+      <button class="folha" id="quero">Comprar</button>
+      <button class="liga ja">Já comprei</button>
+    </section>
+    <section id="t-fechada" hidden>
+      <h1 tabindex="-1">A venda ainda não abriu</h1><p>Enquanto isso, dá para jogar a versão grátis.</p>
+      <button class="liga ja">Já comprei</button>
+    </section>
+    <form id="t-email" hidden novalidate>
+      <h1 tabindex="-1">Para onde mandamos o código?</h1>
+      <p>O seu código do jogo vai para este e-mail. É por ele que você recupera a compra se perder o código.</p>
+      <label for="email">E-mail do adulto</label><input id="email" type="email" inputmode="email" autocomplete="email" maxlength="100" required>
+      <p class="erro" role="alert"></p>
+      <button class="folha" type="submit">Ir para o pagamento</button>
+      <p class="peq">O pagamento é na página do Mercado Pago. Aqui guardamos só o seu e-mail e a compra. Dá para desistir em até 7 dias. Ao pagar, você aceita os <a href="https://anemaria-games.github.io/leopardinho/termos/" target="_blank" rel="noopener">Termos</a> e a <a href="https://anemaria-games.github.io/leopardinho/privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+    </form>
+    <section id="t-espera" hidden>
+      <h1 tabindex="-1">Esperando o pagamento</h1>
+      <p id="esperaTx">Assim que o Mercado Pago confirmar, o jogo abre aqui. No Pix, costuma levar menos de um minuto.</p>
+      <p class="erro" role="alert"></p>
+      <button class="folha" id="reabre">Voltar ao pagamento</button>
+      <button class="liga" id="desiste">Começar de novo</button>
+    </section>
+    <section id="t-pronto" hidden>
+      <h1 tabindex="-1">O jogo completo é seu!</h1>
+      <p>Este é o seu código. Ele abre o jogo em até 3 aparelhos.</p>
+      <div class="codigo" id="codigo"></div>
+      <p class="peq" id="foi"></p>
+      <button class="folha" id="joga">Jogar</button>
+    </section>
+    <section id="t-icone" hidden>
+      <h1 tabindex="-1">Ponha o jogo na Tela de Início</h1>
+      <p>No iPhone, o Safari pode apagar o progresso da criança depois de alguns dias sem jogar. No ícone, ele fica guardado.</p>
+      <ol><li>Toque em <b>Compartilhar</b>, o quadrado com a seta. Ele pode estar dentro dos três pontinhos.</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li><li>Abra o jogo sempre pelo ícone do Leo.</li></ol>
+      <button class="liga" id="aqui">Jogar aqui mesmo, no Safari</button>
+    </section>
+    <form id="t-ja" hidden novalidate>
+      <h1 tabindex="-1">Já comprei</h1>
+      <label for="cod">Código da compra</label><input id="cod" class="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LEO-XXXX-XXXX-XXXX">
+      <p class="erro" role="alert"></p>
+      <button class="folha" type="submit">Abrir o jogo</button>
+      <button class="liga" type="button" id="perdi">Perdi o código</button>
+    </form>
+    <section id="t-limite" hidden>
+      <h1 tabindex="-1">O código já está em 3 aparelhos</h1>
+      <p>Para abrir neste, o jogo completo fecha no aparelho que está parado há mais tempo. O progresso de lá continua guardado.</p>
+      <p class="erro" role="alert"></p>
+      <button class="folha" id="troca">Abrir neste</button>
+      <button class="liga ja">Voltar</button>
+    </section>
+    <form id="t-perdi" hidden novalidate>
+      <h1 tabindex="-1">Perdi o código</h1>
+      <p>Digite o e-mail que você usou na compra. O código vai só para ele.</p>
+      <label for="email2">E-mail da compra</label><input id="email2" type="email" inputmode="email" autocomplete="email" maxlength="100" required>
+      <p class="erro" role="alert"></p>
+      <button class="folha" type="submit">Mandar o código</button>
+      <button class="liga ja" type="button">Voltar</button>
+    </form>
+    <section id="t-foi" hidden>
+      <h1 tabindex="-1">Confira o seu e-mail</h1>
+      <p id="foiTx"></p>
+      <p class="peq">Não chegou em alguns minutos? Veja na caixa de spam. Se errou o e-mail na compra, escreva para nós com o comprovante do Mercado Pago. O contato está na <a href="https://anemaria-games.github.io/leopardinho/privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+      <button class="folha ja">Digitar o código</button>
+    </section>
+    <section id="t-wait"><p role="status">Um instante...</p></section>
+  </div>
+</div>
+<a class="volta" id="volta" href="./?gratis">Voltar para a versão grátis</a>
+</main>
+<script>(()=>{const e="leopardinho-completo",t="leopardinho-aparelho",o="leopardinho-compra",a="leopardinho-v1",r=e=>document.getElementById(e),n=navigator.userAgent,i=/iPad|iPhone|iPod/.test(n)||"MacIntel"===navigator.platform&&navigator.maxTouchPoints>1,c=!0===navigator.standalone||matchMedia("(display-mode: standalone)").matches,s=new URLSearchParams(location.search),l=new URLSearchParams(location.hash.slice(1)),d=e=>{try{return localStorage.getItem(e)}catch(e){return null}},m=(e,t)=>{null==t?localStorage.removeItem(e):localStorage.setItem(e,t)},u=e=>btoa(String.fromCharCode(...e)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,""),p=e=>Uint8Array.from(atob(e.replace(/-/g,"+").replace(/_/g,"/")),e=>e.charCodeAt(0));let g="",h="",f=0;const y=()=>{let e=d(t);return/^[\w-]{43}$/.test(e||"")||(e=u(crypto.getRandomValues(new Uint8Array(32))),m(t,e)),e},w=()=>{try{const e=JSON.parse(d(o));return e&&e.ref&&e.segredo?e:null}catch(e){return null}};function v(e,t){clearTimeout(f),g=e;for(const t of r("corpo").children)t.hidden=t.id!=="t-"+e;const o=r("t-"+e),a=o.querySelector(".erro");a&&(a.textContent=t||"");const n=o.querySelector("h1");n&&n.focus({preventScroll:!0}),scrollTo(0,0)}const S=e=>{const t=r("t-"+g).querySelector(".erro");t&&(t.textContent=e)};async function b(e,t){let o,a;try{const r=new AbortController,n=setTimeout(()=>r.abort(),25e3);o=await fetch("https://leopardinho-compras.pages.dev/api/"+e,t?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(t),signal:r.signal}:{cache:"no-store",signal:r.signal}),a=await o.json(),clearTimeout(n)}catch(e){throw Object.assign(new Error("Não consegui falar com o servidor. Confira a internet e tente de novo."),{motivo:"rede"})}if(!o.ok)throw Object.assign(new Error(a.erro||"Não deu certo agora. Tente de novo."),{motivo:a.motivo});return a}const C=async(e,t)=>{if(!e.disabled){e.disabled=!0,S("");try{await t()}catch(e){S(e.message)}finally{e.disabled=!1}}},T=()=>{m(e,"compra"),m(o,null)},j=()=>location.replace("completo/");async function x(){i&&!c?(history.replaceState(null,"","comprar.html?i="+y()+await async function(){try{const e=JSON.parse(d(a));if(!e)return"";delete e.galeria;const t=await new Response(new Blob([JSON.stringify(e)]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer(),o=u(new Uint8Array(t));return o.length<6e3?"#p="+o:""}catch(e){return""}}()),v("icone")):j()}async function k(e){const t=w();if(!t)return O();try{const e=await b("conferir",{ref:t.ref,segredo:t.segredo,aparelho:y()});if("paga"===e.estado)return e.cabe?(T(),r("codigo").textContent=e.codigo,r("foi").textContent="Também mandamos para "+e.email+". Guarde bem.",v("pronto")):(h=e.codigo,m(o,null),v("limite"));if("aberta"!==e.estado)return m(o,null),v("email","O pagamento não foi aprovado, e nada foi cobrado. Dá para tentar de novo.")}catch(t){if("compra"===t.motivo)return m(o,null),O();e&&S(t.message)}if("espera"===g){clearTimeout(f);const e=Date.now()-t.t;f=setTimeout(()=>{document.hidden||k()},e<6e5?4e3:2e4)}}async function O(){let e;v("wait");try{e=await b("estado")}catch(t){e={aberta:!1,rede:!0}}e.preco&&(r("preco").textContent=e.preco+", uma vez só");const t=(()=>{try{return sessionStorage.getItem("leo-teste")}catch(e){}})();v(e.aberta||t?"oferta":"fechada"),e.rede&&(r("t-fechada").querySelector("h1").textContent="Sem internet agora",r("t-fechada").querySelector("p").textContent="Confira a internet e abra esta página de novo.")}async function q(e,t){h=e;try{await b("entrar",{codigo:e,aparelho:y(),trocar:t})}catch(e){if("limite"===e.motivo&&!t)return v("limite");throw e}T(),await x()}r("android").hidden=!/Android/.test(n),r("quero").onclick=()=>v("email");for(const e of document.querySelectorAll(".ja"))e.onclick=()=>v("ja");r("perdi").onclick=()=>v("perdi"),r("joga").onclick=()=>x(),r("aqui").onclick=j,r("desiste").onclick=()=>{m(o,null),O()},r("reabre").onclick=()=>{const e=w();e&&e.url?location.assign(e.url):O()},r("troca").onclick=e=>C(e.currentTarget,()=>q(h,!0));const N=(e,t)=>{r("t-"+e).onsubmit=e=>{e.preventDefault(),C(e.target.querySelector(".folha"),t)}},A=e=>{const t=r(e).value.trim();if(!t||!r(e).checkValidity())throw r(e).focus(),new Error("Confira o e-mail.");return t};N("email",async()=>{const e=A("email");let t;try{t=sessionStorage.getItem("leo-teste")||void 0}catch(e){}const a=await b("criar",{email:e,teste:t});if(a.jaTem)return r("foiTx").textContent="O jogo completo já foi comprado com este e-mail. Não precisa pagar de novo: mandamos o código para lá.",v("foi");const n=new URL(a.url);if("https:"!==n.protocol||!/(^|\.)mercadopago\.com(\.br)?$/.test(n.hostname))throw new Error("O endereço do pagamento veio errado. Nada foi cobrado.");m(o,JSON.stringify({ref:a.ref,segredo:a.segredo,url:n.href,t:Date.now()})),v("espera"),location.assign(n.href)}),N("ja",async()=>{const e=r("cod").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!e)throw r("cod").focus(),new Error("Digite o código que chegou no seu e-mail.");16!==e.length?await q(e):location.href="completo/#"+e}),N("perdi",async()=>{const e=A("email2");await b("recuperar",{email:e}),r("foiTx").textContent="Se houver uma compra com "+e+", o código chega em alguns minutos.",v("foi")}),document.addEventListener("visibilitychange",()=>{document.hidden||"espera"!==g||k()}),addEventListener("pageshow",e=>{e.persisted&&"espera"===g&&k()}),(async()=>{if(l.get("teste")){try{sessionStorage.setItem("leo-teste",l.get("teste"))}catch(e){}history.replaceState(null,"",location.pathname+location.search)}"serviceWorker"in navigator&&navigator.serviceWorker.register("sw.js").catch(()=>{});const o=s.get("i");if(o){if(o===d(t)&&!c)return v("icone");if(d(e))return j();v("wait"),await async function(){const e=l.get("p");if(e&&!d(a))try{const t=await new Response(new Blob([p(e)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(),o=JSON.parse(t);o&&"number"==typeof o.total&&m(a,t)}catch(e){}}();try{return await b("icone",{de:o,aparelho:y()}),T(),j()}catch(e){return v("ja",e.message)}}w()?(v("espera"),k()):s.has("pago")?(r("foiTx").textContent="Se o pagamento foi aprovado, o código do jogo chega no e-mail que você digitou na compra.",v("foi")):s.has("ja")?v("ja"):O()})()})();</script>
+</body>
+</html>
